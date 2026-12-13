@@ -229,7 +229,7 @@
 <table class="ra-table"><thead><tr><th scope="col">Publication</th><th scope="col">Views</th><th scope="col">Downloads</th><th scope="col">Ratio</th></tr></thead><tbody id="ra-table-body"><tr><td colspan="4">Loading statistics…</td></tr></tbody></table>
 </div>
 <p class="ra-footer"><span id="ra-updated" role="status">Connecting to Zenodo…</span><button type="button" id="ra-refresh">Refresh</button></p>
-<p class="ra-note">Source: Zenodo public API. Record-level statistics are not unique readers. Downloads/views is not a visitor conversion rate. Site-hosted PDF downloads are excluded.</p>
+<p class="ra-note">Source: Zenodo public API. Totals include all versions once per publication and are hidden when coverage is incomplete. Views count events, not unique readers. Downloads/views is not a visitor conversion rate. Site-hosted PDF downloads are excluded.</p>
 </section>
 <section class="card">
 <h2 class="paper-section-label">Archived on Zenodo (DOI)</h2>
@@ -463,120 +463,6 @@
 <li class="paper-item"><a class="paper-title" href="/papers/logic%20design%20paper.pdf" download type="application/pdf">Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling</a><div class="paper-meta">27 June 2025 · Site-hosted PDF · DOI: Not assigned</div><p class="paper-description">A proposed signaling approach using passive current signatures to improve authentication and robustness in low-voltage logic systems.</p><div class="paper-actions"><a class="paper-download" href="/papers/logic%20design%20paper.pdf" download type="application/pdf">Direct PDF</a></div></li>
 </ul></section>
 </main>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  "use strict";
-  const $ = id => document.getElementById(id);
-  const fmt = n => n.toLocaleString("en-US");
-  const ratio = (a,b) => b > 0 ? (100*a/b).toFixed(1)+"%" : "—";
-  const entries = [...document.querySelectorAll("#paper-list-zenodo .paper-item")]
-    .map(item => {
-      const stats = item.querySelector("[data-zenodo-record]");
-      const title = item.querySelector(".paper-title");
-      if (!stats || !title || !/^\d+$/.test(stats.dataset.zenodoRecord)) return null;
-      return { id:stats.dataset.zenodoRecord, title:title.textContent.trim(),
-        url:title.href, statsElement:stats };
-    }).filter(Boolean);
-  const papers = [...new Map(entries.map(p => [p.id,p])).values()];
-  async function fetchPaper(p) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const res = await fetch("https://zenodo.org/api/records/"+p.id, {
-        headers:{Accept:"application/json"}, signal:controller.signal, cache:"no-store"
-      });
-      if (!res.ok) throw new Error("HTTP "+res.status);
-      const json = await res.json();
-      const s = json.stats || {};
-      const valid = x => x && typeof x.views === "number" &&
-        Number.isFinite(x.views) && typeof x.downloads === "number" &&
-        Number.isFinite(x.downloads);
-      const selected = [s.all_versions,s.this_version,s].find(valid);
-      if (!selected) throw new Error("No numeric stats in API response");
-      return {...p,views:selected.views,downloads:selected.downloads};
-    } finally { clearTimeout(timer); }
-  }
-  function makeBar(value,max,type) {
-    const line=document.createElement("div");line.className="ra-bar-line";
-    const track=document.createElement("div");track.className="ra-bar-track";
-    const bar=document.createElement("div");bar.className="ra-bar "+type;
-    bar.style.width=(max ? 100*value/max : 0)+"%";
-    if (max && value/max>=.20) {
-      const label=document.createElement("span");label.className="ra-bar-value";
-      label.textContent=fmt(value);bar.appendChild(label);
-    }
-    track.appendChild(bar);line.appendChild(track);
-    if (!max || value/max<.20) {
-      const label=document.createElement("span");label.className="ra-bar-outside";
-      label.textContent=fmt(value);line.appendChild(label);
-    }
-    return line;
-  }
-  function render(data,failed) {
-    const views=data.reduce((n,p)=>n+p.views,0);
-    const downloads=data.reduce((n,p)=>n+p.downloads,0);
-    $("ra-papers").textContent=fmt(data.length);
-    $("ra-views").textContent=data.length?fmt(views):"—";
-    $("ra-downloads").textContent=data.length?fmt(downloads):"—";
-    $("ra-ratio").textContent=data.length?ratio(downloads,views):"—";
-    const chart=$("ra-chart"), tbody=$("ra-table-body");
-    chart.replaceChildren();tbody.replaceChildren();
-    const sorted=[...data].sort((a,b)=>b.views-a.views||b.downloads-a.downloads);
-    const max=Math.max(1,...sorted.flatMap(p=>[p.views,p.downloads]));
-    for(const p of sorted) {
-      const item=document.createElement("div");item.className="ra-chart-item";
-      const link=document.createElement("a");link.className="ra-chart-label";
-      link.href=p.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=p.title;
-      const bars=document.createElement("div");bars.className="ra-bars";
-      bars.append(makeBar(p.views,max,"views"),makeBar(p.downloads,max,"downloads"));
-      item.append(link,bars);chart.appendChild(item);
-      const row=document.createElement("tr"), cell=document.createElement("td");
-      const tableLink=link.cloneNode(true);cell.appendChild(tableLink);row.appendChild(cell);
-      for(const value of [fmt(p.views),fmt(p.downloads),ratio(p.downloads,p.views)]) {
-        const td=document.createElement("td");td.textContent=value;row.appendChild(td);
-      }
-      tbody.appendChild(row);
-      p.statsElement.textContent="Zenodo: "+fmt(p.views)+" views · "+fmt(p.downloads)+" downloads";
-    }
-    for(const p of failed) p.statsElement.textContent="Zenodo statistics unavailable";
-    if(!data.length) {
-      chart.textContent="Statistics unavailable. Check browser console for API errors.";
-      const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=4;td.textContent="Statistics unavailable";tr.appendChild(td);tbody.appendChild(tr);
-    }
-    const date=new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
-    $("ra-updated").textContent=(failed.length?"Partial data ("+data.length+"/"+papers.length+" records). ":"All records loaded. ")+"Retrieved: "+date;
-  }
-  async function loadAnalytics() {
-    const button=$("ra-refresh");button.disabled=true;button.textContent="Loading…";
-    try {
-      const results=await Promise.allSettled(papers.map(fetchPaper));
-      const data=[],failed=[];
-      results.forEach((result,i)=>{
-        if(result.status==="fulfilled") data.push(result.value);
-        else {failed.push(papers[i]);console.error("Zenodo record "+papers[i].id+" failed:",result.reason);}
-      });
-      render(data,failed);
-    } catch(err) {
-      console.error("Research analytics error:",err);
-      $("ra-updated").textContent="Unable to load analytics. Please retry.";
-    } finally {button.disabled=false;button.textContent="Refresh";}
-  }
-  $("ra-refresh").addEventListener("click",loadAnalytics);
-  loadAnalytics();
-
-  document.querySelectorAll(".copy-bibtex").forEach(btn=>{
-    btn.addEventListener("click",async()=>{
-      const bib=btn.getAttribute("data-bibtex");
-      try {
-        await navigator.clipboard.writeText(bib);
-        const original=btn.textContent;btn.textContent="Copied";
-        setTimeout(()=>{btn.textContent=original;},1500);
-      } catch(err) {window.prompt("Copy the BibTeX below:",bib);}
-    });
-  });
-});
-</script>
 <script src="/include-header.js"></script>
 <script src="/breadcrumb.js"></script>
 </body>
