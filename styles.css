@@ -60,3 +60,14 @@
   color: #333;
   font-weight: 600;
 }
+
+.orcid-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 24px;
+  color: #0b66c3;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.2em;
+}
