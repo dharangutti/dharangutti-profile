@@ -2,6 +2,11 @@
 
 This repository hosts the personal profile site for Anup Dharangutti, Test Automation Specialist with 14+ years of experience in QA, modular system design, and civic-grade engineering.
 
+<a href="https://orcid.org/0009-0002-6995-0496" target="_blank" rel="me noopener noreferrer" aria-label="View ORCID record 0009-0002-6995-0496">
+  <img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" width="16" height="16" alt="ORCID iD icon">
+  https://orcid.org/0009-0002-6995-0496
+</a>
+
 ## 🌐 Site URL
 
 The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
