@@ -135,3 +135,31 @@ body {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Calendar controls are separate from the other pages that reuse this grid. */
+#calendar-options:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+#calendar-count { margin: 0; color: var(--accent); }
+#calendar-year {
+  margin-left: .4rem;
+  padding: .5rem;
+  min-height: 44px;
+  border-radius: .5rem;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid #51657f;
+  font: inherit;
+}
+#calendar-root .event-card { display: flex; flex-direction: column; }
+#calendar-root .event-title { margin-top: 0; line-height: 1.35; }
+#calendar-root .event-meta { line-height: 1.45; }
+#calendar-root .event-actions { margin-top: auto; padding-top: .75rem; }
+#calendar-root .btn { display: inline-flex; align-items: center; min-height: 42px; box-sizing: border-box; }
+#calendar-root .btn:hover { text-decoration: underline; }
+.calendar-source { margin-block: 2rem; line-height: 1.5; }

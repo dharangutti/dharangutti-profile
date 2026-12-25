@@ -25,6 +25,10 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 
 GitHub Pages renders `_includes/header.html` into each page and the generated notebook articles. Edit the links there and the header styles in `styles.css`. New standalone HTML pages need Jekyll front matter with `layout: null`, a link to `/styles.css`, and `{% include header.html %}` before the main content. Use the built site to preview navigation.
 
+## Celestial calendar
+
+The weekly GitHub Actions job runs `node generate-events.js` on Node 18 or newer. It reads Fred Espenak’s AstroPixels Sky Event Almanacs in GMT and writes upcoming predictions through the end of the second following year to `data/events.json`. It leaves the previous feed in place if a request fails or an almanac is incomplete. The calendar shows local times and links to NASA visibility maps for eclipses. Times represent predicted instants, with no assumed viewing duration.
+
 ## Technology Horizons (unpublished)
 
 GitHub Pages excludes this feature via `_config.yml`. The source and forecast history remain in this public repository. To check publication, serve the Jekyll build output. Serving the repository root directly exposes excluded files.
