@@ -1,0 +1,15 @@
+exclude:
+  - node_modules
+  - vendor
+  - tests
+  - README.md
+  # Technology Horizons is on hold. Keep its source out of the Pages build.
+  - technology-horizons.html
+  - data/forecasts.json
+  - assets/css/technology-horizons.css
+  - assets/css/forecast-polls.css
+  - assets/css/forecast-stats.css
+  - assets/js/technology-horizons.js
+  - assets/js/forecast-data.js
+  - assets/js/forecast-polls.js
+  - assets/js/forecast-stats.js
