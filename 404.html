@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,6 +11,8 @@
   <meta name="description" content="The requested page could not be found. Continue to Anup Dharangutti's profile, white papers, engineering notebook, CV, or contact page." />
   <link rel="stylesheet" href="/styles.css" />
   <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    .container { max-width: 70rem; margin: auto; padding: 0 1.25rem; }
     .not-found {
       margin-top: 2rem;
     }
@@ -37,6 +42,7 @@
   </style>
 </head>
 <body>
+  {% include header.html %}
   <main class="container">
     <section class="card not-found" aria-labelledby="page-title">
       <h1 id="page-title">Page not found</h1>

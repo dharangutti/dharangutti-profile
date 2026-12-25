@@ -9,20 +9,31 @@ const modalCopy = document.getElementById('modal-copy');
 document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
-  const today = new Date();
-  const oneYearFromNow = new Date(today);
-  oneYearFromNow.setFullYear(today.getFullYear() + 1);
-
+  const year = document.getElementById('calendar-year');
+  const timeZone = new Intl.DateTimeFormat(undefined, { timeZoneName: 'shortGeneric' })
+    .formatToParts().find(part => part.type === 'timeZoneName')?.value || 'Local time';
   try {
     const res = await fetch('/data/events.json');
-    const events = await res.json();
-
-    const filtered = events
+    if (!res.ok) throw new Error('Calendar feed returned ' + res.status);
+    const now = Date.now();
+    const events = (await res.json())
       .map(normalizeEvent)
-      .filter(e => e.start >= today && e.start <= oneYearFromNow)
+      .filter(event => (event.end || event.start) >= now)
       .sort((a, b) => a.start - b.start);
 
-    renderEvents(filtered);
+    for (const value of new Set(events.map(event => event.start.getFullYear()))) {
+      year.add(new Option(value, value));
+    }
+
+    function showYear() {
+      const selected = events.filter(event => !year.value || event.start.getFullYear() === Number(year.value));
+      const label = selected.length === 1 ? 'event' : 'events';
+      document.getElementById('calendar-count').textContent = `${selected.length} ${label} · ${timeZone}`;
+      renderEvents(selected);
+    }
+    document.getElementById('calendar-options').hidden = !events.length;
+    year.addEventListener('change', showYear);
+    showYear();
   } catch (err) {
     console.error('Failed to load events:', err);
     root.innerHTML = '<p>Could not load events.</p>';
@@ -53,9 +64,8 @@ function renderEvents(events) {
   for (const ev of events) {
     const card = document.createElement('article');
     card.className = 'event-card';
-    card.setAttribute('tabindex', '0');
 
-    const title = document.createElement('h3');
+    const title = document.createElement('h2');
     title.className = 'event-title';
     title.textContent = ev.title;
 
@@ -72,8 +82,9 @@ function renderEvents(events) {
 
     const explainBtn = document.createElement('button');
     explainBtn.className = 'btn small';
-    explainBtn.textContent = 'Why does this happen?';
-    explainBtn.disabled = !ev.explanation && !ev.id;
+    explainBtn.textContent = 'Explain';
+    explainBtn.setAttribute('aria-label', 'Explain ' + ev.title);
+    explainBtn.disabled = !ev.explanation;
     explainBtn.addEventListener('click', () => openExplanation(ev));
 
     if (ev.link) {
@@ -82,7 +93,8 @@ function renderEvents(events) {
       more.href = ev.link;
       more.target = '_blank';
       more.rel = 'noopener noreferrer';
-      more.textContent = 'More info';
+      more.textContent = ev.link.startsWith('https://eclipse.gsfc.nasa.gov/') ? 'NASA map' : 'Almanac';
+      more.setAttribute('aria-label', `${more.textContent} for ${ev.title} (opens in a new tab)`);
       actions.appendChild(more);
     }
 
@@ -110,34 +122,20 @@ function formatEventDate(start, end) {
   return `${startDate} ${startTime} – ${endDate} ${endTime}`;
 }
 
+let opener;
+
 function openExplanation(ev) {
+  opener = document.activeElement;
   modalTitle.textContent = ev.title;
-  modalBody.innerHTML = '<p>Loading explanation…</p>';
-
-  const detailsPath = `/data/details/${ev.id}.html`;
-
-  fetch(detailsPath)
-    .then(res => {
-      if (!res.ok) throw new Error("Details not found");
-      return res.text();
-    })
-    .then(html => {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, "text/html");
-      const main = doc.querySelector("main");
-      modalBody.innerHTML = main ? main.innerHTML : "<p>No explanation available.</p>";
-    })
-    .catch(() => {
-      modalBody.textContent = ev.explanation || "No explanation available.";
-    });
-
-  modal.setAttribute("aria-hidden", "false");
-  modal.style.display = "flex";
+  modalBody.textContent = ev.explanation;
+  modal.setAttribute('aria-hidden', 'false');
+  modalClose.focus();
 }
 
 function closeModal() {
-  modal.setAttribute("aria-hidden", "true");
-  modal.style.display = "none";
+  if (modal.getAttribute('aria-hidden') === 'true') return;
+  modal.setAttribute('aria-hidden', 'true');
+  opener?.focus();
 }
 
 function wireModal() {

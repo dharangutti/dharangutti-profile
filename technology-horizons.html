@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,12 +13,11 @@
   <link rel="stylesheet" href="assets/css/technology-horizons.css">
   <link rel="stylesheet" href="assets/css/forecast-stats.css">
   <link rel="stylesheet" href="assets/css/forecast-polls.css">
-  <script defer src="/include-header.js"></script>
-  <script defer src="/breadcrumb.js"></script>
   <script type="module" src="assets/js/technology-horizons.js"></script>
   <script type="module" src="assets/js/forecast-stats.js"></script>
 </head>
 <body class="technology-horizons-page">
+  {% include header.html breadcrumb="Technology Horizons" %}
   <main class="horizons">
     <header class="horizons-intro">
       <div class="horizons-intro-copy">

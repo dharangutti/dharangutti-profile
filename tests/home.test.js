@@ -39,7 +39,7 @@ test("navigation targets exist and public entry points omit Technology Horizons"
   for (const link of document.querySelectorAll('a[href^="#"]')) {
     assert.ok(document.getElementById(link.hash.slice(1)), link.href);
   }
-  for (const source of [html, read("header.html"), read("sitemap.xml")]) {
+  for (const source of [html, read("_includes/header.html"), read("sitemap.xml")]) {
     assert.doesNotMatch(source, /technology[ -]horizons|forecast/i);
   }
 });
@@ -91,4 +91,36 @@ test("a failed archive request leaves a working fallback link", async (t) => {
   const list = await loadPapers(t, new Response(null, { status: 503 }));
   assert.ok(list.querySelector('a[href="/white-papers.html"]'));
   assert.doesNotMatch(list.textContent, /Loading/);
+});
+
+test("the research summary uses the whole library and links straight to analytics", async (t) => {
+  const list = await loadPapers(t, new Response(archive));
+  const doc = list.ownerDocument;
+  assert.equal(doc.querySelector(".research-counts").hidden, false);
+  assert.deepEqual(
+    [...doc.querySelectorAll(".research-counts strong")].map((el) => el.textContent),
+    ["11", "8", "5"],
+  );
+  assert.equal(list.querySelectorAll(".paper").length, 4);
+  const link = doc.querySelector("#research .analytics-link");
+  assert.equal(link.getAttribute("href"), "/white-papers.html#research-analytics");
+  assert.ok(JSDOM.fragment(archive).getElementById(link.hash.slice(1)));
+});
+
+test("adding a site-only paper updates counts without changing the archived highlights", async (t) => {
+  const extra = '<li class="paper-item"><span class="topic">Robotics</span></li>';
+  const updated = archive.replace('<ul id="paper-list-local">', '$&' + extra);
+  const list = await loadPapers(t, new Response(updated));
+  const doc = list.ownerDocument;
+  assert.equal(doc.querySelector("#total-papers").textContent, "12");
+  assert.equal(doc.querySelector("#total-archived").textContent, "8");
+  assert.equal(doc.querySelector("#total-topics").textContent, "6");
+  assert.equal(list.querySelectorAll(".paper").length, 4);
+});
+
+test("the analytics link remains available without counts if the archive is offline", async (t) => {
+  const list = await loadPapers(t, new Response(null, { status: 503 }));
+  const doc = list.ownerDocument;
+  assert.equal(doc.querySelector(".research-counts").hidden, true);
+  assert.equal(doc.querySelector(".analytics-link").closest("[hidden]"), null);
 });

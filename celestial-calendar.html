@@ -1,10 +1,13 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Celestial Events Calendar — Anup Dharangutti</title>
-  <meta name="description" content="Track upcoming celestial events including lunar eclipses, meteor showers, and planetary conjunctions. Updated regularly with AI-generated explanations." />
+  <meta name="description" content="Explore upcoming eclipses, meteor showers, planetary alignments and seasonal events in your local time." />
   <meta name="keywords" content="celestial events, lunar eclipses, meteor showers, planetary conjunctions, astronomy calendar, space events" />
   <meta name="author" content="Anup Dharangutti" />
   
@@ -12,14 +15,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.dharangutti.in/celestial-calendar.html" />
   <meta property="og:title" content="Celestial Events Calendar — Anup Dharangutti" />
-  <meta property="og:description" content="Track upcoming celestial events including lunar eclipses, meteor showers, and planetary conjunctions. Updated regularly with AI-generated explanations." />
+  <meta property="og:description" content="Explore upcoming eclipses, meteor showers, planetary alignments and seasonal events in your local time." />
   <meta property="og:image" content="https://www.dharangutti.in/avatar.png" />
   
   <!-- Twitter -->
   <meta property="twitter:card" content="summary" />
   <meta property="twitter:url" content="https://www.dharangutti.in/celestial-calendar.html" />
   <meta property="twitter:title" content="Celestial Events Calendar — Anup Dharangutti" />
-  <meta property="twitter:description" content="Track upcoming celestial events including lunar eclipses, meteor showers, and planetary conjunctions. Updated regularly with AI-generated explanations." />
+  <meta property="twitter:description" content="Explore upcoming eclipses, meteor showers, planetary alignments and seasonal events in your local time." />
   <meta property="twitter:image" content="https://www.dharangutti.in/avatar.png" />
   
   <link rel="canonical" href="https://www.dharangutti.in/celestial-calendar.html" />
@@ -27,13 +30,23 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  {% include header.html breadcrumb="Celestial Calendar" %}
   <main class="container">
     <header class="header">
       <h1>Upcoming Celestial Events</h1>
-      <p class="subtitle">Lunar eclipses, meteor showers, and planetary conjunctions — updated from local data feeds.</p>
+      <p class="subtitle">Eclipses, meteor showers, planetary alignments and seasonal events. Predicted times are shown in your time zone.</p>
     </header>
 
-    <section id="calendar-root" class="calendar-root" aria-live="polite"></section>
+    <div id="calendar-options" hidden>
+      <p id="calendar-count" role="status"></p>
+      <label>Year
+        <select id="calendar-year">
+          <option value="">All years</option>
+        </select>
+      </label>
+    </div>
+    <section id="calendar-root" class="calendar-root" aria-label="Upcoming events"></section>
+    <p class="subtitle calendar-source">Predictions by Fred Espenak, AstroPixels. Eclipse maps from NASA. Visibility depends on your location and sky conditions.</p>
     <noscript>
       <section class="calendar-root">
         <p><a href="/data/events.json">View the celestial events data feed</a></p>
@@ -54,6 +67,5 @@
   </div>
 
   <script src="assets/js/celestial-calendar.js"></script>
-  <script src="/include-header.js"></script> <script src="/breadcrumb.js"></script>
 </body>
 </html>

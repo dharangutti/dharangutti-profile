@@ -118,6 +118,25 @@
     return card;
   }
 
+  // Use the complete library already fetched for the four featured papers.
+  function showResearchCounts(archive) {
+    var counts = document.querySelector('.research-counts');
+    var papers = archive.querySelectorAll('.library .paper-item');
+    if (!counts || !papers.length) return;
+
+    var topics = new Set();
+    var archived = 0;
+    for (var paper of papers) {
+      var topic = sourceText(paper, '.topic');
+      if (topic) topics.add(topic);
+      if (paper.querySelector('[data-zenodo-record]')) archived++;
+    }
+    document.getElementById('total-papers').textContent = papers.length;
+    document.getElementById('total-archived').textContent = archived;
+    document.getElementById('total-topics').textContent = topics.size;
+    counts.hidden = false;
+  }
+
   function showMessage(message) {
     var status = document.createElement('p');
     status.className = 'paper-load-status';
@@ -151,6 +170,7 @@
       if (!cards.length) throw new Error('No archived papers found');
 
       list.replaceChildren.apply(list, cards);
+      showResearchCounts(documentFragment);
     })
     .catch(function () {
       var status = showMessage('The paper list could not be loaded. ');

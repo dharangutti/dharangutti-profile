@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,6 +30,7 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  {% include header.html breadcrumb="Engineering Notebook" %}
   <main class="container">
     <header class="header">
       <h1>🧠 Anup’s Engineering Notebook</h1>
@@ -119,6 +123,5 @@
         document.getElementById('notebook-latest').textContent = '⚠️ Failed to load latest entry.';
       });
   </script>
-  <script src="/include-header.js"></script> <script src="/breadcrumb.js"></script>
 </body>
 </html>

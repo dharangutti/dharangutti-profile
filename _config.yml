@@ -13,3 +13,11 @@ exclude:
   - assets/js/forecast-data.js
   - assets/js/forecast-polls.js
   - assets/js/forecast-stats.js
+
+# Apply the shared navigation to the HTML articles generated from notebook/*.md.
+defaults:
+  - scope:
+      path: "notebook"
+      type: "pages"
+    values:
+      layout: notebook

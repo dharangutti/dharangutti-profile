@@ -21,11 +21,19 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 - **[White Papers](https://www.dharangutti.in/white-papers.html)** - Research papers on engineering topics
 - **[Celestial Calendar](https://www.dharangutti.in/celestial-calendar.html)** - Upcoming celestial events tracker
 
+## Shared navigation
+
+GitHub Pages renders `_includes/header.html` into each page and the generated notebook articles. Edit the links there and the header styles in `styles.css`. New standalone HTML pages need Jekyll front matter with `layout: null`, a link to `/styles.css`, and `{% include header.html %}` before the main content. Use the built site to preview navigation.
+
+## Celestial calendar
+
+The weekly GitHub Actions job runs `node generate-events.js` on Node 18 or newer. It reads Fred Espenak’s AstroPixels Sky Event Almanacs in GMT and writes upcoming predictions through the end of the second following year to `data/events.json`. It leaves the previous feed in place if a request fails or an almanac is incomplete. The calendar shows local times and links to NASA visibility maps for eclipses. Times represent predicted instants, with no assumed viewing duration.
+
 ## Technology Horizons (unpublished)
 
 GitHub Pages excludes this feature via `_config.yml`. The source and forecast history remain in this public repository. To check publication, serve the Jekyll build output. Serving the repository root directly exposes excluded files.
 
-To restore the feature, remove the Technology Horizons block from `exclude`, add `/technology-horizons.html` back to `header.html` and `sitemap.xml`, then rebuild and check the page and polls. To also restore the homepage preview, recover its navigation link, section, forecast statistics stylesheet and module, and preview styles from the commit before the feature was unpublished. Votes are local to each browser.
+To restore the feature, remove the Technology Horizons block from `exclude`, add `/technology-horizons.html` back to `_includes/header.html` and `sitemap.xml`, then rebuild and check the page and polls. To also restore the homepage preview, recover its navigation link, section, forecast statistics stylesheet and module, and preview styles from the commit before the feature was unpublished. Votes are local to each browser.
 
 ### Maintaining forecasts in `data/forecasts.json`
 
@@ -43,7 +51,7 @@ To restore the feature, remove the Technology Horizons block from `exclude`, add
 3. Keep the newest archived paper first. The home page reads the first four cards automatically; no `index.html` edit is needed for each new paper.
 4. Add the matching `ScholarlyArticle` entry to the JSON-LD block in `white-papers.html`.
 
-The home page loads `assets/js/home-papers.js`, which fetches the archived list and safely rebuilds the research cards. If the list cannot be loaded, it provides a link to the full white-papers page.
+The home page loads `assets/js/home-papers.js`, which fetches the library once, counts papers, Zenodo records and distinct topics, and builds the research cards. Use a `.topic` label on each paper and a `data-zenodo-record` on each archived paper. Live engagement data loads on the Research Analytics page. If the list cannot be loaded, it provides a link to the full white-papers page.
 
 ## 🔍 SEO & Discoverability
 
@@ -199,7 +207,7 @@ dharangutti-profile/
 ├── automation-tips.html       # Automation tips
 ├── white-papers.html          # Research papers
 ├── celestial-calendar.html    # Celestial events
-├── header.html                # Shared header component
+├── _includes/header.html      # Shared header component
 ├── sitemap.xml               # XML sitemap for search engines
 ├── robots.txt                # Crawler instructions
 ├── CNAME                     # Custom domain configuration

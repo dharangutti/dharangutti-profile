@@ -378,18 +378,6 @@
   filterPapers();
   document.querySelector(".tools").hidden = false;
 
-  const menu = $("menu");
-  menu.hidden = false;
-  menu.addEventListener("click", () => {
-    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
-      menu.setAttribute("aria-expanded", "false");
-      menu.focus();
-    }
-  });
-
   let feedbackTimer;
   async function copy(text, message) {
     try {
@@ -436,11 +424,13 @@
 
   const publications = $("publications");
   const analytics = $("research-analytics");
+  $("analytics-help").hidden = true;
+  $("analytics-data").hidden = false;
   const sectionLinks = document.querySelectorAll(".library-nav a[href^='#']");
   function showSection() {
     const id = location.hash.slice(1);
     const paper = $(id);
-    const showAnalytics = id === analytics.id || (id === "top" && !analytics.hidden);
+    const showAnalytics = id === analytics.id || (id === "top" && publications.hidden);
     publications.hidden = showAnalytics;
     analytics.hidden = !showAnalytics;
     const active = showAnalytics ? analytics : publications;
