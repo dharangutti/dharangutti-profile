@@ -223,16 +223,23 @@ details ul { font-size: .93rem; padding: .25rem 0 .4rem 1.15rem; }
 details li + li { margin-top: .45rem; }
 details li::marker { color: var(--accent); }
 .project-links {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
-  column-gap: .9rem;
+  column-gap: .65rem;
   justify-content: space-between;
   margin-top: auto;
   padding-top: .6rem;
   border-top: 1px solid var(--line);
 }
-.project-links a { font-size: .9375rem; font-weight: 650; gap: .35rem; }
-.project-links .icon { width: 1.05rem; height: 1.05rem; }
+.project-links a { font-size: .9375rem; font-weight: 650; gap: .2rem; }
+.project-links .domain-suffix { font-weight: 450; }
+.project-links .icon { width: 1em; height: 1em; }
+.project-universe .project-links a { font-size: .875rem; }
+@container (max-width: 18.5rem) {
+  .project-universe .project-links a { letter-spacing: -.02em; }
+  .project-universe .project-links .icon { display: none; }
+}
 
 /* Writing and research */
 .writing-layout { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 4rem); }
@@ -270,8 +277,9 @@ details li::marker { color: var(--accent); }
   padding: 0;
   list-style: none;
 }
-.research-counts li {
+.research-counts a {
   display: flex;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: .7rem;
@@ -281,6 +289,8 @@ details li::marker { color: var(--accent); }
 }
 .research-counts li + li { border-left: 1px solid #cbdff4; }
 .research-counts strong { font-size: 1.8rem; color: var(--ink); line-height: 1.2; letter-spacing: -.035em; }
+.research-counts a:is(:hover, :focus-visible),
+.research-counts a:is(:hover, :focus-visible) strong { color: var(--blue); }
 .analytics-link {
   display: flex;
   align-items: center;
@@ -366,7 +376,7 @@ details li::marker { color: var(--accent); }
   .project-links { justify-content: start; gap: 1.5rem; }
   .project-links a { font-size: .95rem; }
   .hero-actions .button { padding-inline: 1rem; }
-  .research-counts li { flex-direction: column; gap: .15rem; font-size: .86rem; }
+  .research-counts a { flex-direction: column; gap: .15rem; font-size: .86rem; }
 }
 
 @media (max-width: 46rem) {
@@ -393,7 +403,7 @@ details li::marker { color: var(--accent); }
   .research-section .section-heading { margin-bottom: .4rem; }
   .research-overview { display: block; padding: 1rem .75rem; }
   .research-counts:not([hidden]) { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #cbdff4; }
-  .research-counts li { font-size: .8rem; text-align: center; }
+  .research-counts a { font-size: .8rem; text-align: center; }
   .research-counts strong { font-size: 1.5rem; }
   .analytics-link { gap: .65rem; }
   .analytics-link small { font-size: .8rem; }
