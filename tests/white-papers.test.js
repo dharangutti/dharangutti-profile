@@ -241,3 +241,97 @@ test("a 15-second abort retries just the timed-out record", async (t) => {
   assert.deepEqual(p.delays, [1000]);
   assert.equal(p.metric("views"), "80");
 });
+
+test("the combined library sorts both sources and keeps direct PDF access", async (t) => {
+  const p = page(t);
+  await p.done();
+  const items = () => p.all("#paper-list > .paper-item");
+  const dates = () => items().map((item) => item.querySelector("time").dateTime);
+  assert.equal(items().length, 11);
+  assert.deepEqual(dates(), [...dates()].sort().reverse());
+  assert.equal(items()[2].id, "efficient-connectivity");
+  for (const item of items()) {
+    const path = item.querySelector(".read").getAttribute("href");
+    assert.match(path, /^\/papers\/.+\.pdf$/i);
+    assert.equal(item.querySelector(".cover").getAttribute("href"), path);
+  }
+  const sort = p.all("#sort")[0];
+  sort.value = "old";
+  sort.dispatchEvent(new p.w.Event("change"));
+  assert.deepEqual(dates(), [...dates()].sort());
+  sort.value = "title";
+  sort.dispatchEvent(new p.w.Event("change"));
+  const titles = p.all("#paper-list .paper-title").map((el) => el.textContent);
+  assert.deepEqual(titles, [...titles].sort((a, b) => a.localeCompare(b, "en")));
+});
+
+test("search combines DOI, abstract terms and topic, with an empty state and reset", async (t) => {
+  const p = page(t, offline);
+  await p.done();
+  const search = p.all("#search")[0];
+  const topic = p.all("#topic")[0];
+  const visible = () => p.all("#paper-list > li:not([hidden])");
+  search.value = "10.5281/zenodo.25094461 COPPER";
+  search.dispatchEvent(new p.w.Event("input"));
+  assert.deepEqual(visible().map((item) => item.id), ["engineering-metals"]);
+  topic.value = "Energy";
+  topic.dispatchEvent(new p.w.Event("change"));
+  assert.equal(visible().length, 0);
+  assert.match(p.all("#matches")[0].textContent, /No papers found/);
+  p.all("#clear")[0].click();
+  assert.equal(visible().length, 11);
+  assert.equal(p.w.document.activeElement, search);
+  assert.ok(p.all(".results-info")[0].hidden);
+  assert.ok(p.all(".ra-summary")[0].hidden);
+  assert.equal(p.all("#topic-counts a").length, 5);
+  p.all("#topic-counts a").find((a) => a.textContent.startsWith("Energy")).click();
+  assert.equal(visible().length, 3);
+  assert.equal(topic.value, "Energy");
+});
+
+test("paper links resolve to the canonical page and reveal filtered papers", async (t) => {
+  const p = page(t);
+  await p.done();
+  const paper = p.all("#aurora-leo")[0];
+  const toggle = paper.querySelector(".toggle-abstract");
+  const abstract = p.w.document.getElementById(toggle.getAttribute("aria-controls"));
+  assert.equal(abstract.hidden, true);
+  toggle.click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  assert.equal(abstract.hidden, false);
+  let copied;
+  p.w.navigator.clipboard = { writeText: (value) => { copied = value; } };
+  paper.querySelector(".share").click();
+  assert.equal(copied, "https://www.dharangutti.in/white-papers.html#aurora-leo");
+  const search = p.all("#search")[0];
+  search.value = "copper";
+  search.dispatchEvent(new p.w.Event("input"));
+  assert.ok(paper.hidden);
+  for (const id of ["research-analytics", "aurora-leo"]) {
+    p.w.history.replaceState(null, "", "#" + id);
+    p.w.dispatchEvent(new p.w.HashChangeEvent("hashchange"));
+    assert.equal(p.all("#research-analytics")[0].hidden, id !== "research-analytics");
+  }
+  assert.equal(p.all("#publications")[0].hidden, false);
+  assert.equal(paper.hidden, false);
+});
+
+test("each DOI badge and Zenodo icon point to the paper's own record", () => {
+  const doc = new JSDOM(html).window.document;
+  const items = doc.querySelectorAll("#paper-list-zenodo .paper-item");
+  assert.equal(items.length, 8);
+  for (const item of items) {
+    const id = item.querySelector(".paper-stats").dataset.zenodoRecord;
+    const doi = "10.5281/zenodo." + id;
+    const badge = item.querySelector(".paper-info .doi-badge");
+    const icon = item.querySelector(".paper-info .zenodo-record");
+    assert.equal(badge.textContent.trim(), "DOI " + doi);
+    assert.equal(badge.href, "https://doi.org/" + doi);
+    assert.equal(badge.href, item.querySelector(".paper-title").href);
+    assert.ok(item.querySelector(".copy-bibtex").dataset.bibtex.includes(doi));
+    assert.equal(icon.href, "https://zenodo.org/records/" + id);
+    assert.equal(icon.querySelector("img").alt, "Zenodo");
+    assert.equal(icon.target, "_blank");
+  }
+  assert.equal(doc.querySelectorAll("#paper-list-local .record-links").length, 0);
+});

@@ -107,20 +107,12 @@
     const bar = document.createElement("div");
     bar.className = "ra-bar " + type;
     bar.style.width = (max ? (100 * value) / max : 0) + "%";
-    if (max && value / max >= 0.2) {
-      const label = document.createElement("span");
-      label.className = "ra-bar-value";
-      label.textContent = fmt(value);
-      bar.appendChild(label);
-    }
+    const label = document.createElement("span");
+    label.className = "ra-bar-value";
+    label.textContent = fmt(value);
+    bar.appendChild(label);
     track.appendChild(bar);
     line.appendChild(track);
-    if (!max || value / max < 0.2) {
-      const label = document.createElement("span");
-      label.className = "ra-bar-outside";
-      label.textContent = fmt(value);
-      line.appendChild(label);
-    }
     return line;
   }
   function render(loading) {
@@ -158,8 +150,8 @@
         : loading && !p.error
           ? "Loading Zenodo statistics…"
           : "Zenodo statistics unavailable";
-      entry.statsElement.textContent =
-        message + (p.error ? " (" + p.error + ")" : "");
+      entry.statsElement.textContent = message;
+      entry.statsElement.hidden = !s;
     }
     const data = [...groups.values()];
     const missing = records.size - available;
@@ -179,7 +171,7 @@
         "Last successful retrieval: " + new Date(latest).toLocaleString() + ".",
       );
     } else if (!loading) status.push("Zenodo statistics unavailable.");
-    if (failed)
+    if (failed && data.length)
       status.push(
         "Could not update " +
           failed +
@@ -188,6 +180,11 @@
           " records. Try again later.",
       );
     $("ra-updated").textContent = status.join(" ");
+    // Keep the archive usable during an outage without drawing empty charts.
+    document.querySelector(".ra-chart-section").hidden = !data.length;
+    $("table-title").hidden = !data.length;
+    document.querySelector(".ra-table-wrap").hidden = !data.length;
+    document.querySelector(".ra-summary").hidden = !complete;
     const views = data.reduce((n, p) => n + p.views, 0);
     const downloads = data.reduce((n, p) => n + p.downloads, 0);
     $("ra-papers").textContent = fmt(records.size);
@@ -295,19 +292,170 @@
   button.addEventListener("click", () => load(true));
   load(false);
 
-  document.querySelectorAll(".copy-bibtex").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const bib = btn.getAttribute("data-bibtex");
-      try {
-        await navigator.clipboard.writeText(bib);
-        const original = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 1500);
-      } catch (err) {
-        window.prompt("Copy the BibTeX below:", bib);
-      }
-    });
+  // Keep the two static lists intact in the HTML read by the homepage.
+  // On this page, use one chronological list so reading and tab order agree.
+  const items = document.querySelectorAll(".library .paper-item");
+  const papers = Array.from(items, (item) => {
+    const title = item.querySelector(".paper-title").textContent.trim();
+    const topic = item.querySelector(".topic").textContent;
+    const date = item.querySelector("time").dateTime;
+    const details = item.querySelectorAll(
+      ".question, .paper-description, .paper-meta, .doi-badge",
+    );
+    const doi = item.querySelector(".doi-badge")?.href || "";
+    const text = [title, topic, doi, ...Array.from(details, (el) => el.textContent)]
+      .join(" ")
+      .toLowerCase();
+    return { item, title, topic, date, text };
   });
+  const results = document.createElement("ul");
+  results.id = "paper-list";
+  document.querySelector(".library").replaceChildren(results);
+  const search = $("search");
+  const topic = $("topic");
+  const sort = $("sort");
+  const filters = document.querySelector(".results-info");
+  $("count").textContent = fmt(papers.length);
+  // The topic breakdown and filter come from the same collection, even offline.
+  const topics = new Map();
+  for (const { topic: name } of papers) {
+    topics.set(name, (topics.get(name) || 0) + 1);
+  }
+  $("collection-size").textContent =
+    `${papers.length} papers across ${topics.size} topics, including ${records.size} archived on Zenodo.`;
+  for (const name of [...topics.keys()].sort()) {
+    topic.add(new Option(name, name));
+    const row = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#publications";
+    link.textContent = name;
+    const count = topics.get(name);
+    const number = document.createElement("strong");
+    number.textContent = fmt(count);
+    link.appendChild(number);
+    link.style.setProperty("--share", 100 * count / papers.length + "%");
+    link.addEventListener("click", () => {
+      search.value = "";
+      topic.value = name;
+      filterPapers();
+    });
+    row.appendChild(link);
+    $("topic-counts").appendChild(row);
+  }
+  function filterPapers() {
+    const words = search.value.trim().toLowerCase().split(/\s+/);
+    let matches = 0;
+    for (const paper of papers) {
+      paper.item.hidden = Boolean(topic.value && topic.value !== paper.topic) ||
+        !words.every((word) => paper.text.includes(word));
+      if (!paper.item.hidden) matches++;
+    }
+    filters.hidden = !(topic.value || search.value.trim());
+    $("matches").textContent = matches
+      ? matches + " of " + papers.length + " papers"
+      : "No papers found. Try another topic or keyword.";
+  }
+  function sortPapers() {
+    papers.sort((a, b) => {
+      if (sort.value === "title") return a.title.localeCompare(b.title, "en");
+      return sort.value === "old" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+    });
+    results.replaceChildren(...papers.map((p) => p.item));
+  }
+  function clearFilters() {
+    search.value = "";
+    topic.value = "";
+    filterPapers();
+  }
+  sort.addEventListener("change", sortPapers);
+  search.addEventListener("input", filterPapers);
+  topic.addEventListener("change", filterPapers);
+  $("clear").addEventListener("click", () => {
+    clearFilters();
+    search.focus();
+  });
+  sortPapers();
+  filterPapers();
+  document.querySelector(".tools").hidden = false;
+
+  const menu = $("menu");
+  menu.hidden = false;
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      menu.setAttribute("aria-expanded", "false");
+      menu.focus();
+    }
+  });
+
+  let feedbackTimer;
+  async function copy(text, message) {
+    try {
+      await navigator.clipboard.writeText(text);
+      clearTimeout(feedbackTimer);
+      $("toast").textContent = message;
+      feedbackTimer = setTimeout(() => { $("toast").textContent = ""; }, 2000);
+    } catch {
+      const dialog = $("manual-copy");
+      const field = dialog.querySelector("textarea");
+      field.value = text;
+      dialog.showModal();
+      field.select();
+    }
+  }
+
+  for (const { item } of papers) {
+    const button = item.querySelector(".toggle-abstract");
+    if (button) {
+      const abstract = item.querySelector(".paper-abstract");
+      abstract.hidden = true;
+      button.hidden = false;
+      button.setAttribute("aria-expanded", "false");
+      button.addEventListener("click", () => {
+        abstract.hidden = !abstract.hidden;
+        button.setAttribute("aria-expanded", String(!abstract.hidden));
+      });
+    }
+    const bib = item.querySelector(".copy-bibtex");
+    if (bib) {
+      bib.hidden = false;
+      bib.addEventListener("click", () => copy(bib.dataset.bibtex, "BibTeX copied"));
+    }
+    const share = item.querySelector(".share");
+    if (share) {
+      share.hidden = false;
+      share.addEventListener("click", () => {
+        const url = new URL(document.querySelector('link[rel="canonical"]').href);
+        url.hash = item.id;
+        copy(url.href, "Paper link copied");
+      });
+    }
+  }
+
+  const publications = $("publications");
+  const analytics = $("research-analytics");
+  const sectionLinks = document.querySelectorAll(".library-nav a[href^='#']");
+  function showSection() {
+    const id = location.hash.slice(1);
+    const paper = $(id);
+    const showAnalytics = id === analytics.id || (id === "top" && !analytics.hidden);
+    publications.hidden = showAnalytics;
+    analytics.hidden = !showAnalytics;
+    const active = showAnalytics ? analytics : publications;
+    for (const link of sectionLinks) {
+      link.hidden = false;
+      if (link.hash === "#" + active.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if (paper?.classList.contains("paper-item")) {
+      if (paper.hidden) clearFilters();
+      paper.scrollIntoView?.({ block: "start" });
+    } else if (id === active.id) {
+      active.scrollIntoView?.({ block: "start" });
+    }
+  }
+  window.addEventListener("hashchange", showSection);
+  showSection();
 })();
