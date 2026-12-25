@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 156" fill="none">
+  <defs>
+    <linearGradient id="base" x2="1" y2="1">
+      <stop stop-color="#101529"/><stop offset="1" stop-color="#0b1823"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#00ecb9" stop-opacity=".28"/><stop offset="1" stop-color="#00ecb9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#2684cf"/><stop offset=".44" stop-color="#25efc8"/><stop offset=".66" stop-color="#8fffe4"/><stop offset="1" stop-color="#00bda5"/>
+    </linearGradient>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r=".65" fill="#76b6ce" opacity=".3"/>
+    </pattern>
+    <path id="signal" d="M-92 0C-72 0-66-22-55-3S-41 19-30-12-11-48 0-7 17 40 30 6 45-15 56 0 73 0 92 0"/>
+    <g id="ribbon" stroke="url(#wave)">
+      <use href="#signal" stroke-width="1.65"/>
+      <use href="#signal" transform="translate(2) scale(.98 .91)" opacity=".95"/>
+      <use href="#signal" transform="translate(4) scale(.96 .82)" opacity=".85"/>
+      <use href="#signal" transform="translate(6) scale(.94 .73)" opacity=".75"/>
+      <use href="#signal" transform="translate(8) scale(.92 .64)" opacity=".65"/>
+      <use href="#signal" transform="translate(10) scale(.90 .55)" opacity=".55"/>
+      <use href="#signal" transform="translate(12) scale(.88 .46)" opacity=".45"/>
+      <use href="#signal" transform="translate(14) scale(.86 .37)" opacity=".35"/>
+    </g>
+  </defs>
+  <rect width="360" height="156" fill="url(#base)"/>
+  <rect width="360" height="156" fill="url(#dots)"/>
+  <ellipse cx="248" cy="73" rx="130" ry="90" fill="url(#glow)"/>
+  <!-- Text editor and an audio waveform on a shared timeline. -->
+  <g transform="translate(22 29)">
+    <rect width="96" height="77" rx="8" stroke="#4f6b82" fill="#111f32"/>
+    <path d="M0 17H96" stroke="#354d65"/>
+    <g fill="#61758e"><circle cx="10" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="24" cy="9" r="2"/></g>
+    <g stroke-linecap="round" stroke-width="3">
+      <path d="M12 29H32M21 39H38M12 68H20" stroke="#40e2b7"/>
+      <path d="M40 29H67M21 58H49M56 58H70" stroke="#baa6ff"/>
+      <path d="M45 39H56M29 48H51M58 48H81" stroke="#73bdfd"/>
+    </g>
+  </g>
+  <path d="M125 67h19m-6-6 6 6-6 6" stroke="#70d8cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(248 67)">
+    <g stroke="#45fbd3" stroke-width="1.6" stroke-linecap="round" opacity=".57">
+      <path d="M-83-2v4m5-7V5m5-13V8m5-18V10m5-17V7m5-9v4m5-7v10m5-18v26m5-31v36m5-28v20m5-15v10m5-18v26m5-35v44m5-57v70m5-78v86m5-67v48m5-35v22m5-17v12m5-20v28m5-40v52m5-65v78m5-71v64m5-47v30m5-22v14m5-10v6m5-10v14m5-20v26m5-36v46m5-38v30m5-22v14m5-11v8m5-9v10m5-14v18m5-15v12m5-9v6"/>
+    </g>
+    <use href="#ribbon"/><use href="#ribbon" transform="scale(-1)" opacity=".85"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <text x="70" y="132" fill="#dceafa">Source code</text>
+    <text x="248" y="132" fill="#7cf7d3">MIDI · WAV · WebM</text>
+  </g>
+</svg>
