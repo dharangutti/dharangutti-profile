@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -38,27 +41,6 @@
     .contact-page *::before,
     .contact-page *::after {
       box-sizing: border-box;
-    }
-
-    .contact-page .site-header {
-      padding: 1rem max(1.25rem, calc((100% - 64rem) / 2));
-      border-bottom-color: #e3e9f0;
-    }
-
-    .contact-page .main-nav {
-      gap: 0.25rem 1.25rem;
-    }
-
-    .contact-page .main-nav a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-    }
-
-    .contact-page .main-nav a[href="/contact.html"] {
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 0.4em;
     }
 
     .contact-page a:focus-visible {
@@ -317,6 +299,7 @@
   </style>
 </head>
 <body class="contact-page">
+  {% include header.html breadcrumb="Contact" %}
   <main class="contact-section" aria-labelledby="contact-title">
     <div class="contact-intro">
       <div class="contact-profile">
@@ -403,7 +386,5 @@
       </section>
     </div>
   </main>
-  <script src="/include-header.js"></script>
-  <script src="/breadcrumb.js"></script>
 </body>
 </html>

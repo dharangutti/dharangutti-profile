@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -44,7 +47,7 @@
       padding: 1.5rem;
     }
 
-    header {
+    main header {
       display: flex;
       align-items: center;
       gap: 1rem;
@@ -63,16 +66,16 @@
       font-size: 1.4rem;
     }
 
-    nav {
+    main nav {
       font-size: 0.9rem;
     }
 
-    nav a {
+    main nav a {
       color: #0366d6;
       text-decoration: none;
     }
 
-    nav a:hover {
+    main nav a:hover {
       text-decoration: underline;
     }
 
@@ -107,6 +110,7 @@
 </head>
 
 <body>
+  {% include header.html breadcrumb="CV" %}
   <main class="container">
 
     <header>
@@ -134,7 +138,5 @@
 
   </main>
 
-  <script src="/include-header.js"></script>
-  <script src="/breadcrumb.js"></script>
 </body>
 </html>

@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,6 +30,7 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  {% include header.html breadcrumb="Celestial Calendar" %}
   <main class="container">
     <header class="header">
       <h1>Upcoming Celestial Events</h1>
@@ -54,6 +58,5 @@
   </div>
 
   <script src="assets/js/celestial-calendar.js"></script>
-  <script src="/include-header.js"></script> <script src="/breadcrumb.js"></script>
 </body>
 </html>
