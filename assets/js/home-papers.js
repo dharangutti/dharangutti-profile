@@ -61,12 +61,12 @@
 
     var context = document.createElement('span');
     context.className = 'sr-only';
-    context.textContent = ': ' + title + ' ';
+    context.textContent = ' for ' + title;
     link.appendChild(context);
 
     var arrow = document.createElement('span');
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.innerHTML = '&darr;';
+    arrow.textContent = '↓';
     link.appendChild(arrow);
     return link;
   }
@@ -82,7 +82,7 @@
       title
     );
 
-    if (!titleLink || !meta || !description) return null;
+    if (!titleLink || !meta) return null;
 
     var card = document.createElement('article');
     card.className = 'paper';
@@ -99,31 +99,37 @@
     heading.appendChild(titleLink);
     copy.appendChild(heading);
 
-    var descriptionElement = document.createElement('p');
-    descriptionElement.textContent = description;
-    copy.appendChild(descriptionElement);
+    if (description) {
+      var details = document.createElement('details');
+      var summary = document.createElement('summary');
+      summary.textContent = 'Abstract';
+      var context = document.createElement('span');
+      context.className = 'sr-only';
+      context.textContent = ' for ' + title;
+      summary.appendChild(context);
+      var abstract = document.createElement('p');
+      abstract.textContent = description;
+      details.append(summary, abstract);
+      copy.appendChild(details);
+    }
 
     card.appendChild(copy);
     if (downloadLink) card.appendChild(downloadLink);
     return card;
   }
 
-  function showMessage(message, includeLink) {
-    list.replaceChildren();
+  function showMessage(message) {
     var status = document.createElement('p');
     status.className = 'paper-load-status';
-    status.textContent = message + ' ';
-
-    if (includeLink) {
-      var link = document.createElement('a');
-      link.href = '/white-papers.html';
-      link.textContent = 'Browse all white papers';
-      status.appendChild(link);
-    }
-
-    list.appendChild(status);
-    list.setAttribute('aria-busy', 'false');
+    status.textContent = message;
+    list.replaceChildren(status);
+    return status;
   }
+
+  // Without JavaScript the permanent archive link is still available.
+  list.hidden = false;
+  list.setAttribute('aria-busy', 'true');
+  showMessage('Loading latest white papers…');
 
   fetch(source, {
     headers: { Accept: 'text/html' },
@@ -139,15 +145,21 @@
       if (!sourceList) throw new Error('White papers list not found');
 
       var cards = Array.from(sourceList.querySelectorAll(':scope > .paper-item'))
-        .slice(0, limit)
         .map(createPaperCard)
-        .filter(Boolean);
+        .filter(Boolean)
+        .slice(0, limit);
       if (!cards.length) throw new Error('No archived papers found');
 
       list.replaceChildren.apply(list, cards);
-      list.setAttribute('aria-busy', 'false');
     })
     .catch(function () {
-      showMessage('The latest papers are available on the white papers page.', true);
+      var status = showMessage('The paper list could not be loaded. ');
+      var link = document.createElement('a');
+      link.href = '/white-papers.html';
+      link.textContent = 'Browse all white papers';
+      status.appendChild(link);
+    })
+    .finally(function () {
+      list.setAttribute('aria-busy', 'false');
     });
 })();

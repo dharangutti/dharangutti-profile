@@ -21,9 +21,13 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 - **[White Papers](https://www.dharangutti.in/white-papers.html)** - Research papers on engineering topics
 - **[Celestial Calendar](https://www.dharangutti.in/celestial-calendar.html)** - Upcoming celestial events tracker
 
-## Publishing a Technology Horizons forecast
+## Technology Horizons (unpublished)
 
-The [Technology Horizons page](https://www.dharangutti.in/technology-horizons.html) and home page statistics read `data/forecasts.json`.
+GitHub Pages excludes this feature via `_config.yml`. The source and forecast history remain in this public repository. To check publication, serve the Jekyll build output. Serving the repository root directly exposes excluded files.
+
+To restore the feature, remove the Technology Horizons block from `exclude`, add `/technology-horizons.html` back to `header.html` and `sitemap.xml`, then rebuild and check the page and polls. To also restore the homepage preview, recover its navigation link, section, forecast statistics stylesheet and module, and preview styles from the commit before the feature was unpublished. Votes are local to each browser.
+
+### Maintaining forecasts in `data/forecasts.json`
 
 - To publish a new forecast, append one record with a unique, stable `id`, its original `publishedOn` date, and a `versions` array with its first version. Each version has a `date`, `horizon` (2031, 2041, 2046, or 2051), `category`, and `title`. Published dates use `YYYY-MM-DD` in UTC. Use the same date for `publishedOn` and the first version.
 - Write a paragraph in `text`, a non-empty array of bullet strings in `points`, or both. When supplied together, the paragraph appears above the bullets.

@@ -21,9 +21,7 @@ layout: null
     <meta name="twitter:description" content="{{ site.data.experience.years }}+ years in quality engineering. Reliable automation, practical software projects, and independent engineering research." />
     <meta name="twitter:image" content="https://www.dharangutti.in/assets/images/anup-dharangutti-contact.webp" />
     <link rel="stylesheet" href="/assets/css/home.css" />
-    <link rel="stylesheet" href="/assets/css/forecast-stats.css" />
     <script src="/assets/js/home-papers.js" defer></script>
-    <script type="module" src="/assets/js/forecast-stats.js"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -44,15 +42,25 @@ layout: null
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    </svg>
     <div class="page-shell">
       <header class="home-header">
-        <a class="brand" href="/" aria-label="Anup Dharangutti — Home">Anup Dharangutti<span class="brand-dot" aria-hidden="true">.</span></a>
+        <a class="brand" href="/" aria-label="Anup Dharangutti — Home">
+          <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true" fill="currentColor">
+            <path d="M0 29 12 3h6l12 26h-7L15 11 7 29z"/>
+            <path d="M21.5 3H30a13 13 0 0 1 0 26l-2.8-6H30a7 7 0 1 0 0-14h-5.7z" fill="#398ef0"/>
+          </svg>
+          Anup Dharangutti
+        </a>
         <nav class="home-nav" aria-label="Main navigation">
           <a href="#projects">Projects</a>
           <a href="#writing">Writing</a>
           <a href="#research">Research</a>
-          <a href="#technology-horizons">Technology Horizons</a>
-          <a href="/contact.html">Contact</a>
+          <a class="contact-link" href="/contact.html"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Contact</a>
         </nav>
       </header>
 
@@ -61,172 +69,141 @@ layout: null
           <div class="hero-copy">
             <p class="eyebrow">Automation Architect &amp; Quality Engineering Lead</p>
             <h1 id="hero-title">Reliable automation.<br><span>Confident delivery.</span></h1>
-            <p class="hero-intro">I turn complex testing needs into maintainable systems. My work connects automation architecture, software engineering, and CI/CD so teams get feedback they can act on.</p>
+            <p class="hero-intro">I design test frameworks and CI/CD pipelines that help teams ship reliable software across industrial automation, healthcare, logistics and SaaS.</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="/cv.html">View my CV <span aria-hidden="true">&rarr;</span></a>
-              <a class="button button-secondary" href="#projects">Explore my projects</a>
+              <a class="button button-primary" href="/cv.html">View my CV <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a class="button button-secondary" href="#projects">Explore projects <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
           </div>
           <aside class="profile" aria-label="Experience at a glance">
-            <img src="/assets/images/anup-dharangutti-contact.webp" alt="Anup Dharangutti" width="176" height="176" fetchpriority="high" />
-            <p class="experience"><strong>{{ site.data.experience.years }}+</strong> years in engineering</p>
-            <p class="profile-context">Industrial automation, healthcare, logistics &amp; SaaS</p>
-            <a class="orcid-link" href="https://orcid.org/0009-0002-6995-0496" target="_blank" rel="me noopener noreferrer" aria-label="View ORCID record 0009-0002-6995-0496 (opens in a new tab)">
-              <img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" width="16" height="16" alt="ORCID iD icon" />
-              0009-0002-6995-0496
-            </a>
+            <svg class="portrait-frame" viewBox="0 0 360 360" aria-hidden="true" fill="none">
+              <circle cx="180" cy="180" r="173" stroke="#b1cfee" stroke-dasharray="2 6"/>
+              <circle cx="180" cy="180" r="154" stroke="#adcef5"/>
+              <path d="M26 180a154 154 0 0 1 77-133.4M334 180a154 154 0 0 1-77 133.4" stroke="#2279dd" stroke-width="2.5"/>
+              <g fill="#1972d5" stroke="white" stroke-width="3">
+                <circle cx="26" cy="180" r="7"/><circle cx="257" cy="46.6" r="6"/><circle cx="313.4" cy="257" r="7"/>
+              </g>
+            </svg>
+            <div class="portrait">
+              <img src="/assets/images/anup-dharangutti-contact.webp" alt="Anup Dharangutti" width="864" height="648" fetchpriority="high" />
+            </div>
+            <p class="experience"><strong>{{ site.data.experience.years }}+</strong> <span>Years in<br>engineering</span></p>
           </aside>
         </section>
 
         <section class="practice" aria-labelledby="practice-title">
-          <div class="section-heading compact-heading">
-            <h2 id="practice-title">Built for the work after the first green test.</h2>
-            <p>A framework proves its value when the product changes, the suite grows, and someone else has to maintain it.</p>
-          </div>
-          <div class="practice-grid">
-            <article>
-              <h3>Architecture that holds up</h3>
-              <p>Modular test systems across web, desktop, mobile, and APIs, with clear boundaries between test intent and implementation.</p>
-            </article>
-            <article>
-              <h3>Feedback that means something</h3>
-              <p>CI/CD integration, dependable execution, and useful failure reporting that help teams make informed release decisions.</p>
-            </article>
-            <article>
-              <h3>Engineering that stays practical</h3>
-              <p>Start with critical journeys. Stabilize the moving parts. Scale what works, and keep the system understandable for its next owner.</p>
-            </article>
-          </div>
+          <h2 class="sr-only" id="practice-title">My approach to quality engineering</h2>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+            <div>
+              <h3>Modular architecture</h3>
+              <p>Reusable test components for web, desktop, mobile and APIs.</p>
+            </div>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+            <div>
+              <h3>Actionable feedback</h3>
+              <p>CI/CD reports that show what failed and where to look first.</p>
+            </div>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16v-3m6 3V9m6 7v-5M3 9l6-5 5 3 6-5m-5 0h5v5"/></svg>
+            <div>
+              <h3>Practical scaling</h3>
+              <p>Start with critical user journeys and expand once tests are stable.</p>
+            </div>
+          </article>
         </section>
 
         <section id="projects" class="home-section" aria-labelledby="projects-title">
           <div class="section-heading">
-            <div>
-              <p class="eyebrow">Selected projects</p>
-              <h2 id="projects-title">Ideas made usable.</h2>
-            </div>
-            <p>Independent projects that bring engineering concepts into tools you can explore.</p>
+            <h2 id="projects-title">Selected projects</h2>
           </div>
-          
-        <div class="project-grid">
-          <article class="project-card project-sound">
-            <p class="project-category">Programmable Media &amp; Creative Computing</p>
-            <h3>SoundScript</h3>
-            <h4>
-              <a href="https://soundscript.net" target="_blank" rel="noopener noreferrer">
-                SoundScript.net
-              </a>
-            </h4>
-            <p class="project-summary">Create media through code, not just clicks.</p>
-            <p>
-              An open-source, .NET-based language and toolkit for deterministic
-              music, speech, audio, and synchronized visual composition.
-              From text-driven sound generation to experimental video workflows,
-              SoundScript brings programmable control to creative media.
-            </p>
-            <ul class="project-features">
-              <li>Text-based composition language, CLI, and browser playground</li>
-              <li>MIDI, synthesis, voice, transcription, and audio processing</li>
-              <li>Signal Lab and VideoLab for experimental media workflows</li>
-              <li>Frame-aware composition and synchronized media exports</li>
-            </ul>
-            <a class="project-link"
-               href="https://soundscript.net"
-               target="_blank"
-               rel="noopener noreferrer">
-              Explore SoundScript
-              <span aria-hidden="true">&nearr;</span>
-              <span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          </article>
-        
-          <article class="project-card project-automation">
-            <p class="project-category">Quantum Computing &amp; Engineering</p>
-            <h3>AutomationGlance</h3>
-            <h4>
-              <a href="https://automationglance.com" target="_blank" rel="noopener noreferrer">
-                AutomationGlance.com
-              </a>
-            </h4>
-            <p class="project-summary">From quantum circuits to optimization models.</p>
-            <p>
-              A browser-first engineering platform combining developer utilities,
-              quantum circuit simulation, mathematical optimization modeling,
-              and a quantum compiler. Build, execute, verify, and explore
-              computational problems with transparent execution limits.
-            </p>
-            <ul class="project-features">
-              <li>Interactive quantum circuit visualizer and 8-qubit simulator</li>
-              <li>Quantum Modeler with QAOA, QUBO, and classical verification</li>
-              <li>Quantum Compiler for structured optimization formulations</li>
-              <li>DSL, OpenQASM, API workflows, and large-scale projections</li>
-            </ul>
-            <a class="project-link"
-               href="https://www.automationglance.com"
-               target="_blank"
-               rel="noopener noreferrer">
-              Explore AutomationGlance
-              <span aria-hidden="true">&nearr;</span>
-              <span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          </article>
-        
-          <article class="project-card project-universe">
-            <p class="project-category">Astronomy, Identity &amp; Exploration</p>
-            <h3>UniverseGlance</h3>
-            <h4>
-              <a href="https://www.universeglance.com">UniverseGlance.com</a>
-              <span aria-hidden="true"> | </span>
-              <a href="https://skyglance.org">SkyGlance.org</a>
-            </h4>
-            <p class="project-summary">Turn moments into celestial experiences.</p>
-            <p>
-              An astronomy-powered platform connecting reproducible celestial
-              identity, interactive sky exploration, and personalized astronomical
-              artwork. Explore the sky through Cosmic ID, observer-relative
-              guidance, Sky Portraits, and developer-focused identity technology.
-            </p>
-            <ul class="project-features">
-              <li>Cosmic ID, SkyHash, and reproducible celestial records</li>
-              <li>Proximity Engine with observer-relative sky guidance</li>
-              <li>Personalized Sky Portrait previews and product experiences</li>
-              <li>Developer API, .NET SDK preview, and identity verification</li>
-            </ul>
-            <a class="project-link"
-               href="https://www.universeglance.com"
-               target="_blank"
-               rel="noopener noreferrer">
-              Explore UniverseGlance
-              <span aria-hidden="true">&nearr;</span>
-              <span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          </article>
-        </div>
+          <div class="project-grid">
+            <article class="project-card project-sound">
+              <img class="project-art" src="/assets/images/sound-waves.svg" alt="SoundScript source code can produce MIDI, WAV and WebM files." width="360" height="156" />
+              <div class="project-body">
+                <p class="project-category">Programmable media</p>
+                <h3>SoundScript</h3>
+                <p>Compose music, speech and synchronized visuals in code with this open-source .NET toolkit.</p>
+                <details>
+                  <summary>Key features<span class="sr-only"> of SoundScript</span></summary>
+                  <ul>
+                    <li>Text-based composition language, CLI and browser playground</li>
+                    <li>MIDI, synthesis, voice, transcription and audio processing</li>
+                    <li>Signal Lab and VideoLab for experimental media workflows</li>
+                    <li>Frame-aware composition and synchronized media exports</li>
+                  </ul>
+                </details>
+                <div class="project-links">
+                  <a href="https://soundscript.net" target="_blank" rel="noopener noreferrer">Explore SoundScript <svg class="icon" aria-hidden="true"><use href="#external"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
+                </div>
+              </div>
+            </article>
+            <article class="project-card project-automation">
+              <img class="project-art" src="/assets/images/quantum-circuit.svg" alt="A two-qubit Bell circuit with equal probabilities of measuring 00 and 11." width="360" height="156" />
+              <div class="project-body">
+                <p class="project-category">Quantum computing</p>
+                <h3>AutomationGlance</h3>
+                <p>Simulate quantum circuits, model optimization problems and check results in your browser.</p>
+                <details>
+                  <summary>Key features<span class="sr-only"> of AutomationGlance</span></summary>
+                  <ul>
+                    <li>Interactive circuit visualizer and 8-qubit simulator</li>
+                    <li>Quantum Modeler with QAOA, QUBO and classical verification</li>
+                    <li>Quantum Compiler for structured optimization models</li>
+                    <li>Developer tools, DSL, OpenQASM, API workflows and large-scale projections</li>
+                  </ul>
+                </details>
+                <div class="project-links">
+                  <a href="https://www.automationglance.com" target="_blank" rel="noopener noreferrer">Explore AutomationGlance <svg class="icon" aria-hidden="true"><use href="#external"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
+                </div>
+              </div>
+            </article>
+            <article class="project-card project-universe">
+              <img class="project-art" src="/assets/images/sky-portrait.svg" alt="An illustrated Sky Portrait with constellations and a circular star chart." width="360" height="156" />
+              <div class="project-body">
+                <p class="project-category">Astronomy</p>
+                <h3>UniverseGlance</h3>
+                <p>Explore the sky from your location and turn a moment in time into a personal sky portrait.</p>
+                <details>
+                  <summary>Key features<span class="sr-only"> of UniverseGlance</span></summary>
+                  <ul>
+                    <li>Cosmic ID, SkyHash and reproducible celestial records</li>
+                    <li>Proximity Engine with observer-relative sky guidance</li>
+                    <li>Personalized Sky Portrait previews and artwork</li>
+                    <li>Developer API, .NET SDK preview and identity verification</li>
+                  </ul>
+                </details>
+                <div class="project-links">
+                  <a href="https://www.universeglance.com" target="_blank" rel="noopener noreferrer">UniverseGlance <svg class="icon" aria-hidden="true"><use href="#external"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
+                  <a href="https://skyglance.org" target="_blank" rel="noopener noreferrer">SkyGlance <svg class="icon" aria-hidden="true"><use href="#external"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
+                </div>
+              </div>
+            </article>
+          </div>
         </section>
 
         <section id="writing" class="home-section" aria-labelledby="writing-title">
           <div class="section-heading">
-            <div>
-              <p class="eyebrow">Engineering notebook</p>
-              <h2 id="writing-title">Lessons worth keeping.</h2>
-            </div>
-            <a class="text-link" href="/engineering-notebook.html">Browse the notebook <span aria-hidden="true">&rarr;</span></a>
+            <h2 id="writing-title">Engineering notebook</h2>
+            <a class="text-link" href="/engineering-notebook.html">Browse the notebook <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
           <div class="writing-layout">
             <article class="featured-note">
-              <p class="note-meta">Featured essay <span aria-hidden="true">&middot;</span> <time datetime="2026-01-03">3 Jan 2026</time></p>
-              <h3><a href="/engineering-notebook.html?file=2026-01-03.md">Build slow. Stabilize.<br>Then scale fast.</a></h3>
-              <p>A durable automation framework starts with sequencing: establish the foundation, make a small suite dependable, then expand. A practical guide to building systems that last.</p>
-              <p class="note-detail">Strategy, test data, reusable components, and continuous integration.</p>
+              <p class="note-meta"><strong>Featured essay</strong> <span aria-hidden="true">&middot;</span> <time datetime="2026-01-03">3 Jan 2026</time></p>
+              <h3><a href="/engineering-notebook.html?file=2026-01-03.md">Build slow. Stabilize.<br>Then scale fast. <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></h3>
+              <p>How to build a dependable first test suite, manage test data and grow coverage without losing reliability.</p>
             </article>
             <div class="resource-list">
               <article>
-                <h3><a href="/engineering-notebook.html?file=2025-12-13.md">Quality and parallelism <span aria-hidden="true">&rarr;</span></a></h3>
-                <p>Why meaningful coverage and concurrent execution belong in the same conversation.</p>
+                <h3><a href="/engineering-notebook.html?file=2025-12-13.md">Quality and parallelism <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></h3>
+                <p>How to balance meaningful test coverage with concurrent execution.</p>
               </article>
               <article>
-                <h3><a href="/automation-tips.html">Automation Tips <span aria-hidden="true">&rarr;</span></a></h3>
-                <p>Focused practices to bring into your everyday testing work.</p>
+                <h3><a href="/automation-tips.html">Automation Tips <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></h3>
+                <p>Practical techniques for everyday test automation.</p>
               </article>
             </div>
           </div>
@@ -234,39 +211,20 @@ layout: null
 
         <section id="research" class="home-section research-section" aria-labelledby="research-title">
           <div class="section-heading">
-            <div>
-              <p class="eyebrow">Independent research</p>
-              <h2 id="research-title">Questions beyond software.</h2>
-            </div>
-            <a class="text-link" href="/white-papers.html">All white papers <span aria-hidden="true">&rarr;</span></a>
+            <h2 id="research-title">Independent research</h2>
+            <a class="text-link" href="/white-papers.html">All white papers <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
-          <p class="research-intro">Conceptual architectures for computing, energy, and future devices. These working papers set out ideas, assumptions, and paths toward validation.</p>
-          <div class="paper-list" id="home-paper-list" data-paper-source="/white-papers.html" data-paper-limit="4" aria-live="polite" aria-busy="true">
-            <p class="paper-load-status" data-paper-status>Loading latest white papers&hellip;</p>
-          </div>
-          <noscript>
-            <p class="research-note">JavaScript is required to show the latest papers here. <a href="/white-papers.html">Browse all white papers</a>.</p>
-          </noscript>
-          <p class="research-note">Selected working papers are published with citable DOIs on Zenodo. Independently authored; not associated with any employer or client.</p>
-        </section>
-
-        <section id="technology-horizons" class="home-section horizons-preview" aria-labelledby="technology-horizons-title">
-          <div class="section-heading">
-            <div>
-              <h2 id="technology-horizons-title">Technology Horizons 2026–2051</h2>
-              <p>Browse forecasts by target year and vote on how likely they are.</p>
-            </div>
-            <a class="horizons-preview-link" href="/technology-horizons.html">Explore forecasts <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          <div data-forecast-stats="summary"><p role="status">Loading forecast insights…</p></div>
+          <p class="research-intro">Working papers on computing, energy and emerging devices, with proposals for testing each idea.</p>
+          <div class="paper-list" id="home-paper-list" data-paper-source="/white-papers.html" data-paper-limit="4" aria-live="polite" hidden></div>
+          <p class="research-note">I write these papers independently of my employers and clients. Selected papers have citable DOIs on Zenodo.</p>
         </section>
 
         <section class="contact-band" aria-labelledby="contact-title">
           <div>
             <h2 id="contact-title">Have an engineering challenge in mind?</h2>
-            <p>Let’s talk about automation architecture, a useful tool, or an idea worth testing.</p>
+            <p>Let’s talk about automation, a tool you need or an idea worth testing.</p>
           </div>
-          <a class="button button-primary" href="/contact.html">Get in touch <span aria-hidden="true">&rarr;</span></a>
+          <a class="button button-primary" href="/contact.html">Get in touch <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </section>
       </main>
 
@@ -275,6 +233,7 @@ layout: null
         <nav aria-label="Social profiles">
           <a href="https://github.com/dharangutti" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>
           <a href="https://www.linkedin.com/in/anup-dharangutti-852a94129/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
+          <a href="https://orcid.org/0009-0002-6995-0496" target="_blank" rel="me noopener noreferrer">ORCID<span class="sr-only"> 0009-0002-6995-0496 (opens in a new tab)</span></a>
         </nav>
       </footer>
     </div>
