@@ -201,14 +201,18 @@ h1 { margin: .72rem 0 1rem; font-size: clamp(3rem, 5vw, 4.25rem); line-height: 1
   gap: .45rem;
 }
 .paper-actions :is(button:hover, a:hover) { color: var(--blue); text-decoration: underline; text-underline-offset: .24em; }
-.paper-actions .read {
+.paper-actions :is(.read, .view-record) {
   padding: .55rem 1rem;
   color: white;
   background: var(--blue);
   border-radius: .55rem;
   box-shadow: 0 2px 4px #0853a715;
 }
-.paper-actions .read:hover { background: #074f9c; text-decoration: none; color: white; }
+.paper-actions :is(.read, .view-record):hover { background: #074f9c; text-decoration: none; color: white; }
+.access-notice { margin-top: .8rem; font-size: .9rem; color: var(--muted); }
+.access-notice a, .paper-meta a, .version-note a { text-decoration: underline; }
+.paper-meta a[rel="license"] { white-space: nowrap; }
+.paper-description p + p { margin-top: .8rem; }
 .paper-actions .share { margin-left: auto; width: 44px; justify-content: center; font-size: 1rem; border-radius: 50%; }
 .share:hover { background: var(--tint); }
 .toggle-abstract[aria-expanded=true] .icon { transform: rotate(180deg); }
@@ -313,7 +317,7 @@ textarea { width: 100%; height: 12rem; margin-block: 1rem; padding: .75rem; bord
   .paper-item { grid-template-columns: 9.5rem minmax(0,1fr); gap: 1.2rem; }
   .paper-actions { gap: .25rem .85rem; }
   .paper-actions :is(a,button) { font-size: .83rem; }
-  .paper-actions .read { padding-inline: .75rem; }
+  .paper-actions :is(.read, .view-record) { padding-inline: .75rem; }
   #topic-counts { grid-template-columns: 1fr; gap: .45rem; }
   #topic-counts a { padding-block: .45rem; }
   .ra-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -375,6 +379,8 @@ textarea { width: 100%; height: 12rem; margin-block: 1rem; padding: .75rem; bord
     gap: .15rem 1rem;
     justify-items: start;
   }
+  [data-access="restricted"] .paper-actions { grid-template-columns: auto 1fr auto; }
+  .paper-actions .view-record { grid-column: 1 / 3; }
   .paper-actions .paper-download { grid-row: 2; grid-column: 1; }
   .paper-actions .copy-bibtex { grid-row: 2; grid-column: 2 / 4; }
   .paper-actions .share { grid-row: 1; grid-column: 3; }
@@ -395,7 +401,7 @@ textarea { width: 100%; height: 12rem; margin-block: 1rem; padding: .75rem; bord
   .tools input::placeholder { font-size: .88rem; }
   .paper-actions { column-gap: .5rem; }
   .paper-actions :is(a, button) { font-size: .81rem; }
-  .paper-actions .read { padding-inline: .6rem; }
+  .paper-actions :is(.read, .view-record) { padding-inline: .6rem; }
   .paper-meta { font-size: .73rem; }
   .doi-badge { font-size: .75rem; line-height: 2; }
   .ra-footer { flex-wrap: wrap; }
