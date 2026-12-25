@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#071b40"/><stop offset=".55" stop-color="#134987"/><stop offset="1" stop-color="#061a42"/></linearGradient>
+    <linearGradient id="plum" x2="1" y2="1"><stop stop-color="#181034"/><stop offset=".6" stop-color="#483884"/><stop offset="1" stop-color="#18183c"/></linearGradient>
+    <linearGradient id="teal" x2=".6" y2="1"><stop stop-color="#063448"/><stop offset=".65" stop-color="#086c79"/><stop offset="1" stop-color="#052e44"/></linearGradient>
+    <linearGradient id="indigo" x2=".75" y2="1"><stop stop-color="#152349"/><stop offset=".7" stop-color="#174066"/><stop offset="1" stop-color="#0d1836"/></linearGradient>
+    <radialGradient id="metal" cx=".32" cy=".22" r=".82">
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#b4e3ff"/><stop offset=".52" stop-color="#4e95d2"/><stop offset=".85" stop-color="#0b3670"/><stop offset="1" stop-color="#559bd8"/>
+    </radialGradient>
+    <radialGradient id="copper" cx=".32" cy=".22" r=".82">
+      <stop stop-color="#fff9de"/><stop offset=".2" stop-color="#ffe0a4"/><stop offset=".55" stop-color="#ed9556"/><stop offset=".9" stop-color="#95462d"/><stop offset="1" stop-color="#ffc299"/>
+    </radialGradient>
+    <radialGradient id="shine"><stop stop-color="white"/><stop offset=".2" stop-color="#69cfff" stop-opacity=".5"/><stop offset="1" stop-color="#46bdff" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".7" fill="#c1ecff" opacity=".36"/></pattern>
+    <path id="field" d="M0 0H240V176H0Z" fill="url(#dots)"/>
+    <g id="node"><circle r="14" fill="url(#shine)"/><circle r="3" fill="#e7faff"/></g>
+    <g id="layer" stroke="#beeaff" stroke-width="1.6">
+      <path d="M-150-6 0-66 150 6 0 66ZM-75-36 75 36M-75 30 75-30M-112 15 38-45M-38 45 112-15M-112-21 38 51M-38-51 112 21" stroke-opacity=".56" fill="none"/>
+      <g stroke-width=".45" fill="url(#metal)">
+        <circle cx="-112" cy="-21" r="9"/><circle cx="112" cy="21" r="10"/>
+        <circle cx="-75" cy="-36" r="10"/><circle cx="75" cy="36" r="11"/>
+        <circle cx="0" cy="-66" r="8"/><circle cx="0" cy="66" r="12"/>
+        <circle cx="-38" cy="-51" r="9"/><circle cx="38" cy="51" r="11"/>
+        <circle cx="-75" cy="30" r="12"/><circle cx="75" cy="-30" r="10"/>
+        <circle cx="-38" cy="15" r="12"/><circle cx="38" cy="-15" r="11"/>
+        <circle cx="-38" cy="-18" r="10"/><circle cx="38" cy="18" r="11"/>
+        <circle cx="0" cy="0" r="12"/>
+      </g>
+    </g>
+    <g id="uprights" stroke="#a4daff" stroke-width="1.8" stroke-opacity=".65">
+      <path d="M-75-36v60M-38-18v60M-75 30v60M-38 15v60M0 0v60M38-15v60M38 18v60M75-30v60M75 36v60M0 66v60M112 21v60M-112-21v60"/>
+    </g>
+    <g id="sat">
+      <path d="M-31 0h62" stroke="#f6c982" stroke-width="2"/>
+      <path d="M-31-6h21V6h-21zM10-6h21V6H10z" fill="#2066c8" stroke="#c1e5ff"/>
+      <path d="M-31 0h21M10 0h21M-24-6V6M-17-6V6M17-6V6M24-6V6" stroke="#84bdff" stroke-width=".7"/>
+      <path d="M-7-7H5L8-3V6H-7Z" fill="url(#copper)" stroke="#ffe8b9"/>
+      <path d="M-8 9Q0 1 8 9ZM0 8v5" fill="#d2eaff" stroke="#d2eaff"/>
+    </g>
+    <g id="phone">
+      <rect x="-29" y="-53" width="58" height="106" rx="8" fill="#181838" stroke="#cec2ff" stroke-width="1.6"/>
+      <rect x="-25" y="-49" width="50" height="98" rx="6" fill="url(#plum)" stroke="#9d9aff"/>
+      <path d="M-8-44H8M-6 44H6" stroke="#dedaff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-24 9Q12 18 24-26M-24 30Q10 19 24-10M-24 39Q11 36 24 15" fill="none" stroke="#bb9aff"/>
+    </g>
+    <g id="lines" fill="none" stroke="#8deeed">
+      <path d="M-46 0C-83-116 83-116 46 0M-46 0C-75-95 75-95 46 0M-46 0C-62-75 62-75 46 0M-46 0C-53-50 53-50 46 0M-46 0C-41-28 41-28 46 0"/>
+    </g>
+  </defs>
+
+  <symbol id="metals" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#blue)"/>
+    <use href="#field"/>
+    <g transform="translate(120 89) rotate(-12)">
+      <use href="#layer" y="63" opacity=".45"/>
+      <use href="#uprights" y="3" opacity=".7"/>
+      <use href="#layer" y="3"/>
+      <use href="#uprights" y="-57"/>
+      <use href="#layer" y="-57"/>
+      <g fill="url(#copper)" stroke="#ffdfb9" stroke-width=".6">
+        <circle cx="-38" cy="-42" r="12"/><circle cx="38" cy="21" r="12"/>
+        <circle cx="-75" cy="33" r="12"/><circle cx="75" cy="-21" r="11"/>
+      </g>
+    </g>
+  </symbol>
+
+  <symbol id="satellites" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#indigo)"/>
+    <use href="#field"/>
+    <g fill="none" stroke="#78caff">
+      <path d="M-50 125Q90-70 290 104M-50 98Q90-9 290 80" stroke-dasharray="3 4" opacity=".6"/>
+      <path d="M-5 143Q120 73 245 143V188H-5Z" fill="url(#blue)" stroke-width="3"/>
+      <path d="M-5 158Q120 85 245 158M-5 176Q120 104 245 176M12 180Q20 132 74 114M228 180Q220 132 166 114M62 180Q64 130 97 110M178 180Q176 130 143 110M120 108v68" opacity=".5"/>
+      <path d="M37 66 129 118 200 65M37 66 117 28 200 65" stroke-width="1.5"/>
+      <path d="M117 28 129 118" stroke="#ffcd72" stroke-width="1.7"/>
+    </g>
+    <use href="#sat" transform="translate(37 66) rotate(17) scale(.88)"/>
+    <use href="#sat" transform="translate(117 28) rotate(12)"/>
+    <use href="#sat" transform="translate(200 65) rotate(-20) scale(.88)"/>
+    <use href="#node" x="129" y="118"/>
+  </symbol>
+
+  <symbol id="spectrum" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="#101534"/>
+    <use href="#field"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M-2 40C7 40 7 70 16 70s9-30 18-30 9 30 18 30 9-30 18-30 9 30 18 30 9-30 18-30S115 70 124 70" stroke="#856af4" stroke-width="2.5"/>
+      <path d="M98 58q5-20 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0" stroke="#58dbfe" stroke-width="2"/>
+      <path d="M0 140H240M0 100h240" stroke="#6784ac" opacity=".6"/>
+      <path d="M0 134C19 134 19 115 28 115S34 132 43 132s9-49 15-49 6 48 16 48 10-26 16-26 3 21 14 21 3-47 16-47 6 43 14 43 8-18 12-18 4 28 10 28 6-56 12-56 6 54 11 54 4-35 8-35 5 37 9 37 3-16 8-16 4 16 10 16 5-31 9-31 6 33 18 33" stroke="#67e3ff" stroke-width="1.6"/>
+    </g>
+    <rect x="96" y="16" width="33" height="138" rx="3" fill="#57d8ff" opacity=".16"/>
+    <path d="M96 16v138m33-138v138" stroke="#99f0ff" stroke-dasharray="3 4"/>
+    <use href="#node" x="120" y="79"/>
+  </symbol>
+
+  <symbol id="fold" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#plum)"/><use href="#field"/>
+    <path d="M43 54Q116-6 199 48M42 119Q116 175 200 113" stroke="#b6a0ff" stroke-dasharray="4 4" fill="none"/>
+    <use href="#phone" transform="translate(76 97) skewY(17) scale(1.4 .94)"/>
+    <use href="#phone" transform="translate(160 90) skewY(-24) scale(1.4 .94)"/>
+    <path d="M119 66v90" stroke="#bcefff" stroke-width="2"/>
+    <use href="#node" x="119" y="66"/>
+  </symbol>
+
+  <symbol id="layers" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#plum)"/><use href="#field"/>
+    <g transform="translate(120 120) scale(1 .56) rotate(55)">
+      <use href="#phone" transform="scale(1.5)"/>
+      <rect x="-78" y="-104" width="87" height="159" rx="11" fill="#a292fa" fill-opacity=".42" stroke="#d6ceff" stroke-width="2"/>
+      <path d="M-67-91h38v40h-38zM-64-40v47h53M-50-40v20h22v-9H-5M-14-88v46H-3M-59 23h51" stroke="#aefffb" fill="none" stroke-width="2"/>
+      <rect x="-111" y="-127" width="87" height="159" rx="11" fill="#9acffc" fill-opacity=".2" stroke="#c8f5ff" stroke-width="2"/>
+      <circle cx="-70" cy="-63" r="22" fill="none" stroke="#dbfbff" stroke-dasharray="4 4" stroke-width="3"/>
+    </g>
+  </symbol>
+
+  <symbol id="star" viewBox="0 0 240 176">
+    <radialGradient id="solar"><stop stop-color="#ffed88"/><stop offset=".18" stop-color="#ff872f"/><stop offset=".38" stop-color="#a13730"/><stop offset="1" stop-color="#17122d"/></radialGradient>
+    <rect width="240" height="176" fill="url(#solar)"/><use href="#field"/>
+    <g transform="translate(120 88)" fill="none" stroke="#ffd791">
+      <circle r="28" stroke-dasharray="1 4" stroke-width="6"/><circle r="46" stroke-dasharray="2 6"/>
+      <ellipse rx="92" ry="32" transform="rotate(15)"/><ellipse rx="92" ry="32" transform="rotate(-35)"/>
+      <ellipse rx="81" ry="32" transform="rotate(72)"/>
+      <circle r="19" fill="url(#copper)" stroke="#fff3a5" stroke-width="2"/>
+    </g>
+    <use href="#node" x="45" y="141"/><use href="#node" x="209" y="112"/><use href="#node" x="95" y="11"/>
+  </symbol>
+
+  <symbol id="magnet" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#indigo)"/><use href="#field"/>
+    <g transform="translate(120 88) scale(1.5 .9)">
+      <use href="#lines"/><use href="#lines" transform="scale(1 -1)"/>
+      <path d="M-46 0H46" stroke="#b5f3ff" stroke-width="2"/>
+    </g>
+    <g stroke="#d8eaff" stroke-width="1.5">
+      <rect x="30" y="68" width="42" height="40" rx="5" fill="#166fc7"/>
+      <rect x="168" y="68" width="42" height="40" rx="5" fill="#d76547"/>
+      <path d="M44 98V78l14 20V78m137 5c-2-9-18-4-11 3 4 3 13 1 11 8-1 6-12 5-13 0" fill="none" stroke-width="2.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="sea" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#teal)"/>
+    <path d="M0 0H240V31q-15 7-30 0t-30 0-30 0-30 0-30 0-30 0-30 0-30 0Z" fill="#68cbd1"/>
+    <use href="#field"/>
+    <path d="M0 152Q58 131 127 148T240 140V180H0Z" fill="#072e44"/>
+    <g stroke="#8ce9db" fill="none">
+      <path d="M0 71q43-12 86 0t86 0 86 0M0 89q43-12 86 0t86 0 86 0M0 107q43-12 86 0t86 0 86 0" stroke-dasharray="8 5" opacity=".8"/>
+      <path d="M88 55 119 144 184 67M28 91l91 53" stroke-width="1.8"/>
+    </g>
+    <g fill="#8aefe8" stroke="white">
+      <path d="M59 58 84 44l31 1-27 12zM157 70l27-14 30 1-28 11zM6 90l22-12 22 2-22 11z"/>
+      <path d="M101 152v-12l17-10 19 10v12z" fill="#126387"/>
+    </g>
+    <use href="#node" x="119" y="141"/>
+  </symbol>
+
+  <symbol id="antenna" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#blue)"/><use href="#field"/>
+    <g fill="none" stroke="#a4e7ff" stroke-width="2">
+      <path d="M90 152 120 58 150 152M98 124h44l-33-30h22zM72 152h96"/>
+      <path d="M104 36a28 28 0 0 0 0 44m32 0a28 28 0 0 0 0-44M90 24a45 45 0 0 0 0 68m60 0a45 45 0 0 0 0-68M76 12a64 64 0 0 0 0 92m88 0a64 64 0 0 0 0-92"/>
+    </g>
+    <use href="#node" transform="translate(120 58) scale(2)"/>
+  </symbol>
+
+  <symbol id="battery" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#teal)"/><use href="#field"/>
+    <g transform="rotate(-15 120 88)">
+      <rect x="44" y="52" width="146" height="72" rx="10" fill="#103c52" stroke="#bcfff2" stroke-width="2"/>
+      <path d="M190 74h9v28h-9" fill="#bcfff2"/>
+      <path d="M53 62h15v52H53zM166 62h15v52h-15z" fill="#60e1c3"/>
+      <path d="M117 60v56" stroke="#add4db" stroke-width="4" stroke-dasharray="2 3"/>
+      <path d="M72 76h88m-88 24h88" stroke="#52e9bc" stroke-dasharray="4 5"/>
+      <g fill="url(#copper)">
+        <circle cx="84" cy="76" r="6"/><circle cx="129" cy="76" r="6"/><circle cx="98" cy="100" r="6"/><circle cx="147" cy="100" r="6"/>
+      </g>
+      <path d="M60 52V33h113v19" stroke="#b4fff9" stroke-width="1.6" fill="none"/>
+      <use href="#node" x="116" y="33"/>
+    </g>
+  </symbol>
+
+  <symbol id="signal" viewBox="0 0 240 176">
+    <rect width="240" height="176" fill="url(#indigo)"/><use href="#field"/>
+    <path d="M0 88H240M120 0V176" stroke="#91c8ff" opacity=".5"/>
+    <path d="M0 44H44V70H94V44H146V70H201V44H240" stroke="#71e2ff" stroke-width="2.6" fill="none"/>
+    <path d="M0 131H44L48 103 53 150 59 119 65 142 72 125 80 133 93 131H146L150 103 155 150 161 119 167 142 174 125 182 133 195 131H240" fill="none" stroke="#ffcc78" stroke-width="2.5"/>
+    <use href="#node" x="44" y="70"/><use href="#node" x="146" y="70"/>
+  </symbol>
+</svg>

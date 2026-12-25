@@ -10,14 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.dharangutti.in/white-papers.html">
 <meta property="og:title" content="White Papers — Anup Dharangutti">
-<meta property="og:description" content="Independent engineering research papers, archived on Zenodo with citable DOIs.">
-<meta property="og:image" content="https://www.dharangutti.in/avatar.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Independent engineering research across five topics, with free PDFs and DOI citations for papers archived on Zenodo.">
+<meta property="og:image" content="https://www.dharangutti.in/assets/images/research-library.webp">
+<meta property="og:image:alt" content="Illustrations of an atom, gears and molecular structures rising from an open book">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="White Papers — Anup Dharangutti">
 <meta name="twitter:description" content="Independent engineering research and white papers.">
-<meta name="twitter:image" content="https://www.dharangutti.in/avatar.png">
+<meta name="twitter:image" content="https://www.dharangutti.in/assets/images/research-library.webp">
 <link rel="canonical" href="https://www.dharangutti.in/white-papers.html">
-<link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/white-papers.css">
 <script src="/white-papers.js" defer></script>
 
@@ -172,137 +172,102 @@
   ]
 }
 </script>
-<style>
-.paper-author{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem}
-.paper-badges{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
-.paper-badges img{height:20px;display:block}
-.paper-actions{margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;font-size:.95rem}
-.paper-actions a{color:#0b66c3;text-decoration:none}.paper-actions a:hover{text-decoration:underline}
-.paper-section-label{margin:28px 0 10px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:#777}
-.copy-bibtex{cursor:pointer;background:none;border:1px solid #ccc;border-radius:4px;padding:2px 10px;font-size:.85rem;color:inherit}
-.copy-bibtex:hover{border-color:#999}
-.research-analytics{margin-top:24px}
-.ra-intro,.ra-note,.ra-footer{color:#64748b;font-size:.88rem;line-height:1.6}
-.ra-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 32px}
-.ra-metric{padding:20px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
-.ra-metric-label{font-size:.78rem;color:#64748b}.ra-metric strong{font-size:clamp(1.25rem,3vw,2rem);color:#0f172a;font-variant-numeric:tabular-nums}
-.ra-chart-section{margin-bottom:32px}.ra-chart-section h3,.ra-table-wrap h3{font-size:1.05rem}
-.ra-legend{display:flex;gap:18px;margin-bottom:18px;font-size:.82rem;color:#64748b}
-.ra-legend span{display:inline-flex;align-items:center;gap:6px}
-.ra-dot{width:10px;height:10px;display:inline-block;border-radius:3px}
-.ra-views-dot{background:#2563eb}.ra-downloads-dot{background:#0d9488}
-.ra-chart{display:flex;flex-direction:column;gap:18px}
-.ra-chart-item{display:grid;grid-template-columns:minmax(125px,1fr) 3fr;align-items:center;gap:16px}
-.ra-chart-label{font-size:.83rem;color:inherit;overflow-wrap:anywhere;text-decoration:none}
-.ra-chart-label:hover{text-decoration:underline}
-.ra-bars{display:flex;flex-direction:column;gap:5px}
-.ra-bar-line{display:flex;align-items:center;gap:6px}
-.ra-bar-track{flex:1;min-width:0;background:#e2e8f0;height:17px;border-radius:4px;overflow:hidden}
-.ra-bar{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;transition:width .35s ease}
-.ra-bar.views{background:#2563eb}.ra-bar.downloads{background:#0d9488}
-.ra-bar-value{font-size:.68rem;color:white;padding:0 6px;font-weight:600}
-.ra-bar-outside{font-size:.75rem;color:#475569;min-width:28px}
-.ra-table-wrap{overflow-x:auto;margin-bottom:22px}
-.ra-table{width:100%;border-collapse:collapse;font-size:.85rem}
-.ra-table th,.ra-table td{padding:12px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-variant-numeric:tabular-nums}
-.ra-table th:first-child,.ra-table td:first-child{text-align:left}
-.ra-table th{color:#64748b;font-weight:600}
-.ra-table a{color:#2563eb;text-decoration:none}.ra-table a:hover{text-decoration:underline}
-.ra-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-#ra-refresh{border:1px solid #cbd5e1;border-radius:6px;padding:7px 14px;background:transparent;color:inherit;cursor:pointer;font:inherit}
-#ra-refresh:disabled{opacity:.5;cursor:wait}
-@media(max-width:650px){.ra-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.ra-chart-item{grid-template-columns:1fr;gap:6px}.ra-metric{padding:15px 12px}.ra-table{font-size:.78rem}.ra-table th,.ra-table td{padding:10px 6px}}
-@media(prefers-color-scheme:dark){.ra-metric{background:#1e293b;border-color:#334155}.ra-metric strong{color:#f1f5f9}.ra-metric-label,.ra-intro,.ra-note,.ra-footer,.ra-legend,.ra-table th{color:#94a3b8}.ra-bar-track{background:#334155}.ra-bar-outside{color:#cbd5e1}.ra-table th,.ra-table td{border-color:#334155}}
-</style>
 </head>
-<body>
-<main class="container">
-<header class="header">
-<h1>White Papers</h1>
-<p class="paper-author">By Anup Jayant Dharangutti
-  <a class="orcid-link" href="https://orcid.org/0009-0002-6995-0496" target="_blank" rel="me noopener noreferrer" aria-label="View ORCID record 0009-0002-6995-0496 (opens in a new tab)">
-    <img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" width="16" height="16" alt="ORCID iD icon">
-    https://orcid.org/0009-0002-6995-0496
-  </a>
-</p>
-<p class="subtitle">These independently authored white papers explore emerging engineering concepts across energy systems, resilient electronics, communications and technology architecture. Selected papers are archived on <a href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Dharangutti%2C+Anup+Jayant%22" target="_blank" rel="noopener noreferrer">Zenodo</a> with citable DOIs. They are personal technical research, not associated with or representative of any employer or client.</p>
-</header>
-<section class="card research-analytics" id="research-analytics" aria-labelledby="research-analytics-title">
-<h2 id="research-analytics-title">Research Analytics</h2>
-<p class="ra-intro">Cumulative public engagement statistics for papers archived on Zenodo.</p>
-<div class="ra-summary" aria-live="polite">
-<div class="ra-metric"><span class="ra-metric-label">Zenodo Papers</span><strong id="ra-papers">—</strong></div>
-<div class="ra-metric"><span class="ra-metric-label">Total Views</span><strong id="ra-views">—</strong></div>
-<div class="ra-metric"><span class="ra-metric-label">Total Downloads</span><strong id="ra-downloads">—</strong></div>
-<div class="ra-metric"><span class="ra-metric-label">Downloads / Views</span><strong id="ra-ratio">—</strong></div>
-</div>
-<div class="ra-chart-section"><h3>Engagement by Publication</h3>
-<div class="ra-legend"><span><i class="ra-dot ra-views-dot"></i> Views</span><span><i class="ra-dot ra-downloads-dot"></i> Downloads</span></div>
-<div id="ra-chart" class="ra-chart" aria-label="Views and downloads by publication">Loading research statistics…</div>
-</div>
-<div class="ra-table-wrap"><h3>Publication Rankings</h3>
-<table class="ra-table"><thead><tr><th scope="col">Publication</th><th scope="col">Views</th><th scope="col">Downloads</th><th scope="col">Ratio</th></tr></thead><tbody id="ra-table-body"><tr><td colspan="4">Loading statistics…</td></tr></tbody></table>
-</div>
-<p class="ra-footer"><span id="ra-updated" role="status">Connecting to Zenodo…</span><button type="button" id="ra-refresh">Refresh</button></p>
-<p class="ra-note">Source: Zenodo public API. Totals include all versions once per publication and are hidden when coverage is incomplete. Views count events, not unique readers. Downloads/views is not a visitor conversion rate. Site-hosted PDF downloads are excluded.</p>
-</section>
-<section class="card">
-<h2 class="paper-section-label">Archived on Zenodo (DOI)</h2>
-<ul id="paper-list-zenodo">
-<li class="paper-item">
-  <a class="paper-title"
-     href="https://doi.org/10.5281/zenodo.25094461"
-     target="_blank" rel="noopener noreferrer">
-    Engineering Metals Beyond Composition
-  </a>
-
-  <div class="paper-meta">
-    11 December 2026 · Working paper · v1 · CC BY 4.0
-  </div>
-
-  <div class="paper-doi">
-    DOI: <a href="https://doi.org/10.5281/zenodo.25094461"
-       target="_blank" rel="noopener noreferrer">10.5281/zenodo.25094461</a>
-  </div>
-
-  <div class="paper-badges">
-    <a href="https://doi.org/10.5281/zenodo.25094461"
-       target="_blank" rel="noopener noreferrer"
-       title="DOI: 10.5281/zenodo.25094461">
-      <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25094461.svg"
-           alt="DOI 10.5281/zenodo.25094461"
-           loading="lazy">
+<body id="top">
+  <a class="skip" href="#publications">Skip to papers</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 4v16m-4-4 4 4 4-4m4 4V4m-4 4 4-4 4 4"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M9 3v6m6 6v6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  </svg>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="Anup Dharangutti — Home">
+      <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true" fill="currentColor">
+        <path d="M0 29 12 3h6l12 26h-7L15 11 7 29z"/>
+        <path d="M21.5 3H30a13 13 0 0 1 0 26l-2.8-6H30a7 7 0 1 0 0-14h-5.7z" fill="#398ef0"/>
+      </svg>
+      Anup Dharangutti
     </a>
-  </div>
+    <button class="menu" id="menu" hidden aria-expanded="false" aria-controls="main-nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg> Menu</button>
+    <nav id="main-nav" aria-label="Main navigation">
+      <a href="/engineering-notebook.html">Engineering Notebook</a>
+      <a href="/white-papers.html" aria-current="page">White Papers</a>
+      <a href="/automation-tips.html">Automation Tips</a>
+      <a href="/cv.html">CV</a>
+      <a href="/contact.html" class="contact"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Contact</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap">
+        <div class="intro">
+          <p class="kicker">Independent research</p>
+          <h1 id="title">White Papers</h1>
+          <p class="lead">My research explores how we could change the properties of metals, harvest energy from ocean currents and rethink how computers work.</p>
+          <div class="author">
+            <span class="portrait"><img src="/assets/images/anup-dharangutti-contact.webp" alt="" width="864" height="648"></span>
+            <div>
+              <strong>Anup Jayant Dharangutti</strong>
+              <a href="https://orcid.org/0009-0002-6995-0496" target="_blank" rel="me noopener noreferrer"><span class="orcid" aria-hidden="true">iD</span> ORCID 0009-0002-6995-0496 <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <img class="hero-art" src="/assets/images/research-library.webp" alt="An open book with illustrations of an atom, gears and molecular structures rising from its pages" width="1902" height="827" fetchpriority="high">
+      </div>
+    </section>
 
-  <p class="paper-description">
-    A mechanism-driven research framework for engineering metallic
-    properties beyond chemical composition through coordinated control
-    of atomic architecture, lattice structure, processing history,
-    local constraints and operating conditions. It proposes reusable
-    nanoscale operations and testable hypotheses, with copper
-    conductors and strain-mediated magnetism as initial research
-    directions and ambient-condition superconductivity as a long-term
-    challenge. The framework is conceptual and awaits experimental
-    validation.
-  </p>
-
-  <div class="paper-actions">
-    <a class="paper-download"
-       href="/papers/Engineering_Metals_Beyond_Composition.pdf"
-       download="Engineering_Metals_Beyond_Composition.pdf"
-       type="application/pdf"
-       aria-label="Download Engineering Metals Beyond Composition PDF">
-      Download PDF
-    </a>
-
-    <a href="https://zenodo.org/records/25094461"
-       target="_blank" rel="noopener noreferrer">
-      Zenodo record
-    </a>
-
-    <button type="button" class="copy-bibtex"
-       data-bibtex="@misc{dharangutti2026engineeringmetals,
+    <div class="wrap">
+      <nav class="library-nav" aria-label="Research sections">
+        <a href="#publications" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Publications <span id="count"></span></a>
+        <a href="#research-analytics" hidden><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Research analytics</a>
+        <a class="zenodo" href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Dharangutti%2C+Anup+Jayant%22" target="_blank" rel="noopener noreferrer">View on Zenodo <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      </nav>
+      <section id="publications" aria-label="Publications" tabindex="-1">
+        <div class="tools" role="search" aria-label="Find a paper" hidden>
+          <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" aria-label="Search papers" placeholder="Search by title, keyword or DOI" autocomplete="off"></label>
+          <label><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+          <label><svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg><select id="sort" aria-label="Sort papers"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+        </div>
+        <div class="results-info" hidden>
+          <span id="matches" role="status"></span>
+          <button type="button" id="clear">Clear filters</button>
+        </div>
+        <div class="library">
+          <!-- Zenodo record icon from https://zenodo.org/static/favicon.ico -->
+          <ul id="paper-list-zenodo">
+            <li class="paper-item" id="engineering-metals">
+              <a class="cover" href="/papers/Engineering_Metals_Beyond_Composition.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#metals"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Materials science</span>
+                  <span class="paper-meta"><time datetime="2026-12-11">11 December 2026</time><span class="separator"> · </span>Working paper · v1 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.25094461" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.25094461 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.25094461</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/25094461" target="_blank" rel="noopener noreferrer" aria-label="View Engineering Metals Beyond Composition on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.25094461" target="_blank" rel="noopener noreferrer">Engineering Metals Beyond Composition</a></h2>
+                <p class="question">How much can a metal’s properties change if we keep its composition fixed but rearrange its atoms?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Engineering_Metals_Beyond_Composition.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Engineering Metals Beyond Composition in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="engineering-metals-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/Engineering_Metals_Beyond_Composition.pdf" download="Engineering_Metals_Beyond_Composition.pdf" type="application/pdf" aria-label="Download Engineering Metals Beyond Composition PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026engineeringmetals,
   title = {Engineering Metals Beyond Composition},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -311,23 +276,38 @@
   version = {1},
   doi = {10.5281/zenodo.25094461},
   url = {https://doi.org/10.5281/zenodo.25094461}
-}">Copy BibTeX</button>
-  </div>
-
-  <p class="paper-stats"
-     data-zenodo-record="25094461"
-     aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.24356293" target="_blank" rel="noopener noreferrer">AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection</a>
-<div class="paper-meta">19 November 2026 · Working paper · v1 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.24356293" target="_blank" rel="noopener noreferrer">10.5281/zenodo.24356293</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.24356293" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.24356293"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24356293.svg" alt="DOI 10.5281/zenodo.24356293" loading="lazy"></a></div>
-<p class="paper-description">AURORA-LEO (Adaptive Unified Radio and Orbital Routing Architecture) proposes resource-aware adaptive multi-satellite broadband connectivity in LEO networks. It combines terminal admission, predictive mobility, satellite link states, packet convergence and gateway-aware routing, with comparative models and a staged validation methodology.</p>
-<div class="paper-actions">
-<a class="paper-download" href="https://zenodo.org/api/records/24356293/files/AURORA-LEO-research-paper.pdf/content" download="AURORA-LEO-research-paper.pdf" type="application/pdf" aria-label="Download AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection PDF">Download PDF</a>
-<a href="https://zenodo.org/records/24356293" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026auroraleo,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Engineering Metals Beyond Composition"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="engineering-metals-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">A mechanism-driven research framework for engineering metallic properties beyond chemical composition through coordinated control of atomic architecture, lattice structure, processing history, local constraints and operating conditions. It proposes reusable nanoscale operations and testable hypotheses, with copper conductors and strain-mediated magnetism as initial research directions and ambient-condition superconductivity as a long-term challenge. The framework is conceptual and awaits experimental validation.</p>
+                  <p class="paper-stats" data-zenodo-record="25094461"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="aurora-leo">
+              <a class="cover" href="/papers/AURORA-LEO-research-paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#satellites"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Communications</span>
+                  <span class="paper-meta"><time datetime="2026-11-19">19 November 2026</time><span class="separator"> · </span>Working paper · v1 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.24356293" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.24356293 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.24356293</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/24356293" target="_blank" rel="noopener noreferrer" aria-label="View AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.24356293" target="_blank" rel="noopener noreferrer">AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection</a></h2>
+                <p class="question">When should a broadband terminal connect to several satellites, and when is a single link the better choice?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/AURORA-LEO-research-paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="aurora-leo-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="https://zenodo.org/api/records/24356293/files/AURORA-LEO-research-paper.pdf/content" download="AURORA-LEO-research-paper.pdf" type="application/pdf" aria-label="Download AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026auroraleo,
   title = {AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -336,20 +316,39 @@
   version = {1},
   doi = {10.5281/zenodo.24356293},
   url = {https://doi.org/10.5281/zenodo.24356293}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="24356293" aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.22841760" target="_blank" rel="noopener noreferrer">Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries</a>
-<div class="paper-meta">19 September 2026 · Working paper · v1.0 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.22841760" target="_blank" rel="noopener noreferrer">10.5281/zenodo.22841760</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.22841760" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.22841760"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22841760.svg" alt="DOI 10.5281/zenodo.22841760" loading="lazy"></a></div>
-<p class="paper-description">Continuous Electromagnetic Matter Interrogation (CEMI) proposes a federated Electromagnetic Tuning Array with overlapping spectral modules, cross-calibration, quantified uncertainty and a shared photon-energy-indexed data model, with a proposed demonstration across approximately 70–200 eV.</p>
-<div class="paper-actions">
-<a class="paper-download" href="https://zenodo.org/api/records/22841760/files/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf/content" download="Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" type="application/pdf" aria-label="Download Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries PDF">Download PDF</a>
-<a href="https://zenodo.org/records/22841760" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026cemi,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="aurora-leo-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">AURORA-LEO (Adaptive Unified Radio and Orbital Routing Architecture) proposes resource-aware adaptive multi-satellite broadband connectivity in LEO networks. It combines terminal admission, predictive mobility, satellite link states, packet convergence and gateway-aware routing, with comparative models and a staged validation methodology.</p>
+                  <p class="version-note">The PDF on this site and on Zenodo is labeled v1.1. The BibTeX citation lists v1.</p>
+                  <p class="paper-stats" data-zenodo-record="24356293"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="electromagnetic-interrogation">
+              <a class="cover" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#spectrum"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Materials science</span>
+                  <span class="paper-meta"><time datetime="2026-09-19">19 September 2026</time><span class="separator"> · </span>Working paper · v1.0 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.22841760" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.22841760 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.22841760</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/22841760" target="_blank" rel="noopener noreferrer" aria-label="View Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.22841760" target="_blank" rel="noopener noreferrer">Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries</a></h2>
+                <p class="question">Can overlapping instruments trace one continuous measurement from extreme ultraviolet light into soft X-rays?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="electromagnetic-interrogation-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="https://zenodo.org/api/records/22841760/files/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf/content" download="Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" type="application/pdf" aria-label="Download Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026cemi,
   title = {Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -358,20 +357,38 @@
   version = {1.0},
   doi = {10.5281/zenodo.22841760},
   url = {https://doi.org/10.5281/zenodo.22841760}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="22841760" aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.22727729" target="_blank" rel="noopener noreferrer">The Deployable Smartphone</a>
-<div class="paper-meta">12 September 2026 · Working paper · v1.0 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.22727729" target="_blank" rel="noopener noreferrer">10.5281/zenodo.22727729</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.22727729" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.22727729"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22727729.svg" alt="DOI 10.5281/zenodo.22727729" loading="lazy"></a></div>
-<p class="paper-description">An architecture-level framework for mechanically deployable mobile devices. A compact computing core remains available while task-specific capabilities deploy through pivot, slide, fold, wing and instrument-module configurations.</p>
-<div class="paper-actions">
-<a class="paper-download" href="https://zenodo.org/api/records/22727729/files/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf/content" download="The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" type="application/pdf" aria-label="Download The Deployable Smartphone PDF">Download PDF</a>
-<a href="https://zenodo.org/records/22727729" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026deployablesmartphone,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="electromagnetic-interrogation-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">Continuous Electromagnetic Matter Interrogation (CEMI) proposes a federated Electromagnetic Tuning Array with overlapping spectral modules, cross-calibration, quantified uncertainty and a shared photon-energy-indexed data model, with a proposed demonstration across approximately 70–200 eV.</p>
+                  <p class="paper-stats" data-zenodo-record="22841760"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="deployable-smartphone">
+              <a class="cover" href="/papers/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#fold"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Mobile devices</span>
+                  <span class="paper-meta"><time datetime="2026-09-12">12 September 2026</time><span class="separator"> · </span>Working paper · v1.0 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.22727729" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.22727729 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.22727729</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/22727729" target="_blank" rel="noopener noreferrer" aria-label="View The Deployable Smartphone on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.22727729" target="_blank" rel="noopener noreferrer">The Deployable Smartphone</a></h2>
+                <p class="question">What if unfolding a phone gave it a new physical tool as well as a larger screen?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of The Deployable Smartphone in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="deployable-smartphone-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="https://zenodo.org/api/records/22727729/files/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf/content" download="The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" type="application/pdf" aria-label="Download The Deployable Smartphone PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026deployablesmartphone,
   title = {The Deployable Smartphone},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -380,20 +397,38 @@
   version = {1.0},
   doi = {10.5281/zenodo.22727729},
   url = {https://doi.org/10.5281/zenodo.22727729}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="22727729" aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.22289057" target="_blank" rel="noopener noreferrer">Future Smartphone Enhanced Open Innovation Concepts</a>
-<div class="paper-meta">4 September 2026 · Working paper · v2.0 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.22289057" target="_blank" rel="noopener noreferrer">10.5281/zenodo.22289057</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.22289057" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.22289057"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22289057.svg" alt="DOI 10.5281/zenodo.22289057" loading="lazy"></a></div>
-<p class="paper-description">Three independently implementable concepts that treat the physical smartphone as a programmable computing resource, extending sensing, computation, interaction and functionality beyond conventional software-defined features.</p>
-<div class="paper-actions">
-<a class="paper-download" href="/papers/Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" download="Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" type="application/pdf" aria-label="Download Future Smartphone Enhanced Open Innovation Concepts PDF">Download PDF</a>
-<a href="https://zenodo.org/records/22289057" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026futuresmartphone,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to The Deployable Smartphone"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="deployable-smartphone-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">An architecture-level framework for mechanically deployable mobile devices. A compact computing core remains available while task-specific capabilities deploy through pivot, slide, fold, wing and instrument-module configurations.</p>
+                  <p class="paper-stats" data-zenodo-record="22727729"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="future-smartphone">
+              <a class="cover" href="/papers/Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#layers"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Mobile devices</span>
+                  <span class="paper-meta"><time datetime="2026-09-04">4 September 2026</time><span class="separator"> · </span>Working paper · v2.0 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.22289057" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.22289057 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.22289057</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/22289057" target="_blank" rel="noopener noreferrer" aria-label="View Future Smartphone Enhanced Open Innovation Concepts on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.22289057" target="_blank" rel="noopener noreferrer">Future Smartphone Enhanced Open Innovation Concepts</a></h2>
+                <p class="question">Could a phone’s body act as a programmable surface for sensing, interaction and authentication?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Future Smartphone Enhanced Open Innovation Concepts in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="future-smartphone-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" download="Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" type="application/pdf" aria-label="Download Future Smartphone Enhanced Open Innovation Concepts PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026futuresmartphone,
   title = {Future Smartphone Enhanced Open Innovation Concepts},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -402,20 +437,38 @@
   version = {2.0},
   doi = {10.5281/zenodo.22289057},
   url = {https://doi.org/10.5281/zenodo.22289057}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="22289057" aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.22066928" target="_blank" rel="noopener noreferrer">A Star-Inspired Framework for Transforming Nuclear Waste at the Source</a>
-<div class="paper-meta">23 August 2026 · Working paper · v1.0 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.22066928" target="_blank" rel="noopener noreferrer">10.5281/zenodo.22066928</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.22066928" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.22066928"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.22066928.svg" alt="DOI 10.5281/zenodo.22066928" loading="lazy"></a></div>
-<p class="paper-description">A conceptual three-layer framework for nuclear waste management combining actinide recycling, targeted transmutation and high-durability immobilization, inspired by stellar nuclear transformation.</p>
-<div class="paper-actions">
-<a class="paper-download" href="/papers/Star_Inspired_Nuclear_Waste_White_Paper.pdf" download="Star_Inspired_Nuclear_Waste_White_Paper.pdf" type="application/pdf" aria-label="Download A Star-Inspired Framework for Transforming Nuclear Waste at the Source PDF">Download PDF</a>
-<a href="https://zenodo.org/records/22066928" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026starinspired,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Future Smartphone Enhanced Open Innovation Concepts"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="future-smartphone-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">Three independently implementable concepts that treat the physical smartphone as a programmable computing resource, extending sensing, computation, interaction and functionality beyond conventional software-defined features.</p>
+                  <p class="paper-stats" data-zenodo-record="22289057"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="nuclear-waste">
+              <a class="cover" href="/papers/Star_Inspired_Nuclear_Waste_White_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#star"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Energy</span>
+                  <span class="paper-meta"><time datetime="2026-08-23">23 August 2026</time><span class="separator"> · </span>Working paper · v1.0 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.22066928" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.22066928 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.22066928</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/22066928" target="_blank" rel="noopener noreferrer" aria-label="View A Star-Inspired Framework for Transforming Nuclear Waste at the Source on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.22066928" target="_blank" rel="noopener noreferrer">A Star-Inspired Framework for Transforming Nuclear Waste at the Source</a></h2>
+                <p class="question">How could recycling, transmutation and long-term containment work together to manage nuclear waste?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Star_Inspired_Nuclear_Waste_White_Paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of A Star-Inspired Framework for Transforming Nuclear Waste at the Source in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="nuclear-waste-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/Star_Inspired_Nuclear_Waste_White_Paper.pdf" download="Star_Inspired_Nuclear_Waste_White_Paper.pdf" type="application/pdf" aria-label="Download A Star-Inspired Framework for Transforming Nuclear Waste at the Source PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026starinspired,
   title = {A Star-Inspired Framework for Transforming Nuclear Waste at the Source},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -424,20 +477,38 @@
   version = {1.0},
   doi = {10.5281/zenodo.22066928},
   url = {https://doi.org/10.5281/zenodo.22066928}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="22066928" aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.21446058" target="_blank" rel="noopener noreferrer">Flux Logic Computing</a>
-<div class="paper-meta">18 July 2026 · Working paper · v2.0 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.21446058" target="_blank" rel="noopener noreferrer">10.5281/zenodo.21446058</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.21446058" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.21446058"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.21446058.svg" alt="DOI 10.5281/zenodo.21446058" loading="lazy"></a></div>
-<p class="paper-description">A conceptual digital logic family representing binary information through deterministic magnetic flux patterns rather than voltage ranges, with canonical states, gate abstractions, propagation models and validation criteria.</p>
-<div class="paper-actions">
-<a class="paper-download" href="/papers/Flux_Logic_Computing_V2.pdf" download="Flux_Logic_Computing_V2.pdf" type="application/pdf" aria-label="Download Flux Logic Computing PDF">Download PDF</a>
-<a href="https://zenodo.org/records/21446058" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026fluxlogic,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to A Star-Inspired Framework for Transforming Nuclear Waste at the Source"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="nuclear-waste-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">A conceptual three-layer framework for nuclear waste management combining actinide recycling, targeted transmutation and high-durability immobilization, inspired by stellar nuclear transformation.</p>
+                  <p class="paper-stats" data-zenodo-record="22066928"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="flux-logic">
+              <a class="cover" href="/papers/Flux_Logic_Computing_V2.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#magnet"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Computing</span>
+                  <span class="paper-meta"><time datetime="2026-07-18">18 July 2026</time><span class="separator"> · </span>Working paper · v2.0 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.21446058" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.21446058 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.21446058</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/21446058" target="_blank" rel="noopener noreferrer" aria-label="View Flux Logic Computing on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.21446058" target="_blank" rel="noopener noreferrer">Flux Logic Computing</a></h2>
+                <p class="question">Can magnetic flux patterns represent binary states and perform logic operations?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Flux_Logic_Computing_V2.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Flux Logic Computing in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="flux-logic-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/Flux_Logic_Computing_V2.pdf" download="Flux_Logic_Computing_V2.pdf" type="application/pdf" aria-label="Download Flux Logic Computing PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026fluxlogic,
   title = {Flux Logic Computing},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -446,20 +517,38 @@
   version = {2.0},
   doi = {10.5281/zenodo.21446058},
   url = {https://doi.org/10.5281/zenodo.21446058}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="21446058" aria-live="polite">Zenodo stats loading…</p>
-</li>
-<li class="paper-item">
-<a class="paper-title" href="https://doi.org/10.5281/zenodo.21447437" target="_blank" rel="noopener noreferrer">Seabed-Anchored Adaptive Ocean Energy Network</a>
-<div class="paper-meta">15 July 2026 · Working paper · v1.0 · CC BY 4.0</div>
-<div class="paper-doi">DOI: <a href="https://doi.org/10.5281/zenodo.21447437" target="_blank" rel="noopener noreferrer">10.5281/zenodo.21447437</a></div>
-<div class="paper-badges"><a href="https://doi.org/10.5281/zenodo.21447437" target="_blank" rel="noopener noreferrer" title="DOI: 10.5281/zenodo.21447437"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.21447437.svg" alt="DOI 10.5281/zenodo.21447437" loading="lazy"></a></div>
-<p class="paper-description">A conceptual marine-energy architecture placing generators and grid-forming infrastructure on the seabed while lightweight hydrodynamic collectors operate on controlled high-tension tethers; includes operating modes, engineering constraints and staged validation.</p>
-<div class="paper-actions">
-<a class="paper-download" href="/papers/Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" download="Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" type="application/pdf" aria-label="Download Seabed-Anchored Adaptive Ocean Energy Network PDF">Download PDF</a>
-<a href="https://zenodo.org/records/21447437" target="_blank" rel="noopener noreferrer">Zenodo record</a>
-<button type="button" class="copy-bibtex" data-bibtex="@misc{dharangutti2026seabed,
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Flux Logic Computing"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="flux-logic-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">A conceptual digital logic family representing binary information through deterministic magnetic flux patterns rather than voltage ranges, with canonical states, gate abstractions, propagation models and validation criteria.</p>
+                  <p class="paper-stats" data-zenodo-record="21446058"></p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="ocean-energy">
+              <a class="cover" href="/papers/Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#sea"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Energy</span>
+                  <span class="paper-meta"><time datetime="2026-07-15">15 July 2026</time><span class="separator"> · </span>Working paper · v1.0 · CC BY 4.0</span>
+                  <div class="record-links">
+                    <a class="doi-badge" href="https://doi.org/10.5281/zenodo.21447437" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.21447437 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.21447437</a>
+                    <a class="zenodo-record" href="https://zenodo.org/records/21447437" target="_blank" rel="noopener noreferrer" aria-label="View Seabed-Anchored Adaptive Ocean Energy Network on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
+                      <img src="/assets/images/zenodo.png" width="26" height="26" alt="Zenodo">
+                    </a>
+                  </div>
+                </div>
+                <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.21447437" target="_blank" rel="noopener noreferrer">Seabed-Anchored Adaptive Ocean Energy Network</a></h2>
+                <p class="question">Could tethered collectors capture energy from ocean currents while the generators stay on the seabed?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Seabed-Anchored Adaptive Ocean Energy Network in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="ocean-energy-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" download="Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" type="application/pdf" aria-label="Download Seabed-Anchored Adaptive Ocean Energy Network PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026seabed,
   title = {Seabed-Anchored Adaptive Ocean Energy Network},
   author = {Dharangutti, Anup Jayant},
   year = {2026},
@@ -468,17 +557,124 @@
   version = {1.0},
   doi = {10.5281/zenodo.21447437},
   url = {https://doi.org/10.5281/zenodo.21447437}
-}">Copy BibTeX</button>
-</div>
-<p class="paper-stats" data-zenodo-record="21447437" aria-live="polite">Zenodo stats loading…</p>
-</li>
-</ul><h2 class="paper-section-label">Site-Hosted Papers</h2><ul id="paper-list-local">
-<li class="paper-item"><a class="paper-title" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" download type="application/pdf">Efficient Connectivity: A Conceptual Framework for Internet Terminals</a><div class="paper-meta">15 October 2026 · Site-hosted PDF · DOI: Not assigned</div><p class="paper-description">A conceptual framework for adaptive utilization of existing internet connectivity infrastructure across internet-enabled terminals.</p><div class="paper-actions"><a class="paper-download" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" download type="application/pdf">Direct PDF</a></div></li>
-<li class="paper-item"><a class="paper-title" href="/papers/battery%20innovations%20paper.pdf" download type="application/pdf">External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems</a><div class="paper-meta">28 June 2025 · Site-hosted PDF · DOI: Not assigned</div><p class="paper-description">A systems-oriented framework exploring external modulation methods for improving battery predictability, stability and safety.</p><div class="paper-actions"><a class="paper-download" href="/papers/battery%20innovations%20paper.pdf" download type="application/pdf">Direct PDF</a></div></li>
-<li class="paper-item"><a class="paper-title" href="/papers/logic%20design%20paper.pdf" download type="application/pdf">Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling</a><div class="paper-meta">27 June 2025 · Site-hosted PDF · DOI: Not assigned</div><p class="paper-description">A proposed signaling approach using passive current signatures to improve authentication and robustness in low-voltage logic systems.</p><div class="paper-actions"><a class="paper-download" href="/papers/logic%20design%20paper.pdf" download type="application/pdf">Direct PDF</a></div></li>
-</ul></section>
-</main>
-<script src="/include-header.js"></script>
-<script src="/breadcrumb.js"></script>
+}"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Seabed-Anchored Adaptive Ocean Energy Network"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="ocean-energy-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">A conceptual marine-energy architecture placing generators and grid-forming infrastructure on the seabed while lightweight hydrodynamic collectors operate on controlled high-tension tethers; includes operating modes, engineering constraints and staged validation.</p>
+                  <p class="paper-stats" data-zenodo-record="21447437"></p>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <ul id="paper-list-local">
+            <li class="paper-item" id="efficient-connectivity">
+              <a class="cover" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#antenna"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Communications</span>
+                  <span class="paper-meta"><time datetime="2026-10-15">15 October 2026</time><span class="separator"> · </span>Site-hosted PDF</span>
+                </div>
+                <h2><a class="paper-title" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" target="_blank" rel="noopener noreferrer">Efficient Connectivity Through Shared Network Infrastructure</a></h2>
+                <p class="question">How could 4G and 5G networks share spare capacity, and how could communities share satellite backhaul?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Efficient Connectivity Through Shared Network Infrastructure in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="efficient-connectivity-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" download="" type="application/pdf" aria-label="Download Efficient Connectivity Through Shared Network Infrastructure PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Efficient Connectivity Through Shared Network Infrastructure"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="efficient-connectivity-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">This concept paper explores two approaches to reusing network infrastructure. One shifts traffic between 4G and 5G according to congestion. The other uses shared ground terminals to connect local networks to low Earth orbit satellites.</p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="battery-systems">
+              <a class="cover" href="/papers/battery%20innovations%20paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#battery"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Energy</span>
+                  <span class="paper-meta"><time datetime="2025-06-28">28 June 2025</time><span class="separator"> · </span>Site-hosted PDF</span>
+                </div>
+                <h2><a class="paper-title" href="/papers/battery%20innovations%20paper.pdf" target="_blank" rel="noopener noreferrer">Directed Electrochemical Intelligence: External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems</a></h2>
+                <p class="question">Could external controls steer the flow of charge inside a battery to make its behavior more predictable?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/battery%20innovations%20paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Directed Electrochemical Intelligence: External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="battery-systems-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/battery%20innovations%20paper.pdf" download="" type="application/pdf" aria-label="Download Directed Electrochemical Intelligence: External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Directed Electrochemical Intelligence: External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="battery-systems-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">A systems-oriented framework exploring external modulation methods for improving battery predictability, stability and safety.</p>
+                </div>
+              </div>
+            </li>
+            <li class="paper-item" id="logic-zero">
+              <a class="cover" href="/papers/logic%20design%20paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#signal"/></svg>
+              </a>
+              <div class="paper-body">
+                <div class="paper-info">
+                  <span class="topic">Computing</span>
+                  <span class="paper-meta"><time datetime="2025-06-27">27 June 2025</time><span class="separator"> · </span>Site-hosted PDF</span>
+                </div>
+                <h2><a class="paper-title" href="/papers/logic%20design%20paper.pdf" target="_blank" rel="noopener noreferrer">Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling</a></h2>
+                <p class="question">How can a receiver tell a deliberate logic zero from a missing signal?</p>
+                <div class="paper-actions">
+                  <a class="read" href="/papers/logic%20design%20paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+                  <button class="toggle-abstract" type="button" hidden aria-controls="logic-zero-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/logic%20design%20paper.pdf" download="" type="application/pdf" aria-label="Download Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+                </div>
+                <div class="paper-abstract" id="logic-zero-abstract">
+                  <h3>Abstract</h3>
+                  <p class="paper-description">A proposed signaling approach using passive current signatures to improve authentication and robustness in low-voltage logic systems.</p>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="research-analytics" hidden id="research-analytics" aria-labelledby="research-analytics-title">
+        <h2 id="research-analytics-title">Research analytics</h2>
+        <p class="ra-intro"><span id="collection-size"></span> <a href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Dharangutti%2C+Anup+Jayant%22" target="_blank" rel="noopener noreferrer">View on Zenodo <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></p>
+        <div class="ra-summary" aria-live="polite">
+          <div class="ra-metric"><span class="ra-metric-label">Zenodo papers</span><strong id="ra-papers">—</strong></div>
+          <div class="ra-metric"><span class="ra-metric-label">Total views</span><strong id="ra-views">—</strong></div>
+          <div class="ra-metric"><span class="ra-metric-label">Total downloads</span><strong id="ra-downloads">—</strong></div>
+          <div class="ra-metric"><span class="ra-metric-label">Downloads / views</span><strong id="ra-ratio">—</strong></div>
+        </div>
+        <h3>Papers by topic</h3>
+        <ul id="topic-counts"></ul>
+        <div class="ra-chart-section"><h3>Engagement by publication</h3>
+          <div class="ra-legend"><span><i class="ra-dot ra-views-dot"></i> Views</span><span><i class="ra-dot ra-downloads-dot"></i> Downloads</span></div>
+          <div id="ra-chart" class="ra-chart" role="group" aria-label="Views and downloads by publication">Loading research statistics…</div>
+        </div>
+        <h3 id="table-title">Publication rankings</h3>
+        <div class="ra-table-wrap" tabindex="0" role="region" aria-labelledby="table-title">
+          <table class="ra-table" aria-label="Publication rankings by views"><thead><tr><th scope="col">Publication</th><th scope="col">Views</th><th scope="col">Downloads</th><th scope="col">Ratio</th></tr></thead><tbody id="ra-table-body"><tr><td colspan="4">Loading statistics…</td></tr></tbody></table>
+        </div>
+        <p class="ra-footer"><span id="ra-updated" role="status">Connecting to Zenodo…</span><button type="button" id="ra-refresh">Refresh</button></p>
+        <p class="ra-note">Zenodo counts views and downloads across all versions of each paper. Totals appear once every record is available. Downloads can exceed views because readers can download a file without visiting its record page. These counts exclude PDFs opened or downloaded directly on this site.</p>
+      </section>
+      <footer>
+        <p>I write these papers independently of my employers and clients. They describe research proposals at different stages of validation.</p>
+        <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
+      </footer>
+    </div>
+  </main>
+  <div class="toast" role="status" id="toast"></div>
+  <dialog id="manual-copy" aria-labelledby="copy-title">
+    <h2 id="copy-title">Copy manually</h2>
+    <textarea readonly aria-label="Text to copy"></textarea>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
 </body>
 </html>
