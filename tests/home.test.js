@@ -62,14 +62,15 @@ test("all project sites and the research archive are reachable without JavaScrip
   assert.equal(document.querySelector("[data-paper-source]").hidden, true);
 });
 
-test("the first four papers have matching DOI, PDF and collapsed abstract", async (t) => {
+test("the first four papers have matching DOI, access action and collapsed abstract", async (t) => {
   const list = await loadPapers(t, new Response(archive));
   const source = JSDOM.fragment(archive).querySelectorAll("#paper-list-zenodo > .paper-item");
   const papers = [...list.querySelectorAll("article")];
   assert.equal(papers.length, 4);
   papers.forEach((paper, i) => {
     const expected = source[i];
-    for (const [from, to] of [[".paper-title", "h3 a"], [".paper-download", ".paper-download"]]) {
+    const action = i === 0 ? ".view-record" : ".paper-download";
+    for (const [from, to] of [[".paper-title", "h3 a"], [action, action]]) {
       const link = paper.querySelector(to);
       assert.equal(link.getAttribute("href"), new URL(expected.querySelector(from).getAttribute("href"), list.baseURI).href);
       assert.equal(link.closest("details"), null);
@@ -78,6 +79,18 @@ test("the first four papers have matching DOI, PDF and collapsed abstract", asyn
     assert.equal(paper.querySelector("details p").textContent,
       expected.querySelector(".paper-description").textContent.trim().replace(/\s+/g, " "));
   });
+});
+
+test("CAMEL links to the public record and never offers a PDF, even with a stray download action", async (t) => {
+  const source = archive.replace('<a class="view-record"', '<a class="paper-download" href="/unexpected.pdf"></a><a class="view-record"');
+  const list = await loadPapers(t, new Response(source));
+  const camel = list.querySelector("article");
+  assert.match(camel.querySelector("h3").textContent, /CAMEL/);
+  assert.match(camel.querySelector(".paper-meta").textContent, /Restricted PDF/);
+  assert.equal(camel.querySelector(".view-record").href, "https://zenodo.org/records/25634829");
+  assert.equal(camel.querySelector(".record-actions a + a").pathname, "/contact.html");
+  assert.equal(camel.querySelector('[download], .paper-download, [href*=".pdf"], [href*="/files/"]'), null);
+  assert.equal(list.querySelectorAll("a[download]").length, 3);
 });
 
 test("an unsafe paper link is skipped without losing the fourth valid paper", async (t) => {
@@ -99,7 +112,7 @@ test("the research summary uses the whole library and links straight to analytic
   assert.equal(doc.querySelector(".research-counts").hidden, false);
   assert.deepEqual(
     [...doc.querySelectorAll(".research-counts strong")].map((el) => el.textContent),
-    ["11", "8", "5"],
+    ["12", "9", "5"],
   );
   assert.equal(list.querySelectorAll(".paper").length, 4);
   const link = doc.querySelector("#research .analytics-link");
@@ -112,8 +125,8 @@ test("adding a site-only paper updates counts without changing the archived high
   const updated = archive.replace('<ul id="paper-list-local">', '$&' + extra);
   const list = await loadPapers(t, new Response(updated));
   const doc = list.ownerDocument;
-  assert.equal(doc.querySelector("#total-papers").textContent, "12");
-  assert.equal(doc.querySelector("#total-archived").textContent, "8");
+  assert.equal(doc.querySelector("#total-papers").textContent, "13");
+  assert.equal(doc.querySelector("#total-archived").textContent, "9");
   assert.equal(doc.querySelector("#total-topics").textContent, "6");
   assert.equal(list.querySelectorAll(".paper").length, 4);
 });

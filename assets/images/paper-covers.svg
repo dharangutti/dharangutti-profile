@@ -48,6 +48,36 @@
     </g>
   </defs>
 
+  <symbol id="camel" viewBox="0 0 240 176">
+    <defs>
+      <linearGradient id="desert-sky" x2="0" y2="1">
+        <stop stop-color="#0c214e"/><stop offset=".5" stop-color="#554d8b"/><stop offset="1" stop-color="#ffa264"/>
+      </linearGradient>
+      <linearGradient id="heat-loop">
+        <stop stop-color="#ff915f"/><stop offset=".44" stop-color="#ffcf80"/><stop offset=".74" stop-color="#72ece4"/><stop offset="1" stop-color="#42c5fe"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="176" fill="url(#indigo)"/>
+    <path d="M0 0H240V100H0Z" fill="url(#desert-sky)"/>
+    <use href="#field"/>
+    <circle cx="187" cy="50" r="22" fill="#ffe7a9"/>
+    <circle cx="187" cy="50" r="28" fill="none" stroke="#ffbd7e" opacity=".55"/>
+    <path d="M0 68Q44 27 95 64T187 63Q219 44 240 57V105H0Z" fill="#ffc177"/>
+    <path d="M0 68Q40 44 54 49Q25 65 96 86L0 94ZM113 83Q158 78 202 56Q191 71 240 82V96H113Z" fill="#df734b"/>
+    <path d="M0 69Q38 61 83 82T174 79Q218 68 240 88V102H0Z" fill="#b85242"/>
+    <path d="M0 97Q46 86 99 97T240 92V106H0Z" fill="#743c53"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 106H240M0 115H240M0 148H240M0 162H240" stroke="#aac6fd" opacity=".28"/>
+      <path d="M97 79V124H36V138H78V153H162V138H204V124H143V79" stroke="url(#heat-loop)" stroke-width="4"/>
+      <path d="M61 39Q51 31 61 23T61 7M78 39Q68 31 78 23M44 39Q34 31 44 23" stroke="#ffcc93" stroke-width="2"/>
+      <path d="M102 33V46M114 33V46M126 33V46M138 33V46M79 52H92M79 64H92M79 76H92M148 52H161M148 64H161M148 76H161" stroke="#b5ecff" stroke-width="3"/>
+      <rect x="90" y="42" width="60" height="45" rx="6" fill="#0c244e" stroke="#b5ecff" stroke-width="2"/>
+      <rect x="99" y="50" width="42" height="29" rx="3" fill="url(#teal)" stroke="#75e4ed"/>
+      <path d="M110 59H130M110 65H130M110 71H130" stroke="#79fff7" stroke-width="2"/>
+      <path d="M91 107L97 113L103 107M137 111L143 105L149 111" stroke="#fff" stroke-width="2"/>
+    </g>
+  </symbol>
+
   <symbol id="metals" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#blue)"/>
     <use href="#field"/>

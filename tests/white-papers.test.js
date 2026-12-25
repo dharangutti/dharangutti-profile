@@ -64,14 +64,14 @@ test("one request per ID, two workers, total counters throughout and refresh gua
   );
   await p.done();
   assert.equal(p.peak(), 2);
-  assert.equal(p.calls.length, 8);
-  assert.equal(new Set(p.calls).size, 8);
-  assert.equal(p.metric("views"), "80");
+  assert.equal(p.calls.length, 9);
+  assert.equal(new Set(p.calls).size, 9);
+  assert.equal(p.metric("views"), "90");
   assert.equal(p.metric("downloads"), "32");
   assert.equal(p.metric("ratio"), "40.0%");
   assert.ok(
     p
-      .all(".paper-stats")
+      .all(".paper-item:not([data-access=restricted]) .paper-stats")
       .every((e) => e.textContent.includes("10 views · 4 downloads")),
   );
   assert.equal(p.all("#ra-table-body td")[1].textContent, "10");
@@ -79,7 +79,7 @@ test("one request per ID, two workers, total counters throughout and refresh gua
   assert.match(p.metric("updated"), /Live.*Last successful/);
   for (let i = 0; i < 5; i++) p.button.click();
   await p.done();
-  assert.equal(p.calls.length, 16);
+  assert.equal(p.calls.length, 18);
   let copied;
   p.w.navigator.clipboard = {
     writeText: (text) => {
@@ -101,7 +101,7 @@ for (const status of [429, 503, 403]) {
         }),
     );
     await p.done();
-    assert.equal(p.calls.length, status === 403 ? 8 : 24);
+    assert.equal(p.calls.length, status === 403 ? 9 : 27);
     assert.deepEqual(
       p.delays.slice(0, 4),
       status === 403
@@ -110,7 +110,7 @@ for (const status of [429, 503, 403]) {
           ? [3000, 3000, 3000, 3000]
           : [1000, 1000, 2000, 2000],
     );
-    assert.equal(p.metric("papers"), "8");
+    assert.equal(p.metric("papers"), "9");
     assert.equal(p.metric("views"), "—");
     assert.match(p.metric("updated"), /unavailable/);
     assert.equal(p.w.localStorage.length, 0);
@@ -119,7 +119,7 @@ for (const status of [429, 503, 403]) {
 test("cold outage", async (t) => {
   const p = page(t, offline);
   await p.done();
-  assert.equal(p.calls.length, 24);
+  assert.equal(p.calls.length, 27);
   assert.match(p.metric("chart"), /unavailable/);
 });
 test("cache, new record, failed refresh and expired outage", async (t) => {
@@ -139,13 +139,13 @@ test("cache, new record, failed refresh and expired outage", async (t) => {
   assert.match(next.metric("updated"), /Cached/);
   await next.done();
   assert.deepEqual(next.calls, ["999"]);
-  assert.equal(next.metric("papers"), "9");
-  assert.equal(next.metric("views"), "80");
+  assert.equal(next.metric("papers"), "10");
+  assert.equal(next.metric("views"), "90");
   const cached = page(t, offline, (w) => Object.assign(w.localStorage, cache));
   assert.equal(cached.calls.length, 0);
   cached.button.click();
   await cached.done();
-  assert.equal(cached.metric("views"), "80");
+  assert.equal(cached.metric("views"), "90");
   assert.deepEqual({ ...cached.w.localStorage }, cache);
   for (const k in cache)
     cache[k] = JSON.stringify({
@@ -153,9 +153,9 @@ test("cache, new record, failed refresh and expired outage", async (t) => {
       time: Date.now() - 86400000,
     });
   const stale = page(t, offline, (w) => Object.assign(w.localStorage, cache));
-  assert.equal(stale.metric("views"), "80");
+  assert.equal(stale.metric("views"), "90");
   await stale.done();
-  assert.equal(stale.calls.length, 24);
+  assert.equal(stale.calls.length, 27);
   assert.match(stale.metric("updated"), /Stale.*Could not update/);
   assert.deepEqual({ ...stale.w.localStorage }, cache);
 });
@@ -172,10 +172,10 @@ test("partial data excludes missing and malformed stats, retains zeros", async (
       ][i++] || success(0, 0),
   );
   await p.done();
-  assert.match(p.metric("updated"), /Partial coverage \(4\/8/);
+  assert.match(p.metric("updated"), /Partial coverage \(5\/9/);
   assert.equal(p.metric("views"), "—");
-  assert.equal(p.w.localStorage.length, 4);
-  assert.equal(p.all("#ra-table-body tr").length, 4);
+  assert.equal(p.w.localStorage.length, 5);
+  assert.equal(p.all("#ra-table-body tr").length, 5);
   assert.equal(p.all("#ra-table-body td")[1].textContent, "0");
 });
 test("versions share cumulative counts, corrupt storage ignored", async (t) => {
@@ -237,20 +237,21 @@ test("a 15-second abort retries just the timed-out record", async (t) => {
   await Promise.resolve();
   expire();
   await p.done();
-  assert.equal(p.calls.length, 9);
+  assert.equal(p.calls.length, 10);
   assert.deepEqual(p.delays, [1000]);
-  assert.equal(p.metric("views"), "80");
+  assert.equal(p.metric("views"), "90");
 });
 
-test("the combined library sorts both sources and keeps direct PDF access", async (t) => {
+test("the combined library sorts both sources and keeps direct PDF access for all open papers", async (t) => {
   const p = page(t);
   await p.done();
   const items = () => p.all("#paper-list > .paper-item");
   const dates = () => items().map((item) => item.querySelector("time").dateTime);
-  assert.equal(items().length, 11);
+  assert.equal(items().length, 12);
+  assert.equal(items()[0].id, "camel");
   assert.deepEqual(dates(), [...dates()].sort().reverse());
-  assert.equal(items()[2].id, "efficient-connectivity");
-  for (const item of items()) {
+  assert.equal(items()[3].id, "efficient-connectivity");
+  for (const item of items().slice(1)) {
     const path = item.querySelector(".read").getAttribute("href");
     assert.match(path, /^\/papers\/.+\.pdf$/i);
     assert.equal(item.querySelector(".cover").getAttribute("href"), path);
@@ -279,13 +280,13 @@ test("search combines DOI, abstract terms and topic, with an empty state and res
   assert.equal(visible().length, 0);
   assert.match(p.all("#matches")[0].textContent, /No papers found/);
   p.all("#clear")[0].click();
-  assert.equal(visible().length, 11);
+  assert.equal(visible().length, 12);
   assert.equal(p.w.document.activeElement, search);
   assert.ok(p.all(".results-info")[0].hidden);
   assert.ok(p.all(".ra-summary")[0].hidden);
   assert.equal(p.all("#topic-counts a").length, 5);
   p.all("#topic-counts a").find((a) => a.textContent.startsWith("Energy")).click();
-  assert.equal(visible().length, 3);
+  assert.equal(visible().length, 4);
   assert.equal(topic.value, "Energy");
 });
 
@@ -319,7 +320,7 @@ test("paper links resolve to the canonical page and reveal filtered papers", asy
 test("each DOI badge and Zenodo icon point to the paper's own record", () => {
   const doc = new JSDOM(html).window.document;
   const items = doc.querySelectorAll("#paper-list-zenodo .paper-item");
-  assert.equal(items.length, 8);
+  assert.equal(items.length, 9);
   for (const item of items) {
     const id = item.querySelector(".paper-stats").dataset.zenodoRecord;
     const doi = "10.5281/zenodo." + id;
@@ -334,4 +335,78 @@ test("each DOI badge and Zenodo icon point to the paper's own record", () => {
     assert.equal(icon.target, "_blank");
   }
   assert.equal(doc.querySelectorAll("#paper-list-local .record-links").length, 0);
+});
+
+test("CAMEL has a public citation, visible access notice and no file links", async (t) => {
+  const p = page(t, offline);
+  await p.done();
+  const doc = p.w.document;
+  const camel = doc.querySelector("#camel");
+  const record = "https://zenodo.org/records/25634829";
+  const doi = "https://doi.org/10.5281/zenodo.25634829";
+  const concept = "https://doi.org/10.5281/zenodo.25634828";
+  assert.equal(camel.dataset.access, "restricted");
+  assert.equal(camel.querySelector("time").dateTime, "2026-12-25");
+  assert.match(camel.querySelector(".paper-meta").textContent, /Working paper · v1 · CC BY-NC-ND 4.0 · Restricted PDF/);
+  assert.equal(camel.querySelector(".paper-title").href, doi);
+  assert.equal(camel.querySelector(".cover").href, record);
+  const action = camel.querySelector(".view-record");
+  assert.equal(action.href, record);
+  assert.equal(action.textContent.trim(), "View Zenodo Record");
+  assert.equal(camel.querySelector(".version-note a").href, concept);
+  assert.equal(camel.querySelector('.read, .paper-download, [download], [href*=".pdf"], [href*="/files/"], iframe, embed, object'), null);
+  const notice = camel.querySelector(".access-notice");
+  assert.equal(notice.closest("[hidden]"), null);
+  assert.match(notice.textContent, /under restricted access/);
+  assert.equal(notice.querySelector("a").getAttribute("href"), "/contact.html");
+  const [article] = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
+  assert.equal(article.identifier, doi);
+  assert.equal(article.sameAs, record);
+  assert.equal(article.isAccessibleForFree, false);
+  assert.equal(article.license, "https://creativecommons.org/licenses/by-nc-nd/4.0/");
+  assert.equal(article.description, camel.querySelector(".paper-description").textContent.trim().replace(/\s+/g, " "));
+  const search = doc.querySelector("#search");
+  search.value = "25634828 thermal";
+  search.dispatchEvent(new p.w.Event("input"));
+  assert.deepEqual(p.all("#paper-list > li:not([hidden])"), [camel]);
+});
+
+test("restricted views count, but downloads and ratios include only open papers", async (t) => {
+  const p = page(t, (id) => id === "25634829" ? success(25, 9999) : success());
+  await p.done();
+  assert.equal(p.metric("papers"), "9");
+  assert.equal(p.metric("views"), "105");
+  assert.equal(p.metric("downloads"), "32");
+  assert.equal(p.metric("ratio"), "40.0%");
+  assert.match(p.all("#camel .paper-stats")[0].textContent, /^Zenodo: 25 views · Live$/);
+  assert.equal(p.all(".ra-bar.views").length, 9);
+  assert.equal(p.all(".ra-bar.downloads").length, 8);
+  assert.equal(p.all(".ra-bar.views")[0].style.width, "100%");
+  const row = p.all("#ra-table-body tr")[0];
+  assert.match(row.cells[0].textContent, /CAMEL/);
+  assert.deepEqual([...row.cells].slice(1).map((td) => td.textContent), ["25", "Restricted", "—"]);
+  const cache = { ...p.w.localStorage };
+  const key = "zenodo:totals:v1:25634829";
+  assert.equal(JSON.parse(cache[key]).downloads, null);
+  cache[key] = JSON.stringify({ ...JSON.parse(cache[key]), restricted: false, downloads: 9999 });
+  const cached = page(t, offline, (w) => Object.assign(w.localStorage, cache));
+  await cached.done();
+  assert.equal(cached.calls.length, 0);
+  assert.equal(cached.metric("downloads"), "32");
+  assert.doesNotMatch(cached.all("#camel .paper-stats")[0].textContent, /downloads/);
+});
+
+test("Zenodo can omit restricted download counts and mark other files as restricted", async (t) => {
+  const p = page(t, (id) => {
+    if (id === "25634829") return Response.json({stats: {all_versions: {views: 2}}});
+    if (id === "25094461") return Response.json({
+      access: { files: "restricted" }, stats: { views: 6, downloads: 99 },
+    });
+    return success();
+  });
+  await p.done();
+  assert.equal(p.metric("views"), "78");
+  assert.equal(p.metric("downloads"), "28");
+  assert.equal(p.metric("ratio"), "40.0%");
+  assert.equal(p.all(".ra-bar.downloads").length, 7);
 });

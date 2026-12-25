@@ -13,6 +13,7 @@
         return null;
       return {
         id: stats.dataset.zenodoRecord,
+        restricted: item.dataset.access === "restricted",
         title: title.textContent.trim(),
         url: title.href,
         statsElement: stats,
@@ -26,13 +27,17 @@
   const valid = (s) =>
     s &&
     count(s.views) &&
-    count(s.downloads) &&
+    (s.restricted ? s.downloads === null : count(s.downloads)) &&
     typeof s.concept === "string" &&
     /^\d+$/.test(s.concept);
 
-  function readCache(id) {
+  function readCache({ id, restricted }) {
     try {
       const s = JSON.parse(localStorage.getItem(key(id)));
+      if (s && restricted) {
+        s.restricted = true;
+        s.downloads = null;
+      }
       if (
         valid(s) &&
         Number.isSafeInteger(s.time) &&
@@ -51,7 +56,8 @@
     return Math.max(0, Date.parse(header) - Date.now()) || 0;
   }
 
-  async function request(id) {
+  async function request(paper) {
+    const { id } = paper;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
@@ -68,12 +74,15 @@
         });
       }
       const json = await response.json();
-      // Zenodo's flat stats are cumulative. version_* and unique_* measure different things.
-      const stats = json?.stats;
+      // The records API and the JSON export both provide cumulative counts.
+      const stats = json?.stats?.all_versions ?? json?.stats;
+      const restricted = paper.restricted || json?.access?.files === "restricted" ||
+        json?.metadata?.access_right === "restricted";
       const result = {
         views: stats?.views,
-        downloads: stats?.downloads,
-        concept: String(json?.conceptrecid ?? id),
+        restricted,
+        downloads: restricted ? null : stats?.downloads,
+        concept: String(json?.conceptrecid ?? json?.parent?.id ?? id),
         time: Date.now(),
       };
       if (!valid(result)) throw new Error("Invalid Zenodo statistics");
@@ -83,10 +92,10 @@
     }
   }
 
-  async function retrieve(id) {
+  async function retrieve(paper) {
     for (let attempt = 0; ; attempt++) {
       try {
-        return await request(id);
+        return await request(paper);
       } catch (error) {
         const transient =
           error.retry ||
@@ -136,6 +145,12 @@
       ) {
         groups.set(s.concept, { ...p, ...s, source });
       }
+      // A cumulative download count cannot separate open and restricted versions.
+      if (s.restricted || previous?.restricted) {
+        const group = groups.get(s.concept);
+        group.restricted = true;
+        group.downloads = null;
+      }
     }
     for (const entry of entries) {
       const p = records.get(entry.id);
@@ -144,8 +159,7 @@
         ? "Zenodo: " +
           fmt(s.views) +
           " views · " +
-          fmt(s.downloads) +
-          " downloads · " +
+          (s.restricted ? "" : fmt(s.downloads) + " downloads · ") +
           s.source
         : loading && !p.error
           ? "Loading Zenodo statistics…"
@@ -186,11 +200,13 @@
     document.querySelector(".ra-table-wrap").hidden = !data.length;
     document.querySelector(".ra-summary").hidden = !complete;
     const views = data.reduce((n, p) => n + p.views, 0);
-    const downloads = data.reduce((n, p) => n + p.downloads, 0);
+    const open = data.filter((p) => !p.restricted);
+    const openViews = open.reduce((n, p) => n + p.views, 0);
+    const downloads = open.reduce((n, p) => n + p.downloads, 0);
     $("ra-papers").textContent = fmt(records.size);
     $("ra-views").textContent = complete ? fmt(views) : "—";
     $("ra-downloads").textContent = complete ? fmt(downloads) : "—";
-    $("ra-ratio").textContent = complete ? ratio(downloads, views) : "—";
+    $("ra-ratio").textContent = complete ? ratio(downloads, openViews) : "—";
     const chart = $("ra-chart"),
       tbody = $("ra-table-body");
     chart.replaceChildren();
@@ -198,7 +214,7 @@
     const sorted = [...data].sort(
       (a, b) => b.views - a.views || b.downloads - a.downloads,
     );
-    const max = Math.max(1, ...sorted.flatMap((p) => [p.views, p.downloads]));
+    const max = Math.max(1, ...sorted.flatMap((p) => [p.views, p.downloads ?? 0]));
     for (const p of sorted) {
       const item = document.createElement("div");
       item.className = "ra-chart-item";
@@ -210,10 +226,8 @@
       link.textContent = p.title;
       const bars = document.createElement("div");
       bars.className = "ra-bars";
-      bars.append(
-        makeBar(p.views, max, "views"),
-        makeBar(p.downloads, max, "downloads"),
-      );
+      bars.appendChild(makeBar(p.views, max, "views"));
+      if (!p.restricted) bars.appendChild(makeBar(p.downloads, max, "downloads"));
       item.append(link, bars);
       chart.appendChild(item);
       const row = document.createElement("tr"),
@@ -223,8 +237,8 @@
       row.appendChild(cell);
       for (const value of [
         fmt(p.views),
-        fmt(p.downloads),
-        ratio(p.downloads, p.views),
+        p.restricted ? "Restricted" : fmt(p.downloads),
+        p.restricted ? "—" : ratio(p.downloads, p.views),
       ]) {
         const td = document.createElement("td");
         td.textContent = value;
@@ -250,7 +264,7 @@
     try {
       const queue = [];
       for (const p of records.values()) {
-        if (!force) p.stats = readCache(p.id);
+        if (!force) p.stats = readCache(p);
         p.live = false;
         p.error = "";
         if (force || !p.stats || Date.now() - p.stats.time >= day)
@@ -262,7 +276,7 @@
         while (queue.length) {
           const p = queue.shift();
           try {
-            p.stats = await retrieve(p.id);
+            p.stats = await retrieve(p);
             p.live = true;
             try {
               localStorage.setItem(key(p.id), JSON.stringify(p.stats));
@@ -300,7 +314,7 @@
     const topic = item.querySelector(".topic").textContent;
     const date = item.querySelector("time").dateTime;
     const details = item.querySelectorAll(
-      ".question, .paper-description, .paper-meta, .doi-badge",
+      ".question, .paper-description, .paper-meta, .doi-badge, .version-note a",
     );
     const doi = item.querySelector(".doi-badge")?.href || "";
     const text = [title, topic, doi, ...Array.from(details, (el) => el.textContent)]

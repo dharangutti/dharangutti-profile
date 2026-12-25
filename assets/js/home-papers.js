@@ -29,7 +29,7 @@
     return match ? collapseWhitespace(match.textContent) : '';
   }
 
-  function createExternalLink(sourceLink, title) {
+  function createExternalLink(sourceLink, title, contextLabel) {
     var href = safeUrl(sourceLink && sourceLink.getAttribute('href'));
     if (!href || !title) return null;
 
@@ -41,7 +41,7 @@
 
     var context = document.createElement('span');
     context.className = 'sr-only';
-    context.textContent = ' (DOI record, opens in a new tab)';
+    context.textContent = ' (' + contextLabel + ', opens in a new tab)';
     link.appendChild(context);
     return link;
   }
@@ -51,7 +51,7 @@
     if (!href) return null;
 
     var link = document.createElement('a');
-    link.className = 'paper-download';
+    link.className = 'paper-action paper-download';
     link.href = href;
     link.textContent = 'Download PDF';
     link.setAttribute('type', sourceLink.getAttribute('type') || 'application/pdf');
@@ -71,16 +71,34 @@
     return link;
   }
 
+  function createRecordActions(sourcePaper, title) {
+    var record = sourcePaper.querySelector('.paper-actions .view-record');
+    var action = createExternalLink(record, sourceText(sourcePaper, '.view-record'), title);
+    if (!action) return null;
+
+    var actions = document.createElement('div');
+    actions.className = 'record-actions';
+    action.className = 'paper-action view-record';
+    action.insertAdjacentHTML('beforeend', '<svg class="icon" aria-hidden="true"><use href="#external"/></svg>');
+    actions.appendChild(action);
+
+    var contact = sourcePaper.querySelector('.access-notice a');
+    var href = safeUrl(contact && contact.getAttribute('href'));
+    if (href) {
+      var enquiry = document.createElement('a');
+      enquiry.href = href;
+      enquiry.textContent = 'Access enquiries';
+      actions.appendChild(enquiry);
+    }
+    return actions;
+  }
+
   function createPaperCard(sourcePaper) {
     var titleSource = sourcePaper.querySelector('.paper-title');
     var title = sourceText(sourcePaper, '.paper-title');
     var description = sourceText(sourcePaper, '.paper-description');
     var meta = sourceText(sourcePaper, '.paper-meta');
-    var titleLink = createExternalLink(titleSource, title);
-    var downloadLink = createDownloadLink(
-      sourcePaper.querySelector('.paper-actions .paper-download'),
-      title
-    );
+    var titleLink = createExternalLink(titleSource, title, 'DOI record');
 
     if (!titleLink || !meta) return null;
 
@@ -114,7 +132,10 @@
     }
 
     card.appendChild(copy);
-    if (downloadLink) card.appendChild(downloadLink);
+    var action = sourcePaper.dataset.access === 'restricted'
+      ? createRecordActions(sourcePaper, title)
+      : createDownloadLink(sourcePaper.querySelector('.paper-actions .paper-download'), title);
+    if (action) card.appendChild(action);
     return card;
   }
 

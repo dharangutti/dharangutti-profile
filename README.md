@@ -46,8 +46,8 @@ To restore the feature, remove the Technology Horizons block from `exclude`, add
 
 `white-papers.html` is the source of truth for the archived-paper list shown on the home page. To publish a new paper:
 
-1. Add the PDF under `papers/`, or use its public Zenodo file URL when the PDF is hosted there.
-2. Add a `.paper-item` under `#paper-list-zenodo` in `white-papers.html` with `.paper-title`, `.paper-meta`, `.paper-description`, and `.paper-actions .paper-download` elements.
+1. Add a `.paper-item` under `#paper-list-zenodo` in `white-papers.html` with `.paper-title`, `.paper-meta` and `.paper-description` elements.
+2. For an open PDF, point `.paper-actions .paper-download` to the file under `papers/` or its public Zenodo file URL. For restricted files, follow the CAMEL example. Set `data-access="restricted"` on the item, link `.view-record` to the public record and include a visible `.access-notice`. Link to the contact page for enquiries when Zenodo requests are disabled. Keep restricted files and file links off the site. Only open papers contribute to download counts and ratios.
 3. Keep the newest archived paper first. The home page reads the first four cards automatically; no `index.html` edit is needed for each new paper.
 4. Add the matching `ScholarlyArticle` entry to the JSON-LD block in `white-papers.html`.
 
