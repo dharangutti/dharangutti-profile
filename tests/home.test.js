@@ -6,6 +6,7 @@ import { JSDOM } from "jsdom";
 const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
 const html = read("index.html").replace(/^---[\s\S]*?---\n/, "");
 const script = read("assets/js/home-papers.js");
+const accessScript = read("assets/js/zenodo-access.js");
 const archive = read("white-papers.html");
 
 function home(t) {
@@ -17,19 +18,22 @@ function home(t) {
   return window;
 }
 
-async function loadPapers(t, response) {
+async function loadPapers(t, response, record = {}) {
   const window = home(t);
   const list = window.document.querySelector("[data-paper-source]");
   const calls = [];
   window.fetch = async (url) => {
     calls.push(url);
-    return response;
+    return url === "/white-papers.html" ? response : Response.json(record);
   };
+  window.eval(accessScript);
   window.eval(script);
   assert.equal(list.hidden, false);
   assert.equal(list.getAttribute("aria-busy"), "true");
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(calls, ["/white-papers.html"]);
+  assert.deepEqual(calls, response.ok
+    ? ["/white-papers.html", "https://zenodo.org/api/records/25634829"]
+    : ["/white-papers.html"]);
   assert.equal(list.getAttribute("aria-busy"), "false");
   return list;
 }
@@ -81,9 +85,9 @@ test("the first four papers have matching DOI, access action and collapsed abstr
   });
 });
 
-test("CAMEL links to the public record and never offers a PDF, even with a stray download action", async (t) => {
+test("restricted CAMEL links to the public record, even with a stray download action", async (t) => {
   const source = archive.replace('<a class="view-record"', '<a class="paper-download" href="/unexpected.pdf"></a><a class="view-record"');
-  const list = await loadPapers(t, new Response(source));
+  const list = await loadPapers(t, new Response(source), { access: { files: "restricted" } });
   const camel = list.querySelector("article");
   assert.match(camel.querySelector("h3").textContent, /CAMEL/);
   assert.match(camel.querySelector(".paper-meta").textContent, /Restricted PDF/);
@@ -136,4 +140,17 @@ test("the analytics link remains available without counts if the archive is offl
   const doc = list.ownerDocument;
   assert.equal(doc.querySelector(".research-counts").hidden, true);
   assert.equal(doc.querySelector(".analytics-link").closest("[hidden]"), null);
+});
+
+test("the homepage shows a download only when Zenodo confirms a public PDF", async (t) => {
+  const list = await loadPapers(t, new Response(archive), {
+    metadata: {access_right: "open"},
+    files: [{key: "CAMEL Paper.pdf"}],
+  });
+  const camel = list.querySelector("article");
+  assert.match(camel.querySelector(".paper-meta").textContent, /CC BY-NC-ND 4.0 · Open access/);
+  assert.equal(camel.querySelector(".record-actions"), null);
+  assert.equal(camel.querySelector(".paper-download").href,
+    "https://zenodo.org/records/25634829/files/CAMEL%20Paper.pdf?download=1");
+  assert.equal(list.querySelectorAll("a[download]").length, 4);
 });

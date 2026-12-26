@@ -47,9 +47,11 @@ To restore the feature, remove the Technology Horizons block from `exclude`, add
 `white-papers.html` is the source of truth for the archived-paper list shown on the home page. To publish a new paper:
 
 1. Add a `.paper-item` under `#paper-list-zenodo` in `white-papers.html` with `.paper-title`, `.paper-meta` and `.paper-description` elements.
-2. For an open PDF, point `.paper-actions .paper-download` to the file under `papers/` or its public Zenodo file URL. For restricted files, follow the CAMEL example. Set `data-access="restricted"` on the item, link `.view-record` to the public record and include a visible `.access-notice`. Link to the contact page for enquiries when Zenodo requests are disabled. Keep restricted files and file links off the site. Only open papers contribute to download counts and ratios.
+2. For a locally hosted public PDF, use the existing read and download links. For a paper whose file access is managed by Zenodo, follow the CAMEL entry. Include `data-zenodo-access="unknown"`, the record link, contact notice, access label and PDF action template. Keep the paper’s license and attribution in its metadata.
 3. Keep the newest archived paper first. The home page reads the first four cards automatically; no `index.html` edit is needed for each new paper.
 4. Add the matching `ScholarlyArticle` entry to the JSON-LD block in `white-papers.html`.
+
+The library and homepage use `assets/js/zenodo-access.js` to check the public Zenodo record for each marked paper. A fresh response confirming open access and one visible PDF enables links to the original file on Zenodo. Restricted or unverified records retain the record and contact links. Only confirmed open files contribute to download metrics. Cached statistics and license terms never grant access.
 
 The home page loads `assets/js/home-papers.js`, which fetches the library once, counts papers, Zenodo records and distinct topics, and builds the research cards. Use a `.topic` label on each paper and a `data-zenodo-record` on each archived paper. Live engagement data loads on the Research Analytics page. If the list cannot be loaded, it provides a link to the full white-papers page.
 

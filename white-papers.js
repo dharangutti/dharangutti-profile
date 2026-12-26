@@ -13,7 +13,7 @@
         return null;
       return {
         id: stats.dataset.zenodoRecord,
-        restricted: item.dataset.access === "restricted",
+        accessItem: item.hasAttribute("data-zenodo-access") ? item : null,
         title: title.textContent.trim(),
         url: title.href,
         statsElement: stats,
@@ -31,10 +31,11 @@
     typeof s.concept === "string" &&
     /^\d+$/.test(s.concept);
 
-  function readCache({ id, restricted }) {
+  function readCache({ id, accessItem }) {
     try {
       const s = JSON.parse(localStorage.getItem(key(id)));
-      if (s && restricted) {
+      // Cached views are useful offline, but never authorize a file or its downloads.
+      if (s && accessItem) {
         s.restricted = true;
         s.downloads = null;
       }
@@ -56,40 +57,63 @@
     return Math.max(0, Date.parse(header) - Date.now()) || 0;
   }
 
-  async function request(paper) {
-    const { id } = paper;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const response = await fetch("https://zenodo.org/api/records/" + id, {
-        headers: { Accept: "application/json" },
-        signal: controller.signal,
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        const status = response.status;
-        throw Object.assign(new Error("HTTP " + status), {
-          retry: status === 429 || (status >= 500 && status < 600),
-          delay: retryDelay(response.headers.get("Retry-After")),
-        });
-      }
-      const json = await response.json();
-      // The records API and the JSON export both provide cumulative counts.
-      const stats = json?.stats?.all_versions ?? json?.stats;
-      const restricted = paper.restricted || json?.access?.files === "restricted" ||
-        json?.metadata?.access_right === "restricted";
-      const result = {
-        views: stats?.views,
-        restricted,
-        downloads: restricted ? null : stats?.downloads,
-        concept: String(json?.conceptrecid ?? json?.parent?.id ?? id),
-        time: Date.now(),
-      };
-      if (!valid(result)) throw new Error("Invalid Zenodo statistics");
-      return result;
-    } finally {
-      clearTimeout(timer);
+  function showAccess(item, file) {
+    const open = file.state === "open";
+    const restricted = file.state === "restricted";
+    item.dataset.zenodoAccess = file.state;
+    item.querySelector(".access-label").textContent = file.label;
+    if (search.value) filterPapers();
+    const actions = item.querySelector(".paper-actions");
+    const record = actions.querySelector(".view-record");
+    record.hidden = open;
+    item.querySelector(".cover").href = open ? file.reader : record.href;
+    actions.querySelector(".read")?.remove();
+    actions.querySelector(".paper-download")?.remove();
+    if (open) {
+      const links = actions.querySelector(".pdf-actions").content.cloneNode(true);
+      const read = links.querySelector(".read");
+      const download = links.querySelector(".paper-download");
+      read.href = file.reader;
+      download.href = file.download;
+      download.download = file.name;
+      record.before(read);
+      actions.querySelector(".toggle-abstract").after(download);
     }
+    const notice = item.querySelector(".access-notice");
+    notice.hidden = open;
+    notice.querySelector("span").textContent = restricted
+      ? "The complete research paper is available through Zenodo under restricted access. Interested researchers and organisations may "
+      : "For help accessing the paper, ";
+    notice.querySelector("a").textContent = restricted ? "request access from the author" : "contact the author";
+
+    const schema = document.querySelector('script[type="application/ld+json"]');
+    const graph = JSON.parse(schema.textContent);
+    const article = graph["@graph"].find((a) => a.sameAs === record.href);
+    if (article) {
+      if (file.state === "unknown") delete article.isAccessibleForFree;
+      else article.isAccessibleForFree = open;
+      schema.textContent = JSON.stringify(graph);
+    }
+  }
+
+  async function request(paper) {
+    const { id, accessItem } = paper;
+    const json = await ZenodoAccess.fetchRecord(id);
+    const file = ZenodoAccess.resolve(json, id);
+    if (accessItem) showAccess(accessItem, file);
+
+    // Access is independent of the availability of engagement statistics.
+    const stats = json?.stats?.all_versions ?? json?.stats;
+    const restricted = accessItem ? file.state !== "open" : file.state === "restricted";
+    const result = {
+      views: stats?.views,
+      restricted,
+      downloads: restricted ? null : stats?.downloads,
+      concept: String(json?.conceptrecid ?? json?.parent?.id ?? id),
+      time: Date.now(),
+    };
+    if (!valid(result)) throw new Error("Invalid Zenodo statistics");
+    return result;
   }
 
   async function retrieve(paper) {
@@ -101,7 +125,7 @@
           error.retry ||
           error.name === "TypeError" ||
           error.name === "AbortError";
-        const delay = Math.max(1000 * 2 ** attempt, error.delay || 0);
+        const delay = Math.max(1000 * 2 ** attempt, retryDelay(error.retryAfter));
         // Defer long server cooldowns to a later visit instead of blocking the queue.
         if (!transient || attempt >= 2 || delay > 60000) throw error;
         await new Promise((resolve) => setTimeout(resolve, delay));
@@ -235,9 +259,11 @@
       const tableLink = link.cloneNode(true);
       cell.appendChild(tableLink);
       row.appendChild(cell);
+      const unavailable = p.accessItem && p.accessItem.dataset.zenodoAccess !== "restricted"
+        ? "—" : "Restricted";
       for (const value of [
         fmt(p.views),
-        p.restricted ? "Restricted" : fmt(p.downloads),
+        p.restricted ? unavailable : fmt(p.downloads),
         p.restricted ? "—" : ratio(p.downloads, p.views),
       ]) {
         const td = document.createElement("td");
@@ -264,10 +290,11 @@
     try {
       const queue = [];
       for (const p of records.values()) {
-        if (!force) p.stats = readCache(p);
+        if (!force || p.accessItem) p.stats = readCache(p);
+        if (force && p.accessItem) showAccess(p.accessItem, ZenodoAccess.unknown);
         p.live = false;
         p.error = "";
-        if (force || !p.stats || Date.now() - p.stats.time >= day)
+        if (p.accessItem || force || !p.stats || Date.now() - p.stats.time >= day)
           queue.push(p);
       }
       if (!queue.length) return;
@@ -304,7 +331,6 @@
     }
   }
   button.addEventListener("click", () => load(true));
-  load(false);
 
   // Keep the two static lists intact in the HTML read by the homepage.
   // On this page, use one chronological list so reading and tab order agree.
@@ -360,8 +386,9 @@
     const words = search.value.trim().toLowerCase().split(/\s+/);
     let matches = 0;
     for (const paper of papers) {
+      const access = paper.item.querySelector(".access-label")?.textContent.toLowerCase() || "";
       paper.item.hidden = Boolean(topic.value && topic.value !== paper.topic) ||
-        !words.every((word) => paper.text.includes(word));
+        !words.every((word) => (paper.text + access).includes(word));
       if (!paper.item.hidden) matches++;
     }
     filters.hidden = !(topic.value || search.value.trim());
@@ -390,6 +417,7 @@
   });
   sortPapers();
   filterPapers();
+  load(false);
   document.querySelector(".tools").hidden = false;
 
   let feedbackTimer;

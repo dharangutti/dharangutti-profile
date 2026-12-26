@@ -7,6 +7,7 @@ const read = (name) =>
   readFileSync(new URL("../white-papers." + name, import.meta.url), "utf8");
 const html = read("html"),
   script = read("js");
+const accessScript = readFileSync(new URL("../assets/js/zenodo-access.js", import.meta.url), "utf8");
 const success = (views = 10, downloads = 4, conceptrecid) =>
   Response.json({
     conceptrecid,
@@ -53,6 +54,7 @@ function page(t, respond = () => success(), setup = () => {}) {
       await new Promise((resolve) => setImmediate(resolve));
     assert.equal(button.disabled, false);
   };
+  w.eval(accessScript);
   w.eval(script);
   return { w, metric, all, button, calls, delays, done, peak: () => peak };
 }
@@ -71,7 +73,7 @@ test("one request per ID, two workers, total counters throughout and refresh gua
   assert.equal(p.metric("ratio"), "40.0%");
   assert.ok(
     p
-      .all(".paper-item:not([data-access=restricted]) .paper-stats")
+      .all(".paper-item:not([data-zenodo-access]) .paper-stats")
       .every((e) => e.textContent.includes("10 views · 4 downloads")),
   );
   assert.equal(p.all("#ra-table-body td")[1].textContent, "10");
@@ -128,21 +130,22 @@ test("cache, new record, failed refresh and expired outage", async (t) => {
   const cache = { ...first.w.localStorage };
   const next = page(
     t,
-    () => success(0, 0),
+    (id) => id === "25634829" ? success(12, 0) : success(0, 0),
     (w, all) => {
       Object.assign(w.localStorage, cache);
-      const item = all("#paper-list-zenodo li")[0].cloneNode(true);
+      const item = all("#engineering-metals")[0].cloneNode(true);
       item.querySelector(".paper-stats").dataset.zenodoRecord = "999";
       all("#paper-list-zenodo")[0].append(item);
     },
   );
   assert.match(next.metric("updated"), /Cached/);
   await next.done();
-  assert.deepEqual(next.calls, ["999"]);
+  assert.deepEqual(next.calls, ["25634829", "999"]);
   assert.equal(next.metric("papers"), "10");
-  assert.equal(next.metric("views"), "90");
+  assert.equal(next.metric("views"), "92");
   const cached = page(t, offline, (w) => Object.assign(w.localStorage, cache));
-  assert.equal(cached.calls.length, 0);
+  await cached.done();
+  assert.deepEqual(cached.calls, ["25634829", "25634829", "25634829"]);
   cached.button.click();
   await cached.done();
   assert.equal(cached.metric("views"), "90");
@@ -345,9 +348,9 @@ test("CAMEL has a public citation, visible access notice and no file links", asy
   const record = "https://zenodo.org/records/25634829";
   const doi = "https://doi.org/10.5281/zenodo.25634829";
   const concept = "https://doi.org/10.5281/zenodo.25634828";
-  assert.equal(camel.dataset.access, "restricted");
+  assert.equal(camel.dataset.zenodoAccess, "unknown");
   assert.equal(camel.querySelector("time").dateTime, "2026-12-25");
-  assert.match(camel.querySelector(".paper-meta").textContent, /Working paper · v1 · CC BY-NC-ND 4.0 · Restricted PDF/);
+  assert.match(camel.querySelector(".paper-meta").textContent, /Working paper · v1 · CC BY-NC-ND 4.0/);
   assert.equal(camel.querySelector(".paper-title").href, doi);
   assert.equal(camel.querySelector(".cover").href, record);
   const action = camel.querySelector(".view-record");
@@ -357,12 +360,12 @@ test("CAMEL has a public citation, visible access notice and no file links", asy
   assert.equal(camel.querySelector('.read, .paper-download, [download], [href*=".pdf"], [href*="/files/"], iframe, embed, object'), null);
   const notice = camel.querySelector(".access-notice");
   assert.equal(notice.closest("[hidden]"), null);
-  assert.match(notice.textContent, /under restricted access/);
+  assert.doesNotMatch(camel.textContent, /restricted|open access/i);
   assert.equal(notice.querySelector("a").getAttribute("href"), "/contact.html");
   const [article] = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
   assert.equal(article.identifier, doi);
   assert.equal(article.sameAs, record);
-  assert.equal(article.isAccessibleForFree, false);
+  assert.equal(article.isAccessibleForFree, undefined);
   assert.equal(article.license, "https://creativecommons.org/licenses/by-nc-nd/4.0/");
   assert.equal(article.description, camel.querySelector(".paper-description").textContent.trim().replace(/\s+/g, " "));
   const search = doc.querySelector("#search");
@@ -372,10 +375,17 @@ test("CAMEL has a public citation, visible access notice and no file links", asy
 });
 
 test("restricted views count, but downloads and ratios include only open papers", async (t) => {
-  const p = page(t, (id) => id === "25634829" ? success(25, 9999) : success());
+  const p = page(t, (id) => id === "25634829" ? Response.json({
+    access: {record: "public", files: "restricted"},
+    files: [{key: "private.pdf"}],
+    stats: {views: 25, downloads: 9999},
+  }) : success());
   await p.done();
   assert.equal(p.metric("papers"), "9");
   assert.equal(p.metric("views"), "105");
+  assert.match(p.all("#camel .access-label")[0].textContent, /Restricted PDF/);
+  assert.match(p.all("#camel .access-notice")[0].textContent, /under restricted access/);
+  assert.equal(p.all("#camel .paper-download, #camel .read").length, 0);
   assert.equal(p.metric("downloads"), "32");
   assert.equal(p.metric("ratio"), "40.0%");
   assert.match(p.all("#camel .paper-stats")[0].textContent, /^Zenodo: 25 views · Live$/);
@@ -391,7 +401,8 @@ test("restricted views count, but downloads and ratios include only open papers"
   cache[key] = JSON.stringify({ ...JSON.parse(cache[key]), restricted: false, downloads: 9999 });
   const cached = page(t, offline, (w) => Object.assign(w.localStorage, cache));
   await cached.done();
-  assert.equal(cached.calls.length, 0);
+  await cached.done();
+  assert.deepEqual(cached.calls, ["25634829", "25634829", "25634829"]);
   assert.equal(cached.metric("downloads"), "32");
   assert.doesNotMatch(cached.all("#camel .paper-stats")[0].textContent, /downloads/);
 });
@@ -409,4 +420,93 @@ test("Zenodo can omit restricted download counts and mark other files as restric
   assert.equal(p.metric("downloads"), "28");
   assert.equal(p.metric("ratio"), "40.0%");
   assert.equal(p.all(".ra-bar.downloads").length, 7);
+});
+
+const publicCamel = {
+  id: 25634829,
+  metadata: { access_right: "open", license: { id: "cc-by-nc-nd-4.0" } },
+  files: [{key: "CAMEL paper.pdf", links: { self: "https://example.org/wrong.pdf" }}],
+  stats: {views: 25, downloads: 7},
+};
+
+test("open Zenodo files enable the standard controls and metrics until access changes", async (t) => {
+  let record = publicCamel;
+  const p = page(t, (id, options) => {
+    assert.equal(options.credentials, "omit");
+    return id === "25634829" ? Response.json(record) : success();
+  });
+  await p.done();
+  const item = p.all("#camel")[0];
+  const find = (selector) => item.querySelector(selector);
+  const article = () => JSON.parse(p.all('script[type="application/ld+json"]')[0].textContent)["@graph"][0];
+  const reader = "https://zenodo.org/records/25634829/preview/CAMEL%20paper.pdf?include_deleted=0";
+  const download = "https://zenodo.org/records/25634829/files/CAMEL%20paper.pdf?download=1";
+  assert.equal(item.dataset.zenodoAccess, "open");
+  assert.match(find(".paper-meta").textContent, /CC BY-NC-ND 4.0 · Open access/);
+  assert.equal(find(".read").href, reader);
+  assert.equal(find(".cover").href, reader);
+  assert.equal(find(".paper-download").href, download);
+  assert.equal(find(".paper-download").download, "CAMEL paper.pdf");
+  assert.ok(find(".view-record").hidden && find(".access-notice").hidden);
+  assert.equal(article().isAccessibleForFree, true);
+  assert.equal(article().license, "https://creativecommons.org/licenses/by-nc-nd/4.0/");
+  assert.equal(p.metric("downloads"), "39");
+  assert.equal(p.metric("ratio"), "37.1%");
+  assert.match(find(".paper-stats").textContent, /25 views · 7 downloads/);
+  assert.equal(p.all(".ra-bar.downloads").length, 9);
+  const search = p.all("#search")[0];
+  search.value = "open access";
+  search.dispatchEvent(new p.w.Event("input"));
+  assert.deepEqual(p.all("#paper-list > li:not([hidden])"), [item]);
+  const cache = { ...p.w.localStorage };
+
+  record = { ...record, access: {files: "restricted"} };
+  p.button.click();
+  await p.done();
+  assert.equal(find(".read, .paper-download, [download]"), null);
+  assert.equal(find(".cover").href, "https://zenodo.org/records/25634829");
+  assert.equal(find(".view-record").hidden, false);
+  assert.equal(find(".access-notice").hidden, false);
+  assert.equal(article().isAccessibleForFree, false);
+  assert.equal(item.hidden, true);
+  assert.equal(p.metric("downloads"), "32");
+
+  const stale = page(t, offline, (w) => Object.assign(w.localStorage, cache));
+  await stale.done();
+  assert.equal(stale.all("#camel .paper-download, #camel .read").length, 0);
+  assert.equal(stale.metric("downloads"), "32");
+  assert.doesNotMatch(stale.all("#camel .paper-stats")[0].textContent, /downloads/);
+});
+
+test("nested public file metadata works without statistics or an open license inference", async (t) => {
+  const p = page(t, (id) => id === "25634829" ? Response.json({
+    access: {files: "public", record: "public", status: "open"},
+    files: {entries: {pdf: {key: "paper.PDF"}, data: {key: "data.csv"}}},
+  }) : success());
+  await p.done();
+  assert.equal(p.all("#camel .paper-download")[0].download, "paper.PDF");
+  assert.equal(p.metric("downloads"), "—");
+});
+
+test("unverified, private, embargoed, ambiguous or malformed file metadata never grants access", async (t) => {
+  let record;
+  const p = page(t, (id) => id === "25634829" ? Response.json(record || {}) : success());
+  await p.done();
+  for (const overrides of [
+    { metadata: { license: {id: "cc-by-4.0"} }, access: {record: "public"} },
+    { id: 123 },
+    { access: {embargo: {active: true}} },
+    { metadata: {access_right: "closed"} },
+    { files: [] }, { files: [{key: "doc.txt"}] },
+    { files: [{key: "a.pdf"}, {key: "b.pdf"}] },
+    { files: [{key: "../other.pdf"}] },
+    { files: [{key: "hidden.pdf", access: {hidden: true}}] },
+    { files: [{key: "secret.pdf", access: {status: "restricted"}}] },
+  ]) {
+    record = { ...publicCamel, ...overrides };
+    p.button.click();
+    await p.done();
+    assert.equal(p.all("#camel .paper-download, #camel .read, #camel [href*='/files/']").length, 0);
+    assert.equal(p.all("#camel .view-record")[0].hidden, false);
+  }
 });
