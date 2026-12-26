@@ -54,12 +54,18 @@ To restore the feature, remove the Technology Horizons block from `exclude`, add
 ### Choosing a PDF source
 
 - **Public site copy** — Only commit PDFs approved for public redistribution. Point `.cover`, `.read` and `.paper-download` at the same file in `/papers/`. These links work without JavaScript or Zenodo. Changing access on Zenodo does not remove a site copy.
-- **Public site copy with a preferred Zenodo download** — Follow CAMEL. Add `data-zenodo-download` to the local download link. The library and homepage switch that link to Zenodo only after verifying one public PDF. To preserve a specific Zenodo API download URL, set it as the attribute value. The URL must match the verified record and file. Reading always uses the site copy.
+- **Public site copy with a preferred Zenodo download** — Add `data-zenodo-download` to the local download link. Set `download` to the exact filename from Zenodo. The library and homepage switch each link to Zenodo only after verifying a unique public PDF with that name. To preserve a specific Zenodo API download URL, set it as the attribute value. The URL must match the verified record and file. Reading always uses the site copy.
 - **Zenodo only** — Add `data-zenodo-access="unknown"` to the paper, link the cover and a `.view-record` action to the record, and omit PDF links. Include an empty `.access-label` in the metadata and a `.access-notice` with a message in a `span` and a link to `/contact.html`. Keep the abstract toggle. The shared `#pdf-actions` template supplies PDF links only after verification.
 
 `assets/js/zenodo-access.js` retries transient failures and offers a per-paper retry if verification fails. Cached statistics never authorize a file. Analytics use Zenodo’s reported totals, exclude restricted downloads and do not count local reads or downloads.
 
 The home page loads `assets/js/home-papers.js`, which fetches the library once, counts papers, Zenodo records and distinct topics, and builds the research cards. Use a `.topic` label on each paper and a `data-zenodo-record` on each archived paper. Live engagement data loads on the Research Analytics page. If the list cannot be loaded, it provides a link to the full white-papers page.
+
+### Adding a new version or a second document
+
+Follow the CAMEL entry. Keep one paper, one stable anchor and one `data-zenodo-record` pointing to the latest release. Update the date, DOI badge, title link, Zenodo icon, default BibTeX and structured metadata together. Analytics use the all-versions totals once.
+
+For each document, verify the file against the Zenodo export, add a row to `.paper-documents` and set a short `data-document-label` for the homepage. Pair each abstract with its own heading. Keep previous DOIs, dates and BibTeX citations in `.version-history`, newest first. The latest entry shares the default citation. Update the version count on the toggle and retain the all-versions DOI.
 
 ## 🔍 SEO & Discoverability
 

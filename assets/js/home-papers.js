@@ -46,20 +46,20 @@
     return link;
   }
 
-  function createDownloadLink(url, title, downloadName, type) {
+  function createDownloadLink(url, title, downloadName, type, label) {
     var href = safeUrl(url);
     if (!href) return null;
 
     var link = document.createElement('a');
     link.className = 'paper-action paper-download';
     link.href = href;
-    link.textContent = 'Download PDF';
+    link.textContent = label || 'Download PDF';
     link.setAttribute('type', type || 'application/pdf');
     if (downloadName) link.setAttribute('download', downloadName);
 
     var context = document.createElement('span');
     context.className = 'sr-only';
-    context.textContent = ' for ' + title;
+    context.textContent = (label ? ' · Download PDF for ' : ' for ') + title;
     link.appendChild(context);
 
     var arrow = document.createElement('span');
@@ -94,7 +94,7 @@
   function createPaperCard(sourcePaper) {
     var titleSource = sourcePaper.querySelector('.paper-title');
     var title = sourceText(sourcePaper, '.paper-title');
-    var description = sourceText(sourcePaper, '.paper-description');
+    var descriptions = sourcePaper.querySelectorAll('.paper-description');
     var meta = sourceText(sourcePaper, '.paper-meta');
     var titleLink = createExternalLink(titleSource, title, 'DOI record');
 
@@ -115,17 +115,25 @@
     heading.appendChild(titleLink);
     copy.appendChild(heading);
 
-    if (description) {
+    if (descriptions.length) {
       var details = document.createElement('details');
       var summary = document.createElement('summary');
-      summary.textContent = 'Abstract';
+      summary.textContent = descriptions.length > 1 ? 'Abstracts' : 'Abstract';
       var context = document.createElement('span');
       context.className = 'sr-only';
       context.textContent = ' for ' + title;
       summary.appendChild(context);
-      var abstract = document.createElement('p');
-      abstract.textContent = description;
-      details.append(summary, abstract);
+      details.appendChild(summary);
+      for (var description of descriptions) {
+        if (descriptions.length > 1 && description.previousElementSibling?.matches('h3')) {
+          var subheading = document.createElement('h4');
+          subheading.textContent = description.previousElementSibling.textContent;
+          details.appendChild(subheading);
+        }
+        var abstract = document.createElement('p');
+        abstract.textContent = collapseWhitespace(description.textContent);
+        details.appendChild(abstract);
+      }
       copy.appendChild(details);
     }
 
@@ -136,9 +144,16 @@
         card.appendChild(actions);
       }
     } else {
-      var pdf = sourcePaper.querySelector('.paper-actions .paper-download');
-      var link = pdf && createDownloadLink(pdf.getAttribute('href'), title, pdf.download, pdf.type);
-      if (link) card.appendChild(link);
+      var pdfs = sourcePaper.querySelectorAll('.paper-download');
+      var links = document.createElement('div');
+      links.className = 'document-downloads';
+      for (var pdf of pdfs) {
+        var link = createDownloadLink(pdf.getAttribute('href'), title, pdf.download, pdf.type, pdf.dataset.documentLabel);
+        if (!link) continue;
+        if (pdf.hasAttribute('data-zenodo-download')) link.dataset.zenodoDownload = pdf.dataset.zenodoDownload;
+        (pdfs.length > 1 ? links : card).appendChild(link);
+      }
+      if (links.childElementCount) card.appendChild(links);
     }
     var check = ZenodoAccess.availability(sourcePaper, card, function (file) {
       metaElement.textContent = meta + file.label;

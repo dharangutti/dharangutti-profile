@@ -8,6 +8,8 @@ const html = read("index.html").replace(/^---[\s\S]*?---\n/, "");
 const script = read("assets/js/home-papers.js");
 const accessScript = read("assets/js/zenodo-access.js");
 const archive = read("white-papers.html");
+const conceptPDF = "CAMEL_Integrated_Concept_Paper.pdf";
+const extensionPDF = "CAMEL_Distributed_Reactive_Mesh_Power_Chip_Enhanced.pdf";
 
 function home(t) {
   const { window } = new JSDOM(html, {
@@ -33,7 +35,7 @@ async function loadPapers(t, response, record = {}) {
   assert.equal(list.getAttribute("aria-busy"), "true");
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, response.ok
-    ? ["/white-papers.html", ...["25634829", "24356293", "22841760"].map(id => "https://zenodo.org/api/records/" + id)]
+    ? ["/white-papers.html", ...["25670383", "24356293", "22841760"].map(id => "https://zenodo.org/api/records/" + id)]
     : ["/white-papers.html"]);
   assert.equal(list.getAttribute("aria-busy"), "false");
   return list;
@@ -88,7 +90,7 @@ test("the first four papers have matching DOI, access action and collapsed abstr
 test("a restricted Zenodo file never replaces a separately published site copy", async (t) => {
   const list = await loadPapers(t, new Response(archive), {access: {files: "restricted"}});
   const links = list.querySelectorAll(".paper-download");
-  assert.equal(links.length, 4);
+  assert.equal(links.length, 5);
   assert.ok([...links].every(link => link.pathname.startsWith("/papers/")));
   assert.equal(list.querySelectorAll(".pdf-status:not([hidden])").length, 0);
 });
@@ -98,14 +100,15 @@ test("a Zenodo-only highlight keeps the record and contact links when restricted
   const item = doc.querySelector("#camel");
   item.dataset.zenodoAccess = "unknown";
   item.querySelector(".paper-meta strong").remove();
-  item.querySelector(".paper-download").outerHTML =
-    '<a class="view-record" href="https://zenodo.org/records/25634829">View Zenodo Record</a>';
+  item.querySelector(".paper-documents").remove();
+  item.querySelector(".paper-actions").insertAdjacentHTML("afterbegin",
+    '<a class="view-record" href="https://zenodo.org/records/25670383">View Zenodo Record</a>');
   item.querySelector(".paper-actions").insertAdjacentHTML("afterend",
     '<p class="access-notice"><a href="/contact.html">contact the author</a></p>');
   const list = await loadPapers(t, new Response(doc.documentElement.outerHTML), {access: {files: "restricted"}});
   const card = list.querySelector("article");
   assert.match(card.querySelector(".paper-meta").textContent, /Restricted PDF/);
-  assert.equal(card.querySelector(".view-record").href, "https://zenodo.org/records/25634829");
+  assert.equal(card.querySelector(".view-record").href, "https://zenodo.org/records/25670383");
   assert.equal(card.querySelector(".record-actions a + a").pathname, "/contact.html");
   assert.equal(card.querySelector(".paper-download, [href*='.pdf'], [href*='/files/']"), null);
 });
@@ -158,14 +161,15 @@ test("the analytics link remains available without counts if the archive is offl
 test("the homepage prefers the public Zenodo download after verification", async (t) => {
   const list = await loadPapers(t, new Response(archive), {
     metadata: {access_right: "open"},
-    files: [{key: "CAMEL Paper.pdf"}],
+    files: [{key: extensionPDF}, {key: conceptPDF}],
   });
   const camel = list.querySelector("article");
   assert.match(camel.querySelector(".paper-meta").textContent, /CC BY-NC-ND 4.0 · Open access/);
   assert.equal(camel.querySelector(".record-actions"), null);
-  assert.equal(camel.querySelector(".paper-download").href,
-    "https://zenodo.org/records/25634829/files/CAMEL%20Paper.pdf?download=1");
-  assert.equal(list.querySelectorAll("a[download]").length, 4);
+  assert.deepEqual([...camel.querySelectorAll(".paper-download")].map(link => link.href),
+    [conceptPDF, extensionPDF].map(key => "https://zenodo.org/records/25670383/files/" + key + "?download=1"));
+  assert.match(camel.querySelector("details").textContent, /Distributed Reactive Mesh Power Chip/);
+  assert.equal(list.querySelectorAll("a[download]").length, 5);
 });
 
 test("the homepage uses local downloads on failure and retries only the affected record", async (t) => {
@@ -173,15 +177,17 @@ test("the homepage uses local downloads on failure and retries only the affected
   const list = await loadPapers(t, new Response(archive), url => {
     ids.push(url.split("/").pop());
     if (ids.length <= 3) return new Response(null, {status: 403});
-    return Response.json({metadata: {access_right:"open"}, files: [{key:"CAMEL.pdf"}]});
+    return Response.json({metadata: {access_right:"open"}, files: [{key: conceptPDF}, {key: extensionPDF}]});
   });
   const camel = list.querySelector("article");
   assert.equal(camel.querySelector(".paper-download").pathname, "/papers/CAMEL_Integrated_Concept_Paper.pdf");
+  assert.deepEqual([...camel.querySelectorAll(".paper-download")].map(link => link.pathname),
+    ["/papers/" + conceptPDF, "/papers/" + extensionPDF]);
   const button = camel.querySelector(".pdf-status button");
   button.click();
   button.click();
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(ids.slice(3), ["25634829"]);
-  assert.equal(camel.querySelector(".paper-download").hostname, "zenodo.org");
+  assert.deepEqual(ids.slice(3), ["25670383"]);
+  assert.ok([...camel.querySelectorAll(".paper-download")].every(link => link.hostname === "zenodo.org"));
   assert.ok(camel.querySelector(".pdf-status").hidden);
 });
