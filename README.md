@@ -47,11 +47,17 @@ To restore the feature, remove the Technology Horizons block from `exclude`, add
 `white-papers.html` is the source of truth for the archived-paper list shown on the home page. To publish a new paper:
 
 1. Add a `.paper-item` under `#paper-list-zenodo` in `white-papers.html` with `.paper-title`, `.paper-meta` and `.paper-description` elements.
-2. For a locally hosted public PDF, use the existing read and download links. For a paper whose file access is managed by Zenodo, follow the CAMEL entry. Include `data-zenodo-access="unknown"`, the record link, contact notice, access label and PDF action template. Keep the paper’s license and attribution in its metadata.
-3. Keep the newest archived paper first. The home page reads the first four cards automatically; no `index.html` edit is needed for each new paper.
+2. Keep the paper’s license and attribution in its metadata. Add its artwork as a uniquely named `cover-…` symbol in `assets/images/paper-covers.svg`. Jekyll includes the symbols inline so mobile browsers can resolve their gradients and patterns. Use `<use href="#cover-…"/>` in the cover.
+3. Keep the newest archived paper first. The homepage reads the first four cards automatically.
 4. Add the matching `ScholarlyArticle` entry to the JSON-LD block in `white-papers.html`.
 
-The library and homepage use `assets/js/zenodo-access.js` to check the public Zenodo record for each marked paper. A fresh response confirming open access and one visible PDF enables links to the original file on Zenodo. Restricted or unverified records retain the record and contact links. Only confirmed open files contribute to download metrics. Cached statistics and license terms never grant access.
+### Choosing a PDF source
+
+- **Public site copy** — Only commit PDFs approved for public redistribution. Point `.cover`, `.read` and `.paper-download` at the same file in `/papers/`. These links work without JavaScript or Zenodo. Changing access on Zenodo does not remove a site copy.
+- **Public site copy with a preferred Zenodo download** — Follow CAMEL. Add `data-zenodo-download` to the local download link. The library and homepage switch that link to Zenodo only after verifying one public PDF. To preserve a specific Zenodo API download URL, set it as the attribute value. The URL must match the verified record and file. Reading always uses the site copy.
+- **Zenodo only** — Add `data-zenodo-access="unknown"` to the paper, link the cover and a `.view-record` action to the record, and omit PDF links. Include an empty `.access-label` in the metadata and a `.access-notice` with a message in a `span` and a link to `/contact.html`. Keep the abstract toggle. The shared `#pdf-actions` template supplies PDF links only after verification.
+
+`assets/js/zenodo-access.js` retries transient failures and offers a per-paper retry if verification fails. Cached statistics never authorize a file. Analytics use Zenodo’s reported totals, exclude restricted downloads and do not count local reads or downloads.
 
 The home page loads `assets/js/home-papers.js`, which fetches the library once, counts papers, Zenodo records and distinct topics, and builds the research cards. Use a `.topic` label on each paper and a `data-zenodo-record` on each archived paper. Live engagement data loads on the Research Analytics page. If the list cannot be loaded, it provides a link to the full white-papers page.
 
