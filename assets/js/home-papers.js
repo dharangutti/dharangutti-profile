@@ -46,17 +46,15 @@
     return link;
   }
 
-  function createDownloadLink(sourceLink, title) {
-    var href = safeUrl(sourceLink && sourceLink.getAttribute('href'));
+  function createDownloadLink(url, title, downloadName, type) {
+    var href = safeUrl(url);
     if (!href) return null;
 
     var link = document.createElement('a');
     link.className = 'paper-action paper-download';
     link.href = href;
     link.textContent = 'Download PDF';
-    link.setAttribute('type', sourceLink.getAttribute('type') || 'application/pdf');
-
-    var downloadName = sourceLink.getAttribute('download');
+    link.setAttribute('type', type || 'application/pdf');
     if (downloadName) link.setAttribute('download', downloadName);
 
     var context = document.createElement('span');
@@ -132,11 +130,33 @@
     }
 
     card.appendChild(copy);
-    var action = sourcePaper.dataset.access === 'restricted'
-      ? createRecordActions(sourcePaper, title)
-      : createDownloadLink(sourcePaper.querySelector('.paper-actions .paper-download'), title);
-    if (action) card.appendChild(action);
+    if (sourcePaper.hasAttribute('data-zenodo-access')) {
+      var actions = createRecordActions(sourcePaper, title);
+      if (actions) {
+        card.appendChild(actions);
+        updateAccess(sourcePaper, card, title);
+      }
+    } else {
+      var pdf = sourcePaper.querySelector('.paper-actions .paper-download');
+      var link = pdf && createDownloadLink(pdf.getAttribute('href'), title, pdf.download, pdf.type);
+      if (link) card.appendChild(link);
+    }
     return card;
+  }
+
+  async function updateAccess(sourcePaper, card, title) {
+    var id = sourcePaper.querySelector('[data-zenodo-record]')?.dataset.zenodoRecord;
+    try {
+      var record = await ZenodoAccess.fetchRecord(id);
+      var file = ZenodoAccess.resolve(record, id);
+      card.querySelector('.paper-meta').textContent = sourceText(sourcePaper, '.paper-meta') + file.label;
+      if (file.state === 'open') {
+        var action = createDownloadLink(file.download, title, file.name);
+        card.querySelector('.record-actions').replaceWith(action);
+      }
+    } catch {
+      // Keep the record and contact links when file access cannot be verified.
+    }
   }
 
   // Use the complete library already fetched for the four featured papers.
@@ -184,10 +204,13 @@
       var sourceList = documentFragment.querySelector('#paper-list-zenodo');
       if (!sourceList) throw new Error('White papers list not found');
 
-      var cards = Array.from(sourceList.querySelectorAll(':scope > .paper-item'))
-        .map(createPaperCard)
-        .filter(Boolean)
-        .slice(0, limit);
+      var cards = [];
+      for (var paper of sourceList.querySelectorAll(':scope > .paper-item')) {
+        var card = createPaperCard(paper);
+        if (!card) continue;
+        cards.push(card);
+        if (cards.length === limit) break;
+      }
       if (!cards.length) throw new Error('No archived papers found');
 
       list.replaceChildren.apply(list, cards);
