@@ -104,13 +104,12 @@
 
   async function retrieve(paper) {
     const { id, remoteOnly } = paper;
-    const { record: json, file } = paper.check
-      ? await paper.check()
-      : { record: await ZenodoAccess.fetchRecord(id) };
+    const json = paper.check ? await paper.check() : await ZenodoAccess.fetchRecord(id);
 
     // Access is independent of the availability of engagement statistics.
     const stats = json?.stats?.all_versions ?? json?.stats;
-    const state = (file || ZenodoAccess.resolve(json, id)).state;
+    // Totals span every file, including restricted files that have no link on the page.
+    const state = ZenodoAccess.resolve(json, id).state;
     const restricted = remoteOnly ? state !== "open" : state === "restricted";
     const result = {
       views: stats?.views,
@@ -343,7 +342,7 @@
     const topic = item.querySelector(".topic").textContent;
     const date = item.querySelector("time").dateTime;
     const details = item.querySelectorAll(
-      ".question, .paper-description, .paper-meta, .doi-badge, .version-note a",
+      ".question, .document-title, .paper-description, .paper-meta, .doi-badge, .version-note a, .version-history li",
     );
     const doi = item.querySelector(".doi-badge")?.href || "";
     const text = [title, topic, doi, ...Array.from(details, (el) => el.textContent)]
@@ -440,21 +439,22 @@
   }
 
   for (const { item } of papers) {
-    const button = item.querySelector(".toggle-abstract");
-    if (button) {
-      const abstract = item.querySelector(".paper-abstract");
-      abstract.hidden = true;
+    for (const button of item.querySelectorAll(".toggle-abstract, .toggle-versions")) {
+      const panel = $(button.getAttribute("aria-controls"));
+      panel.hidden = true;
       button.hidden = false;
       button.setAttribute("aria-expanded", "false");
       button.addEventListener("click", () => {
-        abstract.hidden = !abstract.hidden;
-        button.setAttribute("aria-expanded", String(!abstract.hidden));
+        panel.hidden = !panel.hidden;
+        button.setAttribute("aria-expanded", String(!panel.hidden));
       });
     }
-    const bib = item.querySelector(".copy-bibtex");
-    if (bib) {
+    const latest = item.querySelector(".paper-actions .copy-bibtex")?.dataset.bibtex;
+    for (const bib of item.querySelectorAll(".copy-bibtex")) {
+      const citation = bib.dataset.bibtex || latest;
+      if (!citation) continue;
       bib.hidden = false;
-      bib.addEventListener("click", () => copy(bib.dataset.bibtex, "BibTeX copied"));
+      bib.addEventListener("click", () => copy(citation, "BibTeX copied"));
     }
     const share = item.querySelector(".share");
     if (share) {

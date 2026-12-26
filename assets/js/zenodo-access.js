@@ -69,7 +69,7 @@ window.ZenodoAccess = (() => {
   const blocked = (value) => ["restricted", "embargoed", "closed", "private"].includes(value);
 
   // Support the records API and the nested Invenio JSON representation.
-  function resolve(record, id) {
+  function resolve(record, id, filename) {
     const access = record?.access;
     const right = record?.metadata?.access_right;
     if (access?.embargo?.active || [access?.record, access?.files, access?.status, right].some(blocked)) {
@@ -86,12 +86,13 @@ window.ZenodoAccess = (() => {
       typeof file?.key === "string" && /^[^/\\\x00-\x1f]+\.pdf$/i.test(file.key) &&
       (!file.mimetype || file.mimetype === "application/pdf")
     );
-    if (pdfs.some((file) => file.access?.hidden || blocked(file.access?.status) || blocked(file.access))) {
+    const matches = filename === undefined ? pdfs : pdfs.filter((file) => file.key === filename);
+    if (matches.some((file) => file.access?.hidden || blocked(file.access?.status) || blocked(file.access))) {
       return restricted;
     }
     // Don't guess which file is the paper or follow a URL supplied by the response.
-    if (pdfs.length !== 1) return unknown;
-    const name = pdfs[0].key;
+    if (matches.length !== 1) return unknown;
+    const name = matches[0].key;
     const base = "https://zenodo.org/records/" + id;
     const key = encodeURIComponent(name);
     // Zenodo's /files/ route returns an attachment even without a download parameter.
@@ -105,13 +106,11 @@ window.ZenodoAccess = (() => {
   // Share the same file decision and retry feedback between the library and homepage.
   // A site-hosted copy is an independent public source, available without JavaScript.
   function availability(source, card, onAccess, onRetry) {
-    const pdf = source.querySelector(".paper-download[data-zenodo-download]");
-    if (!pdf && !source.hasAttribute("data-zenodo-access")) return null;
+    const downloads = Array.from(card.querySelectorAll(".paper-download[data-zenodo-download]"),
+      (link) => ({ link, local: link.getAttribute("href") }));
+    if (!downloads.length && !source.hasAttribute("data-zenodo-access")) return null;
     const id = source.querySelector("[data-zenodo-record]")?.dataset.zenodoRecord;
     if (!id) return null;
-    const download = card.querySelector(".paper-download");
-    if (pdf && !download) return null;
-    const local = download?.getAttribute("href");
     const panel = document.createElement("div");
     panel.className = "pdf-status";
     panel.hidden = true;
@@ -128,17 +127,25 @@ window.ZenodoAccess = (() => {
     if (source === card) card.querySelector(".paper-actions").after(panel);
     else card.appendChild(panel);
 
-    function setFile(file) {
-      if (!pdf) return onAccess(file);
-      // Only restore an existing Zenodo URL if the API confirms the same public file.
-      if (file.state !== "open") {
-        download.href = local;
-        return;
+    function updateLinks(record) {
+      if (!downloads.length) {
+        const file = resolve(record, id);
+        onAccess(file);
+        return file.state !== "unknown";
       }
-      const preferred = pdf.dataset.zenodoDownload;
-      const expected = "https://zenodo.org/api/records/" + id + "/files/" +
-        encodeURIComponent(file.name) + "/content";
-      download.href = preferred && preferred !== expected ? local : preferred || file.download;
+      // Each local link names its own PDF. Never infer a document from its position.
+      const files = downloads.map(({ link, local }) => {
+        const file = resolve(record, id, link.download);
+        link.href = local;
+        if (file.state !== "open") return file;
+        const preferred = link.dataset.zenodoDownload;
+        const expected = "https://zenodo.org/api/records/" + id + "/files/" +
+          encodeURIComponent(file.name) + "/content";
+        if (preferred && preferred !== expected) return unknown;
+        link.href = preferred || file.download;
+        return file;
+      });
+      return files.every((file) => file.state !== "unknown");
     }
 
     return async function check() {
@@ -148,28 +155,28 @@ window.ZenodoAccess = (() => {
       retry.hidden = !focused;
       panel.hidden = !focused;
       panel.classList.remove("warning");
-      setFile(unknown);
+      updateLinks(null);
       const checking = () => {
         message.textContent = "Checking Zenodo availability…";
         panel.hidden = false;
       };
       const timer = setTimeout(checking, 500);
       if (focused) checking();
-      let file = unknown;
+      let verified = false;
       try {
         const record = await fetchRecord(id);
-        file = resolve(record, id);
-        setFile(file);
-        return { record, file };
+        verified = updateLinks(record);
+        return record;
       } finally {
         clearTimeout(timer);
-        const failed = file.state === "unknown";
+        const failed = !verified;
         const moveFocus = !failed && document.activeElement === retry;
         panel.hidden = !failed;
         retry.hidden = !failed;
-        panel.classList.toggle("warning", failed && !local);
+        panel.classList.toggle("warning", failed && !downloads.length);
+        const fallback = downloads.length > 1 ? "Local PDFs available." : "Using the local PDF.";
         message.textContent = failed
-          ? local ? "Using the local PDF." : "We couldn’t verify PDF access on Zenodo. Please try again shortly."
+          ? downloads.length ? fallback : "We couldn’t verify PDF access on Zenodo. Please try again shortly."
           : "";
         retry.removeAttribute("aria-disabled");
         const wait = (cooldowns.get(id) || 0) - Date.now();
