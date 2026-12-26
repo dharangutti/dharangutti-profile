@@ -43,7 +43,7 @@ function page(t, respond = () => success(), setup = () => {}) {
     }
   };
   w.setTimeout = (fn, ms) => {
-    if (ms === 15000) return setTimeout(fn, ms);
+    if (ms === 15000 || ms === 500) return setTimeout(fn, ms);
     delays.push(ms);
     queueMicrotask(fn);
   };
@@ -69,7 +69,7 @@ test("one request per ID, two workers, total counters throughout and refresh gua
   assert.equal(p.calls.length, 9);
   assert.equal(new Set(p.calls).size, 9);
   assert.equal(p.metric("views"), "90");
-  assert.equal(p.metric("downloads"), "32");
+  assert.equal(p.metric("downloads"), "36");
   assert.equal(p.metric("ratio"), "40.0%");
   assert.ok(
     p
@@ -118,6 +118,29 @@ for (const status of [429, 503, 403]) {
     assert.equal(p.w.localStorage.length, 0);
   });
 }
+test("a long Retry-After pauses retries without blocking the local PDF or other papers", async (t) => {
+  let endCooldown;
+  const p = page(t, id => id === "25634829"
+    ? new Response(null, {status: 429, headers: {"Retry-After": "120"}})
+    : success(), w => {
+    const schedule = w.setTimeout;
+    w.setTimeout = (fn, ms) => {
+      if (ms > 60000) { endCooldown = fn; return; }
+      return schedule(fn, ms);
+    };
+  });
+  await p.done();
+  const retry = p.all("#camel .pdf-status button")[0];
+  assert.equal(retry.disabled, true);
+  assert.equal(p.all("#camel .paper-download")[0].pathname, "/papers/CAMEL_Integrated_Concept_Paper.pdf");
+  p.button.click();
+  await p.done();
+  assert.equal(p.calls.filter(id => id === "25634829").length, 1);
+  assert.equal(p.calls.filter(id => id === "24356293").length, 2);
+  endCooldown();
+  assert.equal(retry.disabled, false);
+});
+
 test("cold outage", async (t) => {
   const p = page(t, offline);
   await p.done();
@@ -130,7 +153,7 @@ test("cache, new record, failed refresh and expired outage", async (t) => {
   const cache = { ...first.w.localStorage };
   const next = page(
     t,
-    (id) => id === "25634829" ? success(12, 0) : success(0, 0),
+    (id) => id === "25634829" ? success(12, 0) : id === "999" ? success(0, 0) : success(),
     (w, all) => {
       Object.assign(w.localStorage, cache);
       const item = all("#engineering-metals")[0].cloneNode(true);
@@ -140,12 +163,12 @@ test("cache, new record, failed refresh and expired outage", async (t) => {
   );
   assert.match(next.metric("updated"), /Cached/);
   await next.done();
-  assert.deepEqual(next.calls, ["25634829", "999"]);
+  assert.deepEqual(next.calls, ["25634829", "24356293", "22841760", "22727729", "999"]);
   assert.equal(next.metric("papers"), "10");
   assert.equal(next.metric("views"), "92");
   const cached = page(t, offline, (w) => Object.assign(w.localStorage, cache));
   await cached.done();
-  assert.deepEqual(cached.calls, ["25634829", "25634829", "25634829"]);
+  assert.deepEqual([...new Set(cached.calls)], ["25634829", "24356293", "22841760", "22727729"]);
   cached.button.click();
   await cached.done();
   assert.equal(cached.metric("views"), "90");
@@ -254,7 +277,7 @@ test("the combined library sorts both sources and keeps direct PDF access for al
   assert.equal(items()[0].id, "camel");
   assert.deepEqual(dates(), [...dates()].sort().reverse());
   assert.equal(items()[3].id, "efficient-connectivity");
-  for (const item of items().slice(1)) {
+  for (const item of items()) {
     const path = item.querySelector(".read").getAttribute("href");
     assert.match(path, /^\/papers\/.+\.pdf$/i);
     assert.equal(item.querySelector(".cover").getAttribute("href"), path);
@@ -340,7 +363,7 @@ test("each DOI badge and Zenodo icon point to the paper's own record", () => {
   assert.equal(doc.querySelectorAll("#paper-list-local .record-links").length, 0);
 });
 
-test("CAMEL has a public citation, visible access notice and no file links", async (t) => {
+test("CAMEL retains its citation, license and site copy when Zenodo is offline", async (t) => {
   const p = page(t, offline);
   await p.done();
   const doc = p.w.document;
@@ -348,24 +371,20 @@ test("CAMEL has a public citation, visible access notice and no file links", asy
   const record = "https://zenodo.org/records/25634829";
   const doi = "https://doi.org/10.5281/zenodo.25634829";
   const concept = "https://doi.org/10.5281/zenodo.25634828";
-  assert.equal(camel.dataset.zenodoAccess, "unknown");
+  const local = "/papers/CAMEL_Integrated_Concept_Paper.pdf";
   assert.equal(camel.querySelector("time").dateTime, "2026-12-25");
   assert.match(camel.querySelector(".paper-meta").textContent, /Working paper · v1 · CC BY-NC-ND 4.0/);
   assert.equal(camel.querySelector(".paper-title").href, doi);
-  assert.equal(camel.querySelector(".cover").href, record);
-  const action = camel.querySelector(".view-record");
-  assert.equal(action.href, record);
-  assert.equal(action.textContent.trim(), "View Zenodo Record");
+  for (const selector of [".cover", ".read", ".paper-download"]) {
+    assert.equal(camel.querySelector(selector).getAttribute("href"), local);
+  }
   assert.equal(camel.querySelector(".version-note a").href, concept);
-  assert.equal(camel.querySelector('.read, .paper-download, [download], [href*=".pdf"], [href*="/files/"], iframe, embed, object'), null);
-  const notice = camel.querySelector(".access-notice");
-  assert.equal(notice.closest("[hidden]"), null);
-  assert.doesNotMatch(camel.textContent, /restricted|open access/i);
-  assert.equal(notice.querySelector("a").getAttribute("href"), "/contact.html");
+  assert.match(camel.querySelector(".pdf-status").textContent, /local PDF/);
+  assert.equal(camel.querySelector(".pdf-status button").disabled, false);
   const [article] = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
   assert.equal(article.identifier, doi);
   assert.equal(article.sameAs, record);
-  assert.equal(article.isAccessibleForFree, undefined);
+  assert.equal(article.isAccessibleForFree, true);
   assert.equal(article.license, "https://creativecommons.org/licenses/by-nc-nd/4.0/");
   assert.equal(article.description, camel.querySelector(".paper-description").textContent.trim().replace(/\s+/g, " "));
   const search = doc.querySelector("#search");
@@ -374,8 +393,23 @@ test("CAMEL has a public citation, visible access notice and no file links", asy
   assert.deepEqual(p.all("#paper-list > li:not([hidden])"), [camel]);
 });
 
+// Exercise future Zenodo-only papers without removing the real local fallback.
+function remoteOnly(t, respond, setup) {
+  return page(t, respond, (w, all) => {
+    const item = all("#camel")[0];
+    item.dataset.zenodoAccess = "unknown";
+    item.querySelector(".paper-meta strong").outerHTML = '<strong class="access-label"></strong>';
+    item.querySelector(".paper-download").remove();
+    item.querySelector(".read").outerHTML =
+      '<a class="view-record" href="https://zenodo.org/records/25634829">View Zenodo Record</a>';
+    item.querySelector(".paper-actions").insertAdjacentHTML("afterend",
+      '<p class="access-notice"><span></span><a href="/contact.html">contact the author</a>.</p>');
+    setup?.(w, all);
+  });
+}
+
 test("restricted views count, but downloads and ratios include only open papers", async (t) => {
-  const p = page(t, (id) => id === "25634829" ? Response.json({
+  const p = remoteOnly(t, (id) => id === "25634829" ? Response.json({
     access: {record: "public", files: "restricted"},
     files: [{key: "private.pdf"}],
     stats: {views: 25, downloads: 9999},
@@ -399,17 +433,16 @@ test("restricted views count, but downloads and ratios include only open papers"
   const key = "zenodo:totals:v1:25634829";
   assert.equal(JSON.parse(cache[key]).downloads, null);
   cache[key] = JSON.stringify({ ...JSON.parse(cache[key]), restricted: false, downloads: 9999 });
-  const cached = page(t, offline, (w) => Object.assign(w.localStorage, cache));
+  const cached = remoteOnly(t, offline, (w) => Object.assign(w.localStorage, cache));
   await cached.done();
-  await cached.done();
-  assert.deepEqual(cached.calls, ["25634829", "25634829", "25634829"]);
+  assert.deepEqual([...new Set(cached.calls)], ["25634829", "24356293", "22841760", "22727729"]);
   assert.equal(cached.metric("downloads"), "32");
   assert.doesNotMatch(cached.all("#camel .paper-stats")[0].textContent, /downloads/);
 });
 
 test("Zenodo can omit restricted download counts and mark other files as restricted", async (t) => {
-  const p = page(t, (id) => {
-    if (id === "25634829") return Response.json({stats: {all_versions: {views: 2}}});
+  const p = remoteOnly(t, (id) => {
+    if (id === "25634829") return Response.json({access: {files: "restricted"}, stats: {all_versions: {views: 2}}});
     if (id === "25094461") return Response.json({
       access: { files: "restricted" }, stats: { views: 6, downloads: 99 },
     });
@@ -431,7 +464,7 @@ const publicCamel = {
 
 test("open Zenodo files enable the standard controls and metrics until access changes", async (t) => {
   let record = publicCamel;
-  const p = page(t, (id, options) => {
+  const p = remoteOnly(t, (id, options) => {
     assert.equal(options.credentials, "omit");
     return id === "25634829" ? Response.json(record) : success();
   });
@@ -471,7 +504,7 @@ test("open Zenodo files enable the standard controls and metrics until access ch
   assert.equal(item.hidden, true);
   assert.equal(p.metric("downloads"), "32");
 
-  const stale = page(t, offline, (w) => Object.assign(w.localStorage, cache));
+  const stale = remoteOnly(t, offline, (w) => Object.assign(w.localStorage, cache));
   await stale.done();
   assert.equal(stale.all("#camel .paper-download, #camel .read").length, 0);
   assert.equal(stale.metric("downloads"), "32");
@@ -479,7 +512,7 @@ test("open Zenodo files enable the standard controls and metrics until access ch
 });
 
 test("nested public file metadata works without statistics or an open license inference", async (t) => {
-  const p = page(t, (id) => id === "25634829" ? Response.json({
+  const p = remoteOnly(t, (id) => id === "25634829" ? Response.json({
     access: {files: "public", record: "public", status: "open"},
     files: {entries: {pdf: {key: "paper.PDF"}, data: {key: "data.csv"}}},
   }) : success());
@@ -490,7 +523,7 @@ test("nested public file metadata works without statistics or an open license in
 
 test("unverified, private, embargoed, ambiguous or malformed file metadata never grants access", async (t) => {
   let record;
-  const p = page(t, (id) => id === "25634829" ? Response.json(record || {}) : success());
+  const p = remoteOnly(t, (id) => id === "25634829" ? Response.json(record || {}) : success());
   await p.done();
   for (const overrides of [
     { metadata: { license: {id: "cc-by-4.0"} }, access: {record: "public"} },
@@ -509,4 +542,109 @@ test("unverified, private, embargoed, ambiguous or malformed file metadata never
     assert.equal(p.all("#camel .paper-download, #camel .read, #camel [href*='/files/']").length, 0);
     assert.equal(p.all("#camel .view-record")[0].hidden, false);
   }
+});
+
+test("all 12 local copies stay readable and downloadable throughout a Zenodo outage", async (t) => {
+  const p = page(t, () => new Response(null, {status: 503}));
+  await p.done();
+  const papers = p.all("#paper-list .paper-item");
+  assert.equal(papers.length, 12);
+  for (const item of papers) {
+    const local = item.querySelector(".read").pathname;
+    assert.match(local, /^\/papers\/.+\.pdf$/i);
+    assert.equal(item.querySelector(".cover").pathname, local);
+    assert.equal(item.querySelector(".paper-download").pathname, local);
+    assert.equal(readFileSync(new URL(".." + local, import.meta.url)).subarray(0, 5).toString(), "%PDF-");
+  }
+  assert.equal(p.all(".pdf-status:not([hidden]) button").length, 4);
+  assert.equal(p.all(".ra-footer.warning").length, 1);
+  assert.match(p.all("#collection-size")[0].textContent, /12 papers across 5 topics/);
+});
+
+test("each cover resolves to its own inline symbol without shadowing a paper anchor", () => {
+  const sprite = readFileSync(new URL("../assets/images/paper-covers.svg", import.meta.url), "utf8");
+  const doc = JSDOM.fragment(html.replace("{% include_relative assets/images/paper-covers.svg %}", sprite));
+  const uses = doc.querySelectorAll(".paper-item .cover use");
+  const targets = new Set([...uses].map(use => use.getAttribute("href")));
+  assert.equal(targets.size, doc.querySelectorAll(".paper-item").length);
+  for (const href of targets) {
+    assert.match(href, /^#cover-/);
+    assert.equal(doc.querySelectorAll(href).length, 1);
+    assert.ok(doc.querySelector(href).matches("symbol"));
+  }
+});
+
+test("a new file restriction removes cached downloads even with missing stats", async (t) => {
+  let record = publicCamel;
+  const p = page(t, id => id === "25634829" ? Response.json(record) : success());
+  await p.done();
+  const key = "zenodo:totals:v1:25634829";
+  const before = JSON.parse(p.w.localStorage.getItem(key));
+  assert.equal(before.downloads, 7);
+  record = { ...publicCamel, stats: undefined, files: [{key: "paper.pdf", access: {status: "restricted"}}] };
+  p.button.click();
+  await p.done();
+  assert.deepEqual(JSON.parse(p.w.localStorage.getItem(key)), {...before, restricted: true, downloads: null});
+  assert.equal(p.metric("downloads"), "32");
+  assert.equal(p.all("#camel .paper-download")[0].pathname, "/papers/CAMEL_Integrated_Concept_Paper.pdf");
+});
+
+test("a single retry restores the original Zenodo download without repeating other requests", async (t) => {
+  let ready = false;
+  const p = page(t, id => {
+    if (!ready) return new Response(null, {status: 403});
+    return Response.json({id, metadata: {access_right: "open"},
+      files: [{key: "AURORA-LEO-research-paper.pdf"}], stats: {views: 14, downloads: 8}});
+  });
+  await p.done();
+  ready = true;
+  const button = p.all("#aurora-leo .pdf-status button")[0];
+  const download = p.all("#aurora-leo .paper-download")[0];
+  assert.equal(download.pathname, "/papers/AURORA-LEO-research-paper.pdf");
+  button.click();
+  button.click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(p.calls.slice(9), ["24356293"]);
+  assert.equal(download.href, download.dataset.zenodoDownload);
+  assert.equal(p.all("#aurora-leo .pdf-status")[0].hidden, true);
+  assert.match(p.all("#aurora-leo .paper-stats")[0].textContent, /14 views · 8 downloads/);
+  assert.equal(p.all("#camel .pdf-status")[0].hidden, false);
+});
+
+test("papers without a local copy can retry after failure and recover even without stats", async (t) => {
+  let available = false;
+  const p = remoteOnly(t, id => id !== "25634829" ? success() : available
+    ? Response.json({...publicCamel, stats: undefined}) : new Response(null, {status: 403}));
+  await p.done();
+  const panel = p.all("#camel .pdf-status.warning")[0];
+  assert.match(panel.textContent, /couldn’t verify PDF access/);
+  assert.equal(p.all("#camel .paper-download").length, 0);
+  available = true;
+  panel.querySelector("button").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(panel.hidden);
+  assert.match(p.all("#camel .paper-download")[0].href, /zenodo.org.*download=1/);
+  assert.equal(p.metric("downloads"), "—");
+});
+
+test("a delayed request displays checking status, then restores the local copy on restriction", async (t) => {
+  let finish, check;
+  const p = page(t, id => id === "25634829" ? new Promise(resolve => { finish = resolve; }) : success(),
+    (w) => {
+      const schedule = w.setTimeout;
+      w.setTimeout = (fn, ms) => {
+        if (ms === 500 && !check) { check = fn; return; }
+        return schedule(fn, ms);
+      };
+    });
+  await Promise.resolve();
+  const panel = p.all("#camel .pdf-status")[0];
+  assert.ok(panel.hidden);
+  check();
+  assert.match(panel.textContent, /Checking Zenodo/);
+  finish(Response.json({access: {files: "restricted"}, stats: {views: 1, downloads: 900}}));
+  await p.done();
+  assert.ok(panel.hidden);
+  assert.equal(p.all("#camel .paper-download")[0].pathname, "/papers/CAMEL_Integrated_Concept_Paper.pdf");
+  assert.equal(p.metric("downloads"), "32");
 });

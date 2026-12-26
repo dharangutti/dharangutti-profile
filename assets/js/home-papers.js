@@ -134,29 +134,24 @@
       var actions = createRecordActions(sourcePaper, title);
       if (actions) {
         card.appendChild(actions);
-        updateAccess(sourcePaper, card, title);
       }
     } else {
       var pdf = sourcePaper.querySelector('.paper-actions .paper-download');
       var link = pdf && createDownloadLink(pdf.getAttribute('href'), title, pdf.download, pdf.type);
       if (link) card.appendChild(link);
     }
-    return card;
-  }
-
-  async function updateAccess(sourcePaper, card, title) {
-    var id = sourcePaper.querySelector('[data-zenodo-record]')?.dataset.zenodoRecord;
-    try {
-      var record = await ZenodoAccess.fetchRecord(id);
-      var file = ZenodoAccess.resolve(record, id);
-      card.querySelector('.paper-meta').textContent = sourceText(sourcePaper, '.paper-meta') + file.label;
+    var check = ZenodoAccess.availability(sourcePaper, card, function (file) {
+      metaElement.textContent = meta + file.label;
       if (file.state === 'open') {
-        var action = createDownloadLink(file.download, title, file.name);
-        card.querySelector('.record-actions').replaceWith(action);
+        card.querySelector('.record-actions').replaceWith(createDownloadLink(file.download, title, file.name));
       }
-    } catch {
-      // Keep the record and contact links when file access cannot be verified.
+    }, refresh);
+    function refresh() {
+      // Record or local links are already usable if the check fails.
+      check().catch(function () {});
     }
+    if (check) refresh();
+    return card;
   }
 
   // Use the complete library already fetched for the four featured papers.

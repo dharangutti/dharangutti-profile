@@ -51,6 +51,7 @@ layout: null
         "name": "Zenodo"
       },
       "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "isAccessibleForFree": true,
       "copyrightNotice": "© 2026 Anup Jayant Dharangutti. All rights reserved except as permitted under CC BY-NC-ND 4.0 International."
     },
       {
@@ -203,6 +204,7 @@ layout: null
 </head>
 <body id="top">
   <a class="skip" href="#publications">Skip to papers</a>
+  {% include_relative assets/images/paper-covers.svg %}
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
@@ -217,6 +219,10 @@ layout: null
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
   </svg>
+  <template id="pdf-actions">
+    <a class="read" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
+    <a class="paper-download" type="application/pdf"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+  </template>
   {% include header.html %}
   <main>
     <section class="hero" aria-labelledby="title">
@@ -256,14 +262,14 @@ layout: null
         <div class="library">
           <!-- Zenodo record icon from https://zenodo.org/static/favicon.ico -->
           <ul id="paper-list-zenodo">
-            <li class="paper-item" id="camel" data-zenodo-access="unknown">
-              <a class="cover" href="https://zenodo.org/records/25634829" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#camel"/></svg>
+            <li class="paper-item" id="camel">
+              <a class="cover" href="/papers/CAMEL_Integrated_Concept_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-camel"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
                   <span class="topic">Energy</span>
-                  <span class="paper-meta"><time datetime="2026-12-25">25 December 2026</time><span class="separator"> · </span>Working paper · v1 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a><strong class="access-label"></strong></span>
+                  <span class="paper-meta"><time datetime="2026-12-25">25 December 2026</time><span class="separator"> · </span>Working paper · v1 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a><strong> · Open access</strong></span>
                   <div class="record-links">
                     <a class="doi-badge" href="https://doi.org/10.5281/zenodo.25634829" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.5281/zenodo.25634829 (opens in a new tab)"><span>DOI</span> 10.5281/zenodo.25634829</a>
                     <a class="zenodo-record" href="https://zenodo.org/records/25634829" target="_blank" rel="noopener noreferrer" aria-label="View CAMEL on Zenodo (opens in a new tab)" title="View this paper on Zenodo">
@@ -274,12 +280,9 @@ layout: null
                 <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.25634829" target="_blank" rel="noopener noreferrer">Hybrid energy and cooling for desert computing with CAMEL</a></h2>
                 <p class="question">How could a computing system generate power and stay cool in the desert?</p>
                 <div class="paper-actions">
-                  <template class="pdf-actions">
-                    <a class="read" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of CAMEL in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
-                    <a class="paper-download" type="application/pdf" aria-label="Download CAMEL PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
-                  </template>
-                  <a class="view-record" href="https://zenodo.org/records/25634829" target="_blank" rel="noopener noreferrer" aria-label="View Zenodo Record for CAMEL (opens in a new tab)">View Zenodo Record <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+                  <a class="read" href="/papers/CAMEL_Integrated_Concept_Paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of CAMEL in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
                   <button class="toggle-abstract" type="button" hidden aria-controls="camel-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                  <a class="paper-download" href="/papers/CAMEL_Integrated_Concept_Paper.pdf" data-zenodo-download download="CAMEL_Integrated_Concept_Paper.pdf" type="application/pdf" aria-label="Download CAMEL PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
                   <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026camel,
   title = {Hybrid energy and cooling for desert computing with {CAMEL}},
   author = {Dharangutti, Anup Jayant},
@@ -292,7 +295,6 @@ layout: null
 }"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy BibTeX</button>
                   <button type="button" class="share" hidden title="Copy link to this paper" aria-label="Copy link to Hybrid energy and cooling for desert computing with CAMEL"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
                 </div>
-                <p class="access-notice"><span>For help accessing the paper, </span><a href="/contact.html">contact the author</a>.</p>
                 <div class="paper-abstract" id="camel-abstract">
                   <h3>Abstract</h3>
                   <div class="paper-description">
@@ -308,7 +310,7 @@ layout: null
             </li>
             <li class="paper-item" id="engineering-metals">
               <a class="cover" href="/papers/Engineering_Metals_Beyond_Composition.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#metals"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-metals"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -348,7 +350,7 @@ layout: null
             </li>
             <li class="paper-item" id="aurora-leo">
               <a class="cover" href="/papers/AURORA-LEO-research-paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#satellites"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-satellites"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -366,7 +368,7 @@ layout: null
                 <div class="paper-actions">
                   <a class="read" href="/papers/AURORA-LEO-research-paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
                   <button class="toggle-abstract" type="button" hidden aria-controls="aurora-leo-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-                  <a class="paper-download" href="https://zenodo.org/api/records/24356293/files/AURORA-LEO-research-paper.pdf/content" download="AURORA-LEO-research-paper.pdf" type="application/pdf" aria-label="Download AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <a class="paper-download" href="/papers/AURORA-LEO-research-paper.pdf" data-zenodo-download="https://zenodo.org/api/records/24356293/files/AURORA-LEO-research-paper.pdf/content" download="AURORA-LEO-research-paper.pdf" type="application/pdf" aria-label="Download AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
                   <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026auroraleo,
   title = {AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection},
   author = {Dharangutti, Anup Jayant},
@@ -389,7 +391,7 @@ layout: null
             </li>
             <li class="paper-item" id="electromagnetic-interrogation">
               <a class="cover" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#spectrum"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-spectrum"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -407,7 +409,7 @@ layout: null
                 <div class="paper-actions">
                   <a class="read" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
                   <button class="toggle-abstract" type="button" hidden aria-controls="electromagnetic-interrogation-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-                  <a class="paper-download" href="https://zenodo.org/api/records/22841760/files/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf/content" download="Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" type="application/pdf" aria-label="Download Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <a class="paper-download" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" data-zenodo-download="https://zenodo.org/api/records/22841760/files/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf/content" download="Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" type="application/pdf" aria-label="Download Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
                   <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026cemi,
   title = {Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries},
   author = {Dharangutti, Anup Jayant},
@@ -429,7 +431,7 @@ layout: null
             </li>
             <li class="paper-item" id="deployable-smartphone">
               <a class="cover" href="/papers/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#fold"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-fold"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -447,7 +449,7 @@ layout: null
                 <div class="paper-actions">
                   <a class="read" href="/papers/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of The Deployable Smartphone in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
                   <button class="toggle-abstract" type="button" hidden aria-controls="deployable-smartphone-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-                  <a class="paper-download" href="https://zenodo.org/api/records/22727729/files/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf/content" download="The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" type="application/pdf" aria-label="Download The Deployable Smartphone PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+                  <a class="paper-download" href="/papers/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" data-zenodo-download="https://zenodo.org/api/records/22727729/files/The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf/content" download="The_Deployable_Smartphone_Open_Innovation_White_Paper.pdf" type="application/pdf" aria-label="Download The Deployable Smartphone PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
                   <button type="button" class="copy-bibtex" hidden data-bibtex="@misc{dharangutti2026deployablesmartphone,
   title = {The Deployable Smartphone},
   author = {Dharangutti, Anup Jayant},
@@ -469,7 +471,7 @@ layout: null
             </li>
             <li class="paper-item" id="future-smartphone">
               <a class="cover" href="/papers/Future_Smartphone_Enhanced_Open_Innovation_Concepts_v2.0.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#layers"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-layers"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -509,7 +511,7 @@ layout: null
             </li>
             <li class="paper-item" id="nuclear-waste">
               <a class="cover" href="/papers/Star_Inspired_Nuclear_Waste_White_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#star"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-star"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -549,7 +551,7 @@ layout: null
             </li>
             <li class="paper-item" id="flux-logic">
               <a class="cover" href="/papers/Flux_Logic_Computing_V2.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#magnet"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-magnet"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -589,7 +591,7 @@ layout: null
             </li>
             <li class="paper-item" id="ocean-energy">
               <a class="cover" href="/papers/Seabed_Anchored_Adaptive_Ocean_Energy_Network_White_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#sea"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-sea"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -631,7 +633,7 @@ layout: null
           <ul id="paper-list-local">
             <li class="paper-item" id="efficient-connectivity">
               <a class="cover" href="/papers/Efficient_Connectivity_Concept_Paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#antenna"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-antenna"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -654,7 +656,7 @@ layout: null
             </li>
             <li class="paper-item" id="battery-systems">
               <a class="cover" href="/papers/battery%20innovations%20paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#battery"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-battery"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">
@@ -677,7 +679,7 @@ layout: null
             </li>
             <li class="paper-item" id="logic-zero">
               <a class="cover" href="/papers/logic%20design%20paper.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#signal"/></svg>
+                <svg viewBox="0 0 240 176" aria-hidden="true"><use href="#cover-signal"/></svg>
               </a>
               <div class="paper-body">
                 <div class="paper-info">

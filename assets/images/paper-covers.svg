@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
     <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#071b40"/><stop offset=".55" stop-color="#134987"/><stop offset="1" stop-color="#061a42"/></linearGradient>
     <linearGradient id="plum" x2="1" y2="1"><stop stop-color="#181034"/><stop offset=".6" stop-color="#483884"/><stop offset="1" stop-color="#18183c"/></linearGradient>
@@ -48,7 +48,7 @@
     </g>
   </defs>
 
-  <symbol id="camel" viewBox="0 0 240 176">
+  <symbol id="cover-camel" viewBox="0 0 240 176">
     <defs>
       <linearGradient id="desert-sky" x2="0" y2="1">
         <stop stop-color="#0c214e"/><stop offset=".5" stop-color="#554d8b"/><stop offset="1" stop-color="#ffa264"/>
@@ -78,7 +78,7 @@
     </g>
   </symbol>
 
-  <symbol id="metals" viewBox="0 0 240 176">
+  <symbol id="cover-metals" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#blue)"/>
     <use href="#field"/>
     <g transform="translate(120 89) rotate(-12)">
@@ -94,7 +94,7 @@
     </g>
   </symbol>
 
-  <symbol id="satellites" viewBox="0 0 240 176">
+  <symbol id="cover-satellites" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#indigo)"/>
     <use href="#field"/>
     <g fill="none" stroke="#78caff">
@@ -110,7 +110,7 @@
     <use href="#node" x="129" y="118"/>
   </symbol>
 
-  <symbol id="spectrum" viewBox="0 0 240 176">
+  <symbol id="cover-spectrum" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="#101534"/>
     <use href="#field"/>
     <g fill="none" stroke-linecap="round">
@@ -124,7 +124,7 @@
     <use href="#node" x="120" y="79"/>
   </symbol>
 
-  <symbol id="fold" viewBox="0 0 240 176">
+  <symbol id="cover-fold" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#plum)"/><use href="#field"/>
     <path d="M43 54Q116-6 199 48M42 119Q116 175 200 113" stroke="#b6a0ff" stroke-dasharray="4 4" fill="none"/>
     <use href="#phone" transform="translate(76 97) skewY(17) scale(1.4 .94)"/>
@@ -133,7 +133,7 @@
     <use href="#node" x="119" y="66"/>
   </symbol>
 
-  <symbol id="layers" viewBox="0 0 240 176">
+  <symbol id="cover-layers" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#plum)"/><use href="#field"/>
     <g transform="translate(120 120) scale(1 .56) rotate(55)">
       <use href="#phone" transform="scale(1.5)"/>
@@ -144,7 +144,7 @@
     </g>
   </symbol>
 
-  <symbol id="star" viewBox="0 0 240 176">
+  <symbol id="cover-star" viewBox="0 0 240 176">
     <radialGradient id="solar"><stop stop-color="#ffed88"/><stop offset=".18" stop-color="#ff872f"/><stop offset=".38" stop-color="#a13730"/><stop offset="1" stop-color="#17122d"/></radialGradient>
     <rect width="240" height="176" fill="url(#solar)"/><use href="#field"/>
     <g transform="translate(120 88)" fill="none" stroke="#ffd791">
@@ -156,7 +156,7 @@
     <use href="#node" x="45" y="141"/><use href="#node" x="209" y="112"/><use href="#node" x="95" y="11"/>
   </symbol>
 
-  <symbol id="magnet" viewBox="0 0 240 176">
+  <symbol id="cover-magnet" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#indigo)"/><use href="#field"/>
     <g transform="translate(120 88) scale(1.5 .9)">
       <use href="#lines"/><use href="#lines" transform="scale(1 -1)"/>
@@ -169,7 +169,7 @@
     </g>
   </symbol>
 
-  <symbol id="sea" viewBox="0 0 240 176">
+  <symbol id="cover-sea" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#teal)"/>
     <path d="M0 0H240V31q-15 7-30 0t-30 0-30 0-30 0-30 0-30 0-30 0-30 0Z" fill="#68cbd1"/>
     <use href="#field"/>
@@ -185,7 +185,7 @@
     <use href="#node" x="119" y="141"/>
   </symbol>
 
-  <symbol id="antenna" viewBox="0 0 240 176">
+  <symbol id="cover-antenna" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#blue)"/><use href="#field"/>
     <g fill="none" stroke="#a4e7ff" stroke-width="2">
       <path d="M90 152 120 58 150 152M98 124h44l-33-30h22zM72 152h96"/>
@@ -194,7 +194,7 @@
     <use href="#node" transform="translate(120 58) scale(2)"/>
   </symbol>
 
-  <symbol id="battery" viewBox="0 0 240 176">
+  <symbol id="cover-battery" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#teal)"/><use href="#field"/>
     <g transform="rotate(-15 120 88)">
       <rect x="44" y="52" width="146" height="72" rx="10" fill="#103c52" stroke="#bcfff2" stroke-width="2"/>
@@ -210,7 +210,7 @@
     </g>
   </symbol>
 
-  <symbol id="signal" viewBox="0 0 240 176">
+  <symbol id="cover-signal" viewBox="0 0 240 176">
     <rect width="240" height="176" fill="url(#indigo)"/><use href="#field"/>
     <path d="M0 88H240M120 0V176" stroke="#91c8ff" opacity=".5"/>
     <path d="M0 44H44V70H94V44H146V70H201V44H240" stroke="#71e2ff" stroke-width="2.6" fill="none"/>
