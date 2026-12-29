@@ -48,6 +48,35 @@
     </g>
   </defs>
 
+  <symbol id="cover-manta" viewBox="0 0 240 176">
+    <defs>
+      <linearGradient id="manta-sky" x2="0" y2="1">
+        <stop stop-color="#092652"/><stop offset=".67" stop-color="#158499"/><stop offset="1" stop-color="#91e0d4"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="176" fill="url(#indigo)"/>
+    <path d="M0 0H240V96H0Z" fill="url(#manta-sky)"/>
+    <use href="#field"/>
+    <circle cx="177" cy="51" r="23" fill="#ffdf91"/>
+    <circle cx="177" cy="51" r="29" fill="none" stroke="#ffdf91" opacity=".5"/>
+    <path d="M0 92Q33 85 67 92T138 92T210 92L240 87V147Q191 127 122 145T0 145Z" fill="url(#teal)"/>
+    <g fill="none" stroke="#92f9f5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 105H50M174 108H222M5 119H38M192 130H228M23 150H73M154 157H213M86 164H132" opacity=".55"/>
+      <path d="M91 52V24M83 31H99M73 80V53H124L118 66V80M54 80V69H72M119 68H148V80" fill="#b8eef6" stroke-width="2"/>
+      <path d="M79 58H91V64H79ZM96 58H105V64H96ZM110 58H119L116 64H110Z" fill="#123563" stroke="none"/>
+      <path d="M38 78H136L168 72 150 100H50Z" fill="#102e54" stroke-width="2"/>
+      <path d="M43 86H137L161 82" stroke="#ffbd64" stroke-width="4"/>
+      <path d="M134 93L205 114M154 90L211 96" stroke-width="3"/>
+      <path d="M75 100V137H121V100M84 109V129M94 109V129M104 109V129M114 109V129" stroke-width="2"/>
+      <path d="M0 99Q16 94 32 99T64 99T96 99T128 99T160 99" stroke-width="2"/>
+    </g>
+    <g fill="#ffca73">
+      <circle cx="91" cy="24" r="3"/><circle cx="175" cy="100" r="3"/><circle cx="204" cy="103" r="2"/>
+      <path d="M185 100l8 2-1 4-8-2ZM217 99l6-2 2 4-6 2Z"/>
+    </g>
+    <use href="#node" x="84" y="121"/><use href="#node" x="110" y="115"/>
+  </symbol>
+
   <symbol id="cover-camel" viewBox="0 0 240 176">
     <defs>
       <linearGradient id="desert-sky" x2="0" y2="1">
