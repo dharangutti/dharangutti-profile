@@ -173,6 +173,8 @@ h1 { margin: .72rem 0 1rem; font-size: clamp(3rem, 5vw, 4.25rem); line-height: 1
 .paper-meta { font-size: .845rem; color: var(--muted); }
 .record-links { margin-left: auto; gap: .55rem; }
 .zenodo-record { display: grid; place-items: center; border-radius: .3rem; }
+.record-links.labeled { margin-left: 0; flex-wrap: wrap; }
+.labeled .zenodo-record { grid-auto-flow: column; gap: .35rem; font-size: .845rem; font-weight: 600; }
 .zenodo-record:hover { box-shadow: 0 0 0 3px #c4e1ff; }
 .doi-badge {
   display: flex;
@@ -211,7 +213,7 @@ h1 { margin: .72rem 0 1rem; font-size: clamp(3rem, 5vw, 4.25rem); line-height: 1
 .paper-actions :is(.read, .view-record):hover { background: #074f9c; text-decoration: none; color: white; }
 .access-notice { margin-top: .8rem; font-size: .9rem; color: var(--muted); }
 .access-notice a, .paper-meta a, .version-note a { text-decoration: underline; }
-.paper-meta a[rel="license"] { white-space: nowrap; }
+.paper-meta a[rel="license"], .paper-meta a[rel~="author"] { white-space: nowrap; }
 .paper-description p + p { margin-top: .8rem; }
 .paper-actions .share { margin-left: auto; width: 44px; justify-content: center; font-size: 1rem; border-radius: 50%; }
 .share:hover { background: var(--tint); }

@@ -35,7 +35,7 @@ async function loadPapers(t, response, record = {}) {
   assert.equal(list.getAttribute("aria-busy"), "true");
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, response.ok
-    ? ["/white-papers.html", ...["25670383", "24356293", "22841760"].map(id => "https://zenodo.org/api/records/" + id)]
+    ? ["/white-papers.html", ...["25747766", "25670383", "24356293"].map(id => "https://zenodo.org/api/records/" + id)]
     : ["/white-papers.html"]);
   assert.equal(list.getAttribute("aria-busy"), "false");
   return list;
@@ -106,7 +106,7 @@ test("a Zenodo-only highlight keeps the record and contact links when restricted
   item.querySelector(".paper-actions").insertAdjacentHTML("afterend",
     '<p class="access-notice"><a href="/contact.html">contact the author</a></p>');
   const list = await loadPapers(t, new Response(doc.documentElement.outerHTML), {access: {files: "restricted"}});
-  const card = list.querySelector("article");
+  const card = list.querySelector('h3 a[href$=".25670383"]').closest("article");
   assert.match(card.querySelector(".paper-meta").textContent, /Restricted PDF/);
   assert.equal(card.querySelector(".view-record").href, "https://zenodo.org/records/25670383");
   assert.equal(card.querySelector(".record-actions a + a").pathname, "/contact.html");
@@ -132,7 +132,7 @@ test("the research summary uses the whole library and links straight to analytic
   assert.equal(doc.querySelector(".research-counts").hidden, false);
   assert.deepEqual(
     [...doc.querySelectorAll(".research-counts strong")].map((el) => el.textContent),
-    ["12", "9", "5"],
+    ["13", "10", "6"],
   );
   assert.equal(list.querySelectorAll(".paper").length, 4);
   const link = doc.querySelector("#research .analytics-link");
@@ -145,9 +145,9 @@ test("adding a site-only paper updates counts without changing the archived high
   const updated = archive.replace('<ul id="paper-list-local">', '$&' + extra);
   const list = await loadPapers(t, new Response(updated));
   const doc = list.ownerDocument;
-  assert.equal(doc.querySelector("#total-papers").textContent, "13");
-  assert.equal(doc.querySelector("#total-archived").textContent, "9");
-  assert.equal(doc.querySelector("#total-topics").textContent, "6");
+  assert.equal(doc.querySelector("#total-papers").textContent, "14");
+  assert.equal(doc.querySelector("#total-archived").textContent, "10");
+  assert.equal(doc.querySelector("#total-topics").textContent, "7");
   assert.equal(list.querySelectorAll(".paper").length, 4);
 });
 
@@ -159,11 +159,14 @@ test("the analytics link remains available without counts if the archive is offl
 });
 
 test("the homepage prefers the public Zenodo download after verification", async (t) => {
-  const list = await loadPapers(t, new Response(archive), {
+  const list = await loadPapers(t, new Response(archive), url => Response.json({
     metadata: {access_right: "open"},
-    files: [{key: extensionPDF}, {key: conceptPDF}],
-  });
-  const camel = list.querySelector("article");
+    files: url.endsWith("/25747766") ? [{key: "MANTA_Concept_Paper_v1.1.pdf"}] : [{key: extensionPDF}, {key: conceptPDF}],
+  }));
+  const manta = list.querySelector("article");
+  assert.equal(manta.querySelector(".paper-download").href,
+    "https://zenodo.org/records/25747766/files/MANTA_Concept_Paper_v1.1.pdf?download=1");
+  const camel = list.querySelector('h3 a[href$=".25670383"]').closest("article");
   assert.match(camel.querySelector(".paper-meta").textContent, /CC BY-NC-ND 4.0 · Open access/);
   assert.equal(camel.querySelector(".record-actions"), null);
   assert.deepEqual([...camel.querySelectorAll(".paper-download")].map(link => link.href),
@@ -179,7 +182,7 @@ test("the homepage uses local downloads on failure and retries only the affected
     if (ids.length <= 3) return new Response(null, {status: 403});
     return Response.json({metadata: {access_right:"open"}, files: [{key: conceptPDF}, {key: extensionPDF}]});
   });
-  const camel = list.querySelector("article");
+  const camel = list.querySelector('h3 a[href$=".25670383"]').closest("article");
   assert.equal(camel.querySelector(".paper-download").pathname, "/papers/CAMEL_Integrated_Concept_Paper.pdf");
   assert.deepEqual([...camel.querySelectorAll(".paper-download")].map(link => link.pathname),
     ["/papers/" + conceptPDF, "/papers/" + extensionPDF]);
