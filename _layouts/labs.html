@@ -1,0 +1,38 @@
+{% assign labs = site.data.labs %}
+{% if page.study %}{% assign study = labs.studies | where: "id", page.study | first %}{% endif %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% capture title %}{% if study %}{{ study.name }} · {{ study.title }} — {% elsif page.title %}{{ page.title }} — {% endif %}Dharangutti Labs{% endcapture %}
+  <title>{{ title | escape }}</title>
+  <meta name="description" content="{{ page.description | default: study.question | escape }}">
+  <meta name="author" content="Anup Jayant Dharangutti">
+  <meta property="og:title" content="{{ title | escape }}">
+  <meta property="og:description" content="{{ page.description | default: study.question | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dharangutti.in{{ page.url }}">
+  <link rel="canonical" href="https://www.dharangutti.in{{ page.url }}">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="{{ page.root }}assets/labs.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {% include header.html %}
+  {% if page.root != "./" %}
+  <nav class="wrap trail" aria-label="Breadcrumb">
+    <a href="{{ page.root }}">Dharangutti Labs</a><span aria-hidden="true">/</span>
+    <span aria-current="page">{{ page.title | default: study.name }}</span>
+  </nav>
+  {% endif %}
+  <main id="main">{{ content }}</main>
+  <footer class="wrap">
+    <a href="{{ page.root }}">Dharangutti Labs</a>
+    <a href="{{ page.root }}methodology/">Methodology</a>
+    <a href="{{ page.root }}assessments/">Assessments</a>
+    <a href="/white-papers.html">White Papers</a>
+    <a href="{{ page.root }}registry.json">Registry JSON</a>
+  </footer>
+</body>
+</html>

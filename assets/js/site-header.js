@@ -20,12 +20,13 @@
   });
 
   function markCurrentLink() {
-    const path = location.pathname === "/index.html" ? "/" : location.pathname;
+    const locationPath = location.pathname.replace(/\/index\.html$/, "/");
+    const path = locationPath.startsWith("/labs/") ? "/labs/" : locationPath;
     const links = [...nav.querySelectorAll("a")];
     const current = links.find((link) => link.pathname === path && link.hash === location.hash)
       || links.find((link) => link.pathname === path && !link.hash);
     for (const link of links) {
-      if (link === current) link.setAttribute("aria-current", link.hash ? "location" : "page");
+      if (link === current) link.setAttribute("aria-current", link.hash || path !== locationPath ? "location" : "page");
       else link.removeAttribute("aria-current");
     }
   }

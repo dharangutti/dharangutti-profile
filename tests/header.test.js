@@ -10,7 +10,7 @@ const script = read("assets/js/site-header.js");
 
 test("every page template includes the shared navigation and its styles", () => {
   const pages = readdirSync(root).filter((name) => name.endsWith(".html"));
-  for (const file of [...pages, "_layouts/notebook.html"]) {
+  for (const file of [...pages, "_layouts/notebook.html", "_layouts/labs.html"]) {
     const page = read(file);
     if (!file.startsWith("_layouts/")) {
       assert.match(page, /^---\n/, file);
@@ -31,7 +31,7 @@ test("section and important links resolve from a nested article without JavaScri
   assert.equal(nav.querySelector(".site-contact").pathname, "/contact.html");
   assert.deepEqual(
     [...nav.querySelectorAll(".site-sections > a")].map((a) => a.pathname + a.hash),
-    ["/#projects", "/#writing", "/#research"],
+    ["/#projects", "/#writing", "/#research", "/labs/"],
   );
   assert.deepEqual(
     [...nav.querySelectorAll(".shortcut-list a")].map((a) => a.pathname + a.hash),
@@ -39,7 +39,7 @@ test("section and important links resolve from a nested article without JavaScri
       "/engineering-notebook.html", "/automation-tips.html", "/celestial-calendar.html", "/cv.html"],
   );
   for (const a of nav.querySelectorAll("a")) {
-    const doc = JSDOM.fragment(read(a.pathname === "/" ? "index.html" : a.pathname.slice(1)));
+    const doc = JSDOM.fragment(read(a.pathname.slice(1) + (a.pathname.endsWith("/") ? "index.html" : "")));
     if (a.hash) assert.ok(doc.getElementById(a.hash.slice(1)), a.href);
   }
 });

@@ -1,0 +1,30 @@
+---
+layout: labs
+title: Publication assessments
+root: "../"
+description: "Scientific feasibility, modelling opportunities and missing evidence for each engineering publication in the research library."
+---
+{% assign labs = site.data.labs %}
+<div class="wrap reading">
+  <p class="topic">Research library</p>
+  <h1>Publication assessments</h1>
+  <p class="question">Which parts of each proposal can we test computationally?</p>
+  <p>Each assessment lists supported approaches and the evidence still needed. A dataset opportunity requires checking provenance, coverage and uncertainty before use. “Physical experimentation only” applies to claims that currently require direct measurements, even when an architecture diagram is possible.</p>
+  <details>
+    <summary>Assessment criteria</summary>
+    <ol>{% for type in labs.assessmentTypes %}<li>{{ type }}</li>{% endfor %}</ol>
+    <p>We list an approach only if the paper provides a defensible starting point. An omitted approach needs more information or falls outside the proposal. Maturity describes the scoped calculation or current concept. <a href="../methodology/">Read the evidence definitions</a>.</p>
+  </details>
+  {% for item in labs.studies %}
+  <section id="{{ item.id }}">
+    <p class="topic">{{ item.discipline }} · {{ item.maturity }} · {{ item.availability }}</p>
+    <h2>{{ item.publication }}</h2>
+    <p>{{ item.assessment }}</p>
+    <p><strong>Supported approaches</strong> — {{ item.feasibility | join: ", " }}.</p>
+    <div class="links">
+      {% include lab-paper.html paper=item %}
+      {% if item.url %}<a href="../{{ item.url }}">Open Lab →</a>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>

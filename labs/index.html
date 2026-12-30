@@ -1,0 +1,66 @@
+---
+layout: labs
+root: "./"
+description: "Explore reproducible computational experiments alongside Anup Dharangutti’s engineering white papers. Compare model assumptions and inspect the calculations."
+---
+{% assign labs = site.data.labs %}
+<section class="banner" aria-labelledby="title">
+  <div class="wrap">
+    <div class="introduction">
+      <p class="eyebrow">Independent research</p>
+      <h1 id="title">Dharangutti Labs</h1>
+      <p>Run computational experiments from the white papers. Change assumptions, compare results and inspect the equations behind each model.</p>
+      <nav aria-label="Research guides">
+        <a href="methodology/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>Methodology</a>
+        <a href="methodology/#reproduce"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 15a9 9 0 0 1-16 3l-2-3m0 6v-6h6"/></svg>Reproducibility</a>
+      </nav>
+    </div>
+  </div>
+</section>
+<div class="wrap catalogue">
+  <div class="toolbar">
+    <h2>Experiment catalogue</h2>
+    <form role="search" hidden>
+      <label class="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search experiments" placeholder="Search experiments or DOI">
+      </label>
+      <select aria-label="Research discipline">
+        <option value="">All disciplines</option>
+        {% for discipline in labs.disciplines %}<option>{{ discipline }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="filter-status" hidden><span role="status"></span><button class="text-button" type="button">Clear filters</button></div>
+  {% for item in labs.studies %}{% if item.url %}
+  <article class="entry" data-discipline="{{ item.discipline }}" data-search="{{ item.publication | escape }} {{ item.hypothesis | escape }}">
+    <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-{{ item.cover }}"/></svg>
+    <div>
+      <p class="topic">{{ item.discipline }}</p>
+      <h3><a href="{{ item.url }}">{{ item.name }} <span>· {{ item.title }}</span></a></h3>
+      <p>{{ item.question }}</p>
+      <div class="links">{% include lab-paper.html paper=item %}</div>
+    </div>
+    <div class="entry-action">
+      <p>{{ item.maturity }} · {{ labs.maturity[item.maturity] }}</p>
+      <p>{{ item.availability }}</p>
+      <a class="primary" href="{{ item.url }}" aria-label="Open Lab for {{ item.name }}">Open Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  {% endif %}{% endfor %}
+  <section class="pending">
+    <h2>Further research</h2>
+    <p>These publications have a feasibility assessment only. <a href="assessments/">Review all publication assessments</a></p>
+    {% for item in labs.studies %}{% unless item.url %}
+    <article class="candidate" data-discipline="{{ item.discipline }}" data-search="{{ item.publication | escape }} {{ item.assessment | escape }}">
+      <div>
+        <p class="topic">{{ item.discipline }}</p>
+        <h3><a href="assessments/#{{ item.id }}">{{ item.name }}</a></h3>
+        <div class="links">{% include lab-paper.html paper=item %}</div>
+      </div>
+      <div><p>{{ item.maturity }} · {{ labs.maturity[item.maturity] }}</p><p>{{ item.availability }}</p></div>
+    </article>
+    {% endunless %}{% endfor %}
+  </section>
+</div>
+<script type="module" src="core/catalogue.js"></script>

@@ -1,0 +1,104 @@
+---
+layout: labs
+---
+{% assign labs = site.data.labs %}
+{% assign study = labs.studies | where: "id", page.study | first %}
+<div class="wrap experiment">
+  <div class="heading">
+    <p class="topic">{{ study.discipline }} · Model v{{ study.modelVersion }}</p>
+    <h1>{{ study.name }} <span>· {{ study.title }}</span></h1>
+    <p class="question">{{ study.question }}</p>
+    <p><strong>Hypothesis</strong> — {{ study.hypothesis }}</p>
+    <div class="links">
+      {% include lab-paper.html paper=study %}
+      <a href="#method">Method &amp; sources</a><a href="#benchmarks">Benchmarks</a>
+      <a href="{{ page.root }}models/{{ study.id }}.js">Model source</a>
+    </div>
+    <div class="evidence">
+      <span>{{ study.maturity }} · {{ labs.maturity[study.maturity] }}</span>
+      <span>{{ study.validation }}</span><span>{{ study.availability }}</span>
+      <strong>No physical validation</strong>
+    </div>
+  </div>
+  <p>{{ study.procedure }}</p>
+  <p id="startup" role="status">Enable JavaScript to run the model. Methodology and reference cases are available below.</p>
+  <div class="workbench" hidden>
+    <form id="parameters">
+      <h2>Parameters</h2>
+      {% for field in study.inputs %}
+        <div class="field">
+          <label for="param-{{ field.key }}">{{ field.label }}{% if field.unit %} ({{ field.unit }}){% endif %}</label>
+          {% if field.options %}
+            <select id="param-{{ field.key }}" name="{{ field.key }}" aria-describedby="note-{{ field.key }}">
+              {% for choice in field.options %}<option value="{{ choice[0] }}"{% if choice[0] == field.default %} selected{% endif %}>{{ choice[1] }}</option>{% endfor %}
+            </select>
+          {% else %}
+            <input id="param-{{ field.key }}" type="number" name="{{ field.key }}" step="any" required
+              min="{{ field.min }}" max="{{ field.max }}" value="{{ field.default }}" aria-describedby="note-{{ field.key }}">
+          {% endif %}
+          <small id="note-{{ field.key }}">{% if field.unit %}{{ field.min }}–{{ field.max }}. {% endif %}{{ field.note }}</small>
+        </div>
+      {% endfor %}
+      <div class="actions">
+        <button class="primary" type="submit">Run experiment</button>
+        <button type="reset">Reset to baseline</button>
+        <button id="import" type="button">Import JSON</button>
+        <input type="file" accept=".json,application/json" aria-label="Configuration file" id="file" hidden>
+      </div>
+      <p id="feedback" role="status"></p>
+    </form>
+    <section class="results" aria-labelledby="run-title">
+      <p class="topic" id="result-type"></p>
+      <div class="result-heading">
+        <h2 id="run-title" tabindex="-1">Baseline</h2>
+        <label id="switcher" hidden>Display run <select id="select-run"></select></label>
+      </div>
+      <p id="interpretation"></p>
+      <div id="plot"></div>
+      <div id="tables"></div>
+      <div class="actions">
+        <button id="config">Save configuration</button>
+        <button id="json">Results JSON</button>
+        <button id="csv">Results CSV</button>
+      </div>
+      <small>Exports use the displayed run. JSON results include assumptions and references.</small>
+    </section>
+  </div>
+  <section id="history" hidden>
+    <div class="toolbar"><h2>Compare runs</h2><button id="clear">Clear runs</button></div>
+    <p>The paper or reference scenario stays in the first column. Export a run before leaving this page to keep it.</p>
+    <div id="comparison"></div>
+  </section>
+  <section id="method">
+    <h2>Method &amp; sources</h2>
+    <p><a href="/white-papers.html#{{ study.id }}">{{ study.publication }}</a> · {{ study.modelType }}</p>
+    <h3>Equations and decision rules</h3>
+    <ul>{% for equation in study.equations %}<li>{{ equation | escape }}</li>{% endfor %}</ul>
+    <h3>Assumptions and evidence</h3>
+    <ul>{% for assumption in study.assumptions %}<li>{{ assumption | escape }}</li>{% endfor %}</ul>
+    <h3>Sensitivity and uncertainty</h3>
+    <p>{{ study.uncertainty }}</p>
+    <h3>Limitations</h3>
+    <p>{{ study.limitations }}</p>
+    <h3>References</h3>
+    <ol>{% for reference in study.references %}<li>{{ reference | escape }}</li>{% endfor %}</ol>
+    <div class="links">{% for file in study.documents %}<a href="{{ file }}">Read {% if forloop.first %}paper{% elsif study.id == "camel" %}supplement{% else %}v1 concept note{% endif %} (PDF)</a>{% endfor %}</div>
+  </section>
+  <section id="benchmarks">
+    <h2>Benchmark record</h2>
+    <p>Model v{{ study.modelVersion }} · {{ study.lastUpdated }}. Check the unrounded output against each independent reference. Discrete outputs must match exactly. Numerical tolerance is {{ study.tolerance.absolute }} in the stated unit plus {{ study.tolerance.relative }} times the absolute expected value.</p>
+    <p>Use the baseline inputs unless a case overrides them. An undefined ratio must remain undefined.</p>
+    <ul>{% for field in study.inputs %}<li>{{ field.label }} — {{ field.default }} {{ field.unit }}{% if field.unit %} ({{ field.min }}–{{ field.max }}){% endif %}</li>{% endfor %}</ul>
+    {% for b in study.benchmarks %}
+    <article>
+      <h3>{{ b.name }}</h3>
+      <p>{{ b.source }}. {{ b.derivation }}</p>
+      <p><strong>Changes</strong> — {% for pair in b.inputs %}{% assign field = study.inputs | where: "key", pair[0] | first %}{{ field.label }} {{ pair[1] }} {{ field.unit }}{% unless forloop.last %}, {% endunless %}{% else %}None{% endfor %}</p>
+      <p><strong>Expected</strong> — {% for pair in b.expected %}{% assign out = study.outputs | where: "key", pair[0] | first %}{{ out.label }} {{ pair[1] | default: "undefined" }} {{ out.unit }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+    </article>
+    {% endfor %}
+    <p><a href="{{ page.root }}methodology/#reproduce">How to reproduce a run</a> · <a href="{{ page.root }}core/engine.js">Verification source</a></p>
+  </section>
+</div>
+<script type="application/json" id="study">{{ study | jsonify }}</script>
+<script type="module" src="{{ page.root }}core/experiment.js"></script>

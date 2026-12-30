@@ -1,0 +1,113 @@
+export function element(tag, content) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 7 });
+export const format = (value) =>
+  value === null ? "Undefined" : typeof value === "number" ? number.format(value) : value;
+
+export function table({ title, columns, rows }) {
+  const container = element("div");
+  container.className = "scroll";
+  container.tabIndex = 0;
+  container.setAttribute("role", "region");
+  container.setAttribute("aria-label", title);
+  const table = element("table");
+  table.createCaption().textContent = title;
+  const head = table.createTHead().insertRow();
+  for (const col of columns) {
+    const th = element("th", col);
+    th.scope = "col";
+    head.append(th);
+  }
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    row.forEach((value, i) => {
+      const cell = element(i ? "td" : "th", format(value));
+      if (!i) cell.scope = "row";
+      tr.append(cell);
+    });
+  }
+  container.append(table);
+  return container;
+}
+
+function svg(tag, attributes, content) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attributes)) node.setAttribute(k, v);
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+// An accessible data table always accompanies the graphic, including coincident lines.
+export function plot(chart) {
+  const { columns, rows, title, unit } = chart;
+  const figure = element("figure");
+  const caption = element("figcaption", title + " (" + unit + ")");
+  const legend = element("div");
+  legend.className = "legend";
+  const width = Math.max(290, Math.floor(document.querySelector("#plot").clientWidth));
+  const left = 68,
+    right = width - 22;
+  const graphic = svg("svg", {
+    viewBox: "0 0 " + width + " 242",
+    role: "img",
+    "aria-label": caption.textContent + ". Values in the sweep table below.",
+  });
+  const values = rows.flatMap((row) => row.slice(1));
+  const min = Math.min(0, ...values),
+    max = Math.max(0, ...values);
+  const y = (n) => 198 - (179 * (n - min)) / (max - min || 1);
+  const x = (i) => left + ((right - left) * i) / (rows.length - 1);
+  for (let i = 0; i <= 4; i++) {
+    const value = min + (i * (max - min || 1)) / 4;
+    graphic.append(
+      svg("line", { x1: left, x2: right, y1: y(value), y2: y(value), stroke: "#dce6f1" }),
+      svg(
+        "text",
+        { x: left - 8, y: y(value) + 4, "text-anchor": "end" },
+        Number(value.toPrecision(4)),
+      ),
+    );
+    const index = Math.round(((rows.length - 1) * i) / 4);
+    graphic.append(
+      svg("text", { x: x(index), y: 216, "text-anchor": "middle" }, format(rows[index][0])),
+    );
+  }
+  graphic.append(
+    svg("text", { x: (left + right) / 2, y: 238, "text-anchor": "middle" }, columns[0]),
+  );
+  if (min < 0)
+    graphic.append(svg("line", { x1: left, x2: right, y1: y(0), y2: y(0), stroke: "#51657f" }));
+  columns.slice(1).forEach((label, i) => {
+    const color = ["#1263bc", "#a04e05", "#007367"][i];
+    const key = element("span", label);
+    key.style.color = color;
+    key.style.setProperty("--style", ["solid", "dashed", "dotted"][i]);
+    legend.append(key);
+    const points = rows.map((row, j) => x(j) + "," + y(row[i + 1])).join(" ");
+    graphic.append(
+      svg("polyline", {
+        points,
+        fill: "none",
+        stroke: color,
+        "stroke-width": 2.6,
+        "stroke-dasharray": ["none", "8 4", "3 3"][i],
+      }),
+    );
+  });
+  const details = element("details");
+  details.append(
+    element("summary", "Sweep data · " + rows.length + " cases"),
+    table({
+      title,
+      rows,
+      columns: columns.map((c, i) => (i ? c + " (" + unit + ")" : c)),
+    }),
+  );
+  figure.append(caption, legend, graphic, details);
+  return figure;
+}
