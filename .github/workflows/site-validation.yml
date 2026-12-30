@@ -29,7 +29,7 @@ jobs:
   pages:
     name: Pages build check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,4 +39,15 @@ jobs:
         run: |
           test -s _site/index.html
           test -s _site/white-papers.html
+          test -s _site/labs/index.html
+          test -s _site/labs/registry.json
+          test -s _site/labs/methodology/index.html
+          test -s _site/labs/assessments/index.html
           cmp CNAME _site/CNAME
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:labs
