@@ -1,4 +1,8 @@
 exclude:
+  - attachments
+  - test-results
+  - playwright-report
+  - labs/README.md
   - node_modules
   - package-lock.json
   - vendor

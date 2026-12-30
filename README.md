@@ -19,6 +19,7 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 - **[Engineering Notebook](https://www.dharangutti.in/engineering-notebook.html)** - Modular insights and weekly updates
 - **[Automation Tips](https://www.dharangutti.in/automation-tips.html)** - Weekly test automation best practices
 - **[White Papers](https://www.dharangutti.in/white-papers.html)** - Research papers on engineering topics
+- **[Dharangutti Labs](https://www.dharangutti.in/labs/)** - Reproducible computational studies and publication assessments. See the [implementation and verification guide](labs/README.md).
 - **[Celestial Calendar](https://www.dharangutti.in/celestial-calendar.html)** - Upcoming celestial events tracker
 
 ## Shared navigation
@@ -43,6 +44,8 @@ To restore the feature, remove the Technology Horizons block from `exclude`, add
 - The latest effective version determines where the forecast appears. Future publication and revision dates take effect on or after the configured UTC date. Poll responses are saved per forecast version in the reader’s browser.
 
 ## Adding a White Paper
+
+Include its feasibility assessment in the [Labs registry](_data/labs.json). Follow the [Labs guide](labs/README.md) before listing any executable model.
 
 `white-papers.html` is the source of truth for the archived-paper list shown on the home page. To publish a new paper:
 

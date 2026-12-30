@@ -1,0 +1,84 @@
+# Dharangutti Labs
+
+Dharangutti Labs is a static companion to the white-paper library. The first release asks five bounded questions. Its numerical checks establish computational agreement under stated assumptions. Physical validation of the proposed systems remains open.
+
+## Running locally
+
+Use Node 24, Python 3 for the test server, and GitHub Pages' Jekyll 3.10 environment. From the repository root run
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+```
+
+Build the website before previewing it. The Pages action used by this repository can also run locally with Docker.
+
+```sh
+docker run --rm -v "$PWD:/github/workspace" \
+  -e GITHUB_WORKSPACE=/github/workspace \
+  -e GITHUB_REPOSITORY=dharangutti/dharangutti-profile \
+  -e INPUT_SOURCE=. -e INPUT_DESTINATION=_site \
+  ghcr.io/actions/jekyll-build-pages:v1.0.13
+python3 -m http.server 4173 --bind 127.0.0.1 --directory _site
+```
+
+Open [the catalogue](http://127.0.0.1:4173/labs/). Serving the checkout directly leaves Liquid markup unprocessed and exposes excluded content. Use a readable build directory when container and host file owners differ.
+
+For end-to-end verification run
+
+```sh
+npx playwright install --with-deps chromium firefox webkit
+npm run test:labs
+```
+
+The runner starts a local server for the built site if needed. Set `CHROMIUM_PATH` to use a compatible installed Chromium. Playwright and axe-core are development dependencies only. The normal website has no additional runtime package, telemetry or server requirement.
+
+## Data and execution
+
+- [The JSON registry](../_data/labs.json) is the only editable list of studies. It covers 13 publication records and 15 PDFs. The paper library remains authoritative for publication metadata. Automated checks compare anchors, exact titles, DOI values, archived versions and document paths.
+- Jekyll renders the catalogue, assessments, experiment shells and [public registry](registry.json) from that data. The small registry.json template is build output wiring. Keep small tolerances in decimal notation because Jekyll's data loader can parse scientific notation as strings. Browser tests compare the built JSON and each embedded record to the source.
+- [The catalogue](index.html) is readable without JavaScript. Search and filters match generated records locally. The [experiment layout](../_layouts/experiment.html) exposes the scientific basis and benchmark record even if scripts fail.
+- Each ES module in [models](models/) exports an independent semantic version and a pure run(inputs) function. Its return value contains numeric metrics, an interpretation, a sampled chart and data tables. Labels and units for metrics come from the registry. Chart and table rows must match their column definitions.
+- [The engine](core/engine.js) checks types, units through the configuration contract, supported ranges, model version, finite values and the benchmark cases. Model-specific constraints such as cut-in below cut-out run before producing results. The interface uses this engine for every execution. AURORA-LEO also uses a module worker for repeated subset searches, with the same calculation path on the main thread when workers are unavailable.
+- All calculations are deterministic and currently use no random numbers. A future stochastic model must define its generator and seed, include both in the configuration contract and add replay tests before release.
+
+### Reproduction and exports
+
+Each page starts at its reference configuration. Run a change, compare any number of trials on that page, and use **Display run** to return to a previous result before exporting. Reset retains history. Clear runs retains only the baseline. Navigation and page reload discard in-memory history.
+
+[The file contract](core/files.js) uses the format identifier `dharangutti-labs/1`. An input JSON record carries the experiment ID, paper and manuscript versions, DOI, model version, numeric or categorical inputs and their units. A result JSON record adds evidence, assumptions, references, limitations, output definitions, chart coordinates and tables. An import accepts either JSON export, checks identity, units, types and ranges, and recalculates locally. It never executes imported code or accepts saved results as evidence. A version mismatch requires the original revision.
+
+CSV is a long-form table with study identity, model and archive versions, DOI, model type, section, row, variable, value and unit. Table-specific units appear in column labels. UTF-8 quoted fields preserve punctuation. Full-precision JSON uses null for an undefined ratio, CSV uses “undefined”. Display rounding is separate.
+
+## Scientific checks
+
+Each experiment's **Benchmark record** lists sources, exact baseline inputs, overrides, independent derivations, expected results and tolerances. The baseline values and benchmark overrides together define a complete test case. The numerical acceptance rule is
+
+```
+absolute(actual − expected) ≤ 0.000000001 + 0.0000000001 × absolute(expected)
+```
+
+The absolute term is in the reported unit. Discrete states, counts and undefined results match exactly. Reference values use unrounded arithmetic, so comparison does not depend on printed decimal precision. The [Node tests](../tests/labs.test.js) use independent identities and alternate calculations in addition to the stored fixtures.
+
+| Study | Independent check | Limits and next evidence |
+| --- | --- | --- |
+| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and power per bit | Static comparison only. Time-dependent routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
+| Flux Logic | Explicit Boolean tables and ordinary integer addition for all eight input vectors, with a separate injected parity fault | Abstract F units. Magnetic generation, detection, fanout and switching require device experiments. The archived v2 addendum follows the separate v1 concept. |
+| CAMEL | Match the two facility load pairs, use conductor voltage drop to check loss and reconcile input energy with residuals | Matched work is assumed. Cooling allocation, conversion and conductor cases are separate. The two documents share one v2 record. Reactive mesh output is hypothetical. |
+| Ocean Energy | Mass flow times kinetic energy per kilogram, cubic scaling, shaft bound and parked-state imports | Stationary reference rotor only. A moving kite and net recovery cycle require coupled hydrodynamics and measurements. |
+| MANTA | Hydraulic work in joules, recovered mass, additive costs and price thresholds | The reference case loses about USD 46.49/day on added energy alone. Even a positive margin excludes costs. Environmental controls, reliable recovery, cleanup productivity, contracts and sea trials remain open. |
+
+The [assessment page](assessments/index.html) covers the other eight publications and the evidence needed before adding models. Records for site-only PDFs use null for missing identifiers and unstated editions. An assessment does not imply the paper has a working lab.
+
+## Adding or revising a model
+
+1. Start with the white-paper anchor and the exact publication identity. Add one study in the registry, assign supported feasibility categories and document missing evidence. Keep the model version and URL null for assessment-only records. Do not change the paper.
+2. For a runnable study, assign a stable route, independent model version, question, hypothesis, control, procedure, inputs, outputs, assumptions, equations, references, evidence limits and dated benchmark cases. Use **Under development** and **Unverified** initially. Keep the model's scientific maturity independent of availability.
+3. Implement the pure module. Use the existing experiment front matter with the new ID. Add the registry-driven lab-link include once in the matching paper's actions and add the canonical route to the sitemap. Use the worker flag for expensive sweeps.
+4. Derive expected values independently of production code. Add separate scientific tests for domain boundaries, failure cases, units, conservation and signs. Update the explicit minimum-release coverage checks for new studies. Rebuild and run both test commands. Check the methodology, screen-reader labels, keyboard flow, mobile layout and published sources.
+5. Only after every gate passes record the version, date, tested browser engines and gate results in the registry. Then mark the model **Benchmark verified** and **Operational** and rerun both suites against the final build. CI repeats the gates on pull requests. No calculation changes a maturity level. If evidence or tests fail, leave the model under development and document the issue.
+6. Bump the model version for changes to calculations, assumptions, input meanings, domains, defaults or reproducibility. Invalidate the prior verification record and repeat verification. Retain prior versions in Git. Cite the matching source revision when sharing a result.
+
+## Hosting
+
+Internal navigation, ES imports and configuration references within Labs are relative. For a future dedicated host, publish the rendered Labs subtree at its root, adjust canonical URLs and sitemap locations, and point the parent site's navigation, shared stylesheet, cover sprite, header script, library anchors and PDF links to the main origin or mirror the shared static assets. Preserve experiment IDs, versions and import formats across the move.

@@ -1,0 +1,2 @@
+<a href="/white-papers.html#{{ include.paper.id }}" title="{{ include.paper.publication | escape }}">Paper{% if include.paper.paperVersion %} v{{ include.paper.paperVersion | remove_first: 'v' }}{% endif %}</a>
+{% if include.paper.doi %}<a href="https://doi.org/{{ include.paper.doi }}">DOI {{ include.paper.doi }}</a>{% else %}<span>No DOI listed</span>{% endif %}

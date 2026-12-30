@@ -1,0 +1,42 @@
+---
+layout: labs
+title: Scientific methodology
+root: "../"
+description: "How Dharangutti Labs chooses models, verifies numerical results, classifies evidence and reproduces computational experiments."
+---
+<div class="wrap reading">
+  <p class="topic">Dharangutti Labs</p>
+  <h1>Scientific methodology</h1>
+  <p class="question">A verified calculation can still describe an untested hypothesis.</p>
+  <p>Each experiment tests a defined question within a declared model boundary. Follow the paper link for the full proposal. Check the equations, controls and assumptions before interpreting any output.</p>
+  <section>
+    <h2>Evidence and maturity</h2>
+    <p>Published measurements and source estimates are attributed in the experiment notes. Published examples may themselves use hypothetical inputs. A mathematical relationship states the rule. A scenario specifies its assumptions. A calculated or simulated output follows from both. None of the current studies supplies physical measurements of the proposed system.</p>
+    <dl class="levels">{% for level in site.data.labs.maturity %}<dt>{{ level[0] }}</dt><dd>{{ level[1] }}</dd>{% endfor %}</dl>
+    <p><strong>Maturity</strong> describes the evidence reached for the scoped study. Reviewers assign it independently of the number of runs. The broader device concept may remain at L0.</p>
+    <p><strong>Validation</strong> describes checks on the model. “Benchmark verified” means independent calculations match within documented tolerances. Empirical comparison, independent computational reproduction and physical testing require separate evidence.</p>
+    <p><strong>Availability</strong> describes whether the lab has passed release checks. Under-development models may be inspected during testing. A paper with only an assessment has no executable model here.</p>
+  </section>
+  <section id="reproduce">
+    <h2>Reproduce an experiment</h2>
+    <ol>
+      <li>Open a lab. The baseline uses the displayed version’s defaults. Check the benchmark record for its sources, units, derivations and tolerances.</li>
+      <li>Change one parameter at a time. Choose <strong>Run experiment</strong> to add a run. Compare inputs and outputs with the baseline and inspect the complete sweep table.</li>
+      <li>Choose <strong>Save configuration</strong> for inputs, <strong>Results JSON</strong> for the full record or <strong>Results CSV</strong> for tabular analysis. Keep a copy before leaving. Calculations stay in the page and no run is uploaded.</li>
+      <li>Use <strong>Import JSON</strong> with either JSON export and the same model version. The lab recalculates from the inputs. Compare the numerical values at full precision. Use the corresponding source revision to reproduce retired versions.</li>
+      <li>Select <strong>Display run</strong> to reopen and export a previous result. <strong>Reset to baseline</strong> restores defaults and keeps earlier runs. <strong>Clear runs</strong> removes comparisons.</li>
+    </ol>
+    <p>All current models are deterministic and require no random draws. The JSON record retains unrounded numbers. Small differences from printed tables can arise from rounding. Undefined ratios are labelled and exported as JSON null.</p>
+  </section>
+  <section>
+    <h2>Interpreting an outcome</h2>
+    <p>Use the stated control and equal resource boundary. A negative difference, an infeasible threshold or no discernible change can be the main finding. If the sign changes under plausible assumptions, the conclusion is conditional. If measurements or uncertainty bounds are missing, empirical support remains inconclusive.</p>
+    <p>Sweeps are discrete evaluations with lines connecting sampled points. Inspect the underlying rows around discontinuities. Input limits define the supported calculation domain. They do not certify safe equipment operation. Scenario ranges are not statistical confidence intervals.</p>
+    <p>For an economic comparison, examine incremental energy costs first. Full feasibility also needs equipment, labour, reliability, maintenance, environmental impacts, financing and verified prices. A positive energy balance cannot settle that question.</p>
+  </section>
+  <section>
+    <h2>Verification before release</h2>
+    <p>Check every output against independent reference arithmetic or Boolean truth tables. Test boundaries, units, conservation, adverse cases and data round trips. The lab repeats its numerical benchmarks on opening and stops if they fail. Browser, accessibility and site regression checks are required separately.</p>
+    <p><a href="../assessments/">Review the publication assessments</a> or <a href="../registry.json">inspect the versioned registry</a>.</p>
+  </section>
+</div>
