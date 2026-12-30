@@ -1,0 +1,17 @@
+{
+  "name": "celestial-calendar",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "jsdom": "^22.1.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:labs": "playwright test --config tests/labs/playwright.config.js"
+  }
+}

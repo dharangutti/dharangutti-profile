@@ -1,0 +1,165 @@
+:root {
+  --bg: #0f1724;
+  --card: #0b1220;
+  --accent: #6dd3ff;
+  --muted: #9aa7b2;
+  --text: #e6eef6;
+  --radius: 12px;
+  --gap: 18px;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #071029 0%, #071829 60%);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 28px auto;
+  padding: 22px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.calendar-root {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--gap);
+}
+
+.event-card {
+  background: var(--card);
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s ease;
+}
+
+.event-card:hover {
+  transform: scale(1.02);
+}
+
+.event-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.event-meta {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  background: var(--accent);
+  border: none;
+  color: #06202a;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn.secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(1, 4, 8, 0.7);
+  z-index: 1000;
+}
+
+.modal[aria-hidden="false"] {
+  display: flex;
+}
+
+.modal-panel {
+  background: var(--card);
+  padding: 18px;
+  border-radius: var(--radius);
+  max-width: 760px;
+  width: 100%;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 26px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal-body {
+  margin-top: 8px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Calendar controls are separate from the other pages that reuse this grid. */
+#calendar-options:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+#calendar-count { margin: 0; color: var(--accent); }
+#calendar-year {
+  margin-left: .4rem;
+  padding: .5rem;
+  min-height: 44px;
+  border-radius: .5rem;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid #51657f;
+  font: inherit;
+}
+#calendar-root .event-card { display: flex; flex-direction: column; }
+#calendar-root .event-title { margin-top: 0; line-height: 1.35; }
+#calendar-root .event-meta { line-height: 1.45; }
+#calendar-root .event-actions { margin-top: auto; padding-top: .75rem; }
+#calendar-root .btn { display: inline-flex; align-items: center; min-height: 42px; box-sizing: border-box; }
+#calendar-root .btn:hover { text-decoration: underline; }
+.calendar-source { margin-block: 2rem; line-height: 1.5; }

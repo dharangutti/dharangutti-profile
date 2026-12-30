@@ -1,0 +1,224 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Flux Logic · Threshold logic and fault propagation — Dharangutti Labs</title>
+  <meta name="description" content="Which threshold shifts break a one-bit adder?">
+  <meta name="author" content="Anup Jayant Dharangutti">
+  <meta property="og:title" content="Flux Logic · Threshold logic and fault propagation — Dharangutti Labs">
+  <meta property="og:description" content="Which threshold shifts break a one-bit adder?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dharangutti.in/labs/experiments/flux-logic/">
+  <link rel="canonical" href="https://www.dharangutti.in/labs/experiments/flux-logic/">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="../../assets/labs.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="site-brand" href="/" aria-label="Anup Dharangutti — Home">
+      <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true" fill="currentColor">
+        <path d="M0 29 12 3h6l12 26h-7L15 11 7 29z"/>
+        <path d="M21.5 3H30a13 13 0 0 1 0 26l-2.8-6H30a7 7 0 1 0 0-14h-5.7z" fill="#398ef0"/>
+      </svg>
+      Anup Dharangutti
+    </a>
+    <div class="site-sections">
+      <a href="/#projects">Projects</a>
+      <a href="/#writing">Writing</a>
+      <a href="/#research">Research</a>
+      <a href="/labs/">Labs</a>
+      <details class="site-shortcuts">
+        <summary><span><span class="links-prefix">Important </span>links</span> <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="shortcut-list">
+          <a href="/white-papers.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>
+            White Papers
+          </a>
+          <a href="/white-papers.html#research-analytics">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+            Research Analytics
+          </a>
+          <a href="/engineering-notebook.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M11 8h5m-5 4h4"/></svg>
+            Engineering Notebook
+          </a>
+          <a href="/automation-tips.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 21h4M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM12 17v-5m-2-2 2 2 2-2"/></svg>
+            Automation Tips
+          </a>
+          <a href="/celestial-calendar.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h1m3 0h1m3 0h1"/></svg>
+            Celestial Calendar
+          </a>
+          <a href="/cv.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></svg>
+            CV
+          </a>
+        </div>
+      </details>
+    </div>
+    <a class="site-contact" href="/contact.html">
+      <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+      Contact
+    </a>
+  </nav>
+  
+</header>
+<script src="/assets/js/site-header.js" defer></script>
+
+  
+  <nav class="wrap trail" aria-label="Breadcrumb">
+    <a href="../../">Dharangutti Labs</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Flux Logic</span>
+  </nav>
+  
+  <main id="main">
+
+<div class="wrap experiment">
+  <div class="heading">
+    <p class="topic">Computing · Model v1.0.0</p>
+    <h1>Flux Logic <span>· Threshold logic and fault propagation</span></h1>
+    <p class="question">Which threshold shifts break a one-bit adder?</p>
+    <p><strong>Hypothesis</strong> — Canonical regeneration preserves Boolean addition inside both threshold windows. A flipped intermediate XOR bit can corrupt the sum despite correct individual gates.</p>
+    <div class="links">
+      <a href="/white-papers.html#flux-logic" title="Flux Logic Computing">Paper v2.0</a>
+<a href="https://doi.org/10.5281/zenodo.21446058">DOI 10.5281/zenodo.21446058</a>
+
+      <a href="#method">Method &amp; sources</a><a href="#benchmarks">Benchmarks</a>
+      <a href="../../models/flux-logic.js">Model source</a>
+    </div>
+    <div class="evidence">
+      <span>L2 · Computational simulation</span>
+      <span>Benchmark verified</span><span>Operational</span>
+      <strong>No physical validation</strong>
+    </div>
+  </div>
+  <p>Check every binary input combination at nominal settings, then inject a fault or vary drift. Compare the regenerated output with ordinary integer addition.</p>
+  <p id="startup" role="status">Enable JavaScript to run the model. Methodology and reference cases are available below.</p>
+  <div class="workbench" hidden>
+    <form id="parameters">
+      <h2>Parameters</h2>
+      
+        <div class="field">
+          <label for="param-andThreshold">AND threshold (F)</label>
+          
+            <input id="param-andThreshold" type="number" name="andThreshold" step="any" required
+              min="3" max="4" value="3.5" aria-describedby="note-andThreshold">
+          
+          <small id="note-andThreshold">3–4. Nominal window excludes endpoints.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-orThreshold">OR threshold (F)</label>
+          
+            <input id="param-orThreshold" type="number" name="orThreshold" step="any" required
+              min="2" max="3" value="2.5" aria-describedby="note-orThreshold">
+          
+          <small id="note-orThreshold">2–3. Nominal window excludes endpoints.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-drift">Common drift (F)</label>
+          
+            <input id="param-drift" type="number" name="drift" step="any" required
+              min="-1" max="1" value="0" aria-describedby="note-drift">
+          
+          <small id="note-drift">-1–1. Added to both thresholds.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-fault">Intermediate fault</label>
+          
+            <select id="param-fault" name="fault" aria-describedby="note-fault">
+              <option value="none" selected>No fault</option><option value="flip">Flip XOR output</option>
+            </select>
+          
+          <small id="note-fault">Applied before the second XOR.</small>
+        </div>
+      
+      <div class="actions">
+        <button class="primary" type="submit">Run experiment</button>
+        <button type="reset">Reset to baseline</button>
+        <button id="import" type="button">Import JSON</button>
+        <input type="file" accept=".json,application/json" aria-label="Configuration file" id="file" hidden>
+      </div>
+      <p id="feedback" role="status"></p>
+    </form>
+    <section class="results" aria-labelledby="run-title">
+      <p class="topic" id="result-type"></p>
+      <div class="result-heading">
+        <h2 id="run-title" tabindex="-1">Baseline</h2>
+        <label id="switcher" hidden>Display run <select id="select-run"></select></label>
+      </div>
+      <p id="interpretation"></p>
+      <div id="plot"></div>
+      <div id="tables"></div>
+      <div class="actions">
+        <button id="config">Save configuration</button>
+        <button id="json">Results JSON</button>
+        <button id="csv">Results CSV</button>
+      </div>
+      <small>Exports use the displayed run. JSON results include assumptions and references.</small>
+    </section>
+  </div>
+  <section id="history" hidden>
+    <div class="toolbar"><h2>Compare runs</h2><button id="clear">Clear runs</button></div>
+    <p>The paper or reference scenario stays in the first column. Export a run before leaving this page to keep it.</p>
+    <div id="comparison"></div>
+  </section>
+  <section id="method">
+    <h2>Method &amp; sources</h2>
+    <p><a href="/white-papers.html#flux-logic">Flux Logic Computing</a> · Abstract circuit simulation</p>
+    <h3>Equations and decision rules</h3>
+    <ul><li>Encode bit b as (1 + b)F. A threshold gate emits 1 if (2 + A + B)F ≥ T + drift, otherwise 0. Regenerate after every stage.</li><li>NOT A = 1 − A. Invert AND and OR to obtain NAND and NOR. XOR = (A OR B) AND NOT(A AND B). Invert XOR for XNOR.</li><li>Sum = (A XOR B) XOR Cin. Carry = (AB OR ACin) OR BCin. Verify sum + 2 × carry = A + B + Cin.</li></ul>
+    <h3>Assumptions and evidence</h3>
+    <ul><li>F denotes an abstract flux unit. Nominal windows are 3F &lt; AND &lt; 4F and 2F &lt; OR &lt; 3F. Boundary values intentionally test loss of margin.</li><li>All threshold gates share the same additive shift. The optional fault flips only the first regenerated XOR result in the sum path on every row. Inverters are ideal.</li></ul>
+    <h3>Sensitivity and uncertainty</h3>
+    <p>Sweep deterministic drift from −1F to +1F in 0.05F steps. Count incorrect outputs among 24 gate decisions and eight full-adder rows. No physical error distribution is known.</p>
+    <h3>Limitations</h3>
+    <p>No magnetic field, switching delay, device noise, energy or security properties are inferred. The drift sweep is a stress test in abstract units.</p>
+    <h3>References</h3>
+    <ol><li>Flux Logic Computing v2.0, pp. 2–7, Tables 1–2 and the full adder in §7.</li><li>Flux Logic Computing v1.0, §§3–5, conceptual recognition and regeneration.</li></ol>
+    <div class="links"><a href="/papers/Flux_Logic_Computing_V2.pdf">Read paper (PDF)</a><a href="/papers/Flux_Logic_Computing_Professional_V1.pdf">Read v1 concept note (PDF)</a></div>
+  </section>
+  <section id="benchmarks">
+    <h2>Benchmark record</h2>
+    <p>Model v1.0.0 · 2026-12-30. Check the unrounded output against each independent reference. Discrete outputs must match exactly. Numerical tolerance is 1.0e-09 in the stated unit plus 1.0e-10 times the absolute expected value.</p>
+    <p>Use the baseline inputs unless a case overrides them. An undefined ratio must remain undefined.</p>
+    <ul><li>AND threshold — 3.5 F (3–4)</li><li>OR threshold — 2.5 F (2–3)</li><li>Common drift — 0 F (-1–1)</li><li>Intermediate fault — none </li></ul>
+    
+    <article>
+      <h3>Nominal circuit</h3>
+      <p>v2.0, Tables 1–2 and §7. Input sums 2, 3, 3, 4 cross AND once and OR three times. The eight arithmetic totals are 0, 1, 1, 2, 1, 2, 2, 3.</p>
+      <p><strong>Changes</strong> — None</p>
+      <p><strong>Expected</strong> — Adder matches 8 of 8, Adder errors 0 of 8, Gate errors 0 of 24</p>
+    </article>
+    
+    <article>
+      <h3>Inverted intermediate</h3>
+      <p>Labs single-fault case on v2.0, p. 7. Inverting a parity input always inverts sum while carry stays unchanged.</p>
+      <p><strong>Changes</strong> — Intermediate fault flip </p>
+      <p><strong>Expected</strong> — Adder matches 0 of 8, Adder errors 8 of 8, Gate errors 0 of 24</p>
+    </article>
+    
+    <p><a href="../../methodology/#reproduce">How to reproduce a run</a> · <a href="../../core/engine.js">Verification source</a></p>
+  </section>
+</div>
+<script type="application/json" id="study">{"id":"flux-logic","name":"Flux Logic","discipline":"Computing","publication":"Flux Logic Computing","doi":"10.5281/zenodo.21446058","paperVersion":"2.0","documents":["/papers/Flux_Logic_Computing_V2.pdf","/papers/Flux_Logic_Computing_Professional_V1.pdf"],"lastUpdated":"2026-12-30","feasibility":["Mathematical modelling","Computational simulation","Comparative analysis","Architecture visualization"],"assessment":"The v1 concept defines canonical states. The v2 addendum supplies threshold gates and a full adder. A physical device requires evidence on magnetic coupling, hysteresis, regeneration, fanout and thermal drift.","maturity":"L2","validation":"Benchmark verified","availability":"Operational","verification":{"date":"2026-12-30","version":"1.0.0","sourceRevision":"5b2e9f50f36745b8181bee1699d6f99daee74371","scientific":"passed","reproducibility":"passed","accessibility":"passed","responsive":"passed","regression":"passed","documentation":"passed","browsers":["chromium","firefox","webkit"]},"url":"experiments/flux-logic/","modelVersion":"1.0.0","tolerance":{"absolute":0.000000001,"relative":1e-10},"title":"Threshold logic and fault propagation","modelType":"Abstract circuit simulation","question":"Which threshold shifts break a one-bit adder?","hypothesis":"Canonical regeneration preserves Boolean addition inside both threshold windows. A flipped intermediate XOR bit can corrupt the sum despite correct individual gates.","procedure":"Check every binary input combination at nominal settings, then inject a fault or vary drift. Compare the regenerated output with ordinary integer addition.","equations":["Encode bit b as (1 + b)F. A threshold gate emits 1 if (2 + A + B)F ≥ T + drift, otherwise 0. Regenerate after every stage.","NOT A = 1 − A. Invert AND and OR to obtain NAND and NOR. XOR = (A OR B) AND NOT(A AND B). Invert XOR for XNOR.","Sum = (A XOR B) XOR Cin. Carry = (AB OR ACin) OR BCin. Verify sum + 2 × carry = A + B + Cin."],"assumptions":["F denotes an abstract flux unit. Nominal windows are 3F < AND < 4F and 2F < OR < 3F. Boundary values intentionally test loss of margin.","All threshold gates share the same additive shift. The optional fault flips only the first regenerated XOR result in the sum path on every row. Inverters are ideal."],"uncertainty":"Sweep deterministic drift from −1F to +1F in 0.05F steps. Count incorrect outputs among 24 gate decisions and eight full-adder rows. No physical error distribution is known.","limitations":"No magnetic field, switching delay, device noise, energy or security properties are inferred. The drift sweep is a stress test in abstract units.","references":["Flux Logic Computing v2.0, pp. 2–7, Tables 1–2 and the full adder in §7.","Flux Logic Computing v1.0, §§3–5, conceptual recognition and regeneration."],"inputs":[{"key":"andThreshold","label":"AND threshold","unit":"F","min":3,"max":4,"default":3.5,"note":"Nominal window excludes endpoints."},{"key":"orThreshold","label":"OR threshold","unit":"F","min":2,"max":3,"default":2.5,"note":"Nominal window excludes endpoints."},{"key":"drift","label":"Common drift","unit":"F","min":-1,"max":1,"default":0,"note":"Added to both thresholds."},{"key":"fault","label":"Intermediate fault","options":{"none":"No fault","flip":"Flip XOR output"},"default":"none","note":"Applied before the second XOR."}],"outputs":[{"key":"passed","label":"Adder matches","unit":"of 8","exact":true},{"key":"failed","label":"Adder errors","unit":"of 8","exact":true},{"key":"gateErrors","label":"Gate errors","unit":"of 24","exact":true}],"benchmarks":[{"name":"Nominal circuit","source":"v2.0, Tables 1–2 and §7","inputs":{},"expected":{"passed":8,"failed":0,"gateErrors":0},"derivation":"Input sums 2, 3, 3, 4 cross AND once and OR three times. The eight arithmetic totals are 0, 1, 1, 2, 1, 2, 2, 3."},{"name":"Inverted intermediate","source":"Labs single-fault case on v2.0, p. 7","inputs":{"fault":"flip"},"expected":{"passed":0,"failed":8,"gateErrors":0},"derivation":"Inverting a parity input always inverts sum while carry stays unchanged."}],"cover":"magnet"}</script>
+<script type="module" src="../../core/experiment.js"></script>
+</main>
+  <footer class="wrap">
+    <a href="../../">Dharangutti Labs</a>
+    <a href="../../methodology/">Methodology</a>
+    <a href="../../assessments/">Assessments</a>
+    <a href="/white-papers.html">White Papers</a>
+    <a href="../../registry.json">Registry JSON</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,275 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>MANTA · Marine recovery economics — Dharangutti Labs</title>
+  <meta name="description" content="Can recovered lithium carbonate cover the added energy cost?">
+  <meta name="author" content="Anup Jayant Dharangutti">
+  <meta property="og:title" content="MANTA · Marine recovery economics — Dharangutti Labs">
+  <meta property="og:description" content="Can recovered lithium carbonate cover the added energy cost?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dharangutti.in/labs/experiments/manta/">
+  <link rel="canonical" href="https://www.dharangutti.in/labs/experiments/manta/">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="../../assets/labs.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="site-brand" href="/" aria-label="Anup Dharangutti — Home">
+      <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true" fill="currentColor">
+        <path d="M0 29 12 3h6l12 26h-7L15 11 7 29z"/>
+        <path d="M21.5 3H30a13 13 0 0 1 0 26l-2.8-6H30a7 7 0 1 0 0-14h-5.7z" fill="#398ef0"/>
+      </svg>
+      Anup Dharangutti
+    </a>
+    <div class="site-sections">
+      <a href="/#projects">Projects</a>
+      <a href="/#writing">Writing</a>
+      <a href="/#research">Research</a>
+      <a href="/labs/">Labs</a>
+      <details class="site-shortcuts">
+        <summary><span><span class="links-prefix">Important </span>links</span> <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="shortcut-list">
+          <a href="/white-papers.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>
+            White Papers
+          </a>
+          <a href="/white-papers.html#research-analytics">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+            Research Analytics
+          </a>
+          <a href="/engineering-notebook.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M11 8h5m-5 4h4"/></svg>
+            Engineering Notebook
+          </a>
+          <a href="/automation-tips.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 21h4M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM12 17v-5m-2-2 2 2 2-2"/></svg>
+            Automation Tips
+          </a>
+          <a href="/celestial-calendar.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h1m3 0h1m3 0h1"/></svg>
+            Celestial Calendar
+          </a>
+          <a href="/cv.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></svg>
+            CV
+          </a>
+        </div>
+      </details>
+    </div>
+    <a class="site-contact" href="/contact.html">
+      <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+      Contact
+    </a>
+  </nav>
+  
+</header>
+<script src="/assets/js/site-header.js" defer></script>
+
+  
+  <nav class="wrap trail" aria-label="Breadcrumb">
+    <a href="../../">Dharangutti Labs</a><span aria-hidden="true">/</span>
+    <span aria-current="page">MANTA</span>
+  </nav>
+  
+  <main id="main">
+
+<div class="wrap experiment">
+  <div class="heading">
+    <p class="topic">Marine engineering · Model v1.0.0</p>
+    <h1>MANTA <span>· Marine recovery economics</span></h1>
+    <p class="question">Can recovered lithium carbonate cover the added energy cost?</p>
+    <p><strong>Hypothesis</strong> — With the paper’s assumed 10% net recovery, gross sales fall short of incremental energy expenditure.</p>
+    <div class="links">
+      <a href="/white-papers.html#manta" title="MANTA: A Modular Vessel for Marine Mineral Recovery and Floating Debris Collection">Paper v1.1</a>
+<a href="https://doi.org/10.5281/zenodo.25747766">DOI 10.5281/zenodo.25747766</a>
+
+      <a href="#method">Method &amp; sources</a><a href="#benchmarks">Benchmarks</a>
+      <a href="../../models/manta.js">Model source</a>
+    </div>
+    <div class="evidence">
+      <span>L1 · Mathematical model</span>
+      <span>Benchmark verified</span><span>Operational</span>
+      <strong>No physical validation</strong>
+    </div>
+  </div>
+  <p>Compare the cleanup-only vessel with the mineral circuit active. Vary net recovery and price. Check the energy threshold before interpreting the whole-vessel stress case.</p>
+  <p id="startup" role="status">Enable JavaScript to run the model. Methodology and reference cases are available below.</p>
+  <div class="workbench" hidden>
+    <form id="parameters">
+      <h2>Parameters</h2>
+      
+        <div class="field">
+          <label for="param-concentration">Lithium concentration (g/m³)</label>
+          
+            <input id="param-concentration" type="number" name="concentration" step="any" required
+              min="0" max="1" value="0.19" aria-describedby="note-concentration">
+          
+          <small id="note-concentration">0–1. Published Duba mean at baseline.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-flow">Circuit flow (m³/h)</label>
+          
+            <input id="param-flow" type="number" name="flow" step="any" required
+              min="1" max="2000" value="1000" aria-describedby="note-flow">
+          
+          <small id="note-flow">1–2000. Operating-day scenario.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-hours">Pump duration (h/day)</label>
+          
+            <input id="param-hours" type="number" name="hours" step="any" required
+              min="0.1" max="24" value="20" aria-describedby="note-hours">
+          
+          <small id="note-hours">0.1–24. Cleanup schedule is fixed.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-pressure">Pressure loss (kPa)</label>
+          
+            <input id="param-pressure" type="number" name="pressure" step="any" required
+              min="0" max="200" value="50" aria-describedby="note-pressure">
+          
+          <small id="note-pressure">0–200. Circuit differential pressure.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-pumpEfficiency">Pump efficiency (%)</label>
+          
+            <input id="param-pumpEfficiency" type="number" name="pumpEfficiency" step="any" required
+              min="1" max="100" value="70" aria-describedby="note-pumpEfficiency">
+          
+          <small id="note-pumpEfficiency">1–100. Hydraulic work per input energy.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-recovery">Net recovery (%)</label>
+          
+            <input id="param-recovery" type="number" name="recovery" step="any" required
+              min="0" max="100" value="10" aria-describedby="note-recovery">
+          
+          <small id="note-recovery">0–100. Includes purification losses.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-price">Carbonate price (USD/kg)</label>
+          
+            <input id="param-price" type="number" name="price" step="any" required
+              min="0" max="100" value="9" aria-describedby="note-price">
+          
+          <small id="note-price">0–100. Battery grade is assumed.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-tariff">Electricity rate (USD/kWh)</label>
+          
+            <input id="param-tariff" type="number" name="tariff" step="any" required
+              min="0" max="2" value="0.1" aria-describedby="note-tariff">
+          
+          <small id="note-tariff">0–2. Common rate for all loads.</small>
+        </div>
+      
+        <div class="field">
+          <label for="param-speed">Separate towing speed (m/s)</label>
+          
+            <input id="param-speed" type="number" name="speed" step="any" required
+              min="0" max="3" value="2" aria-describedby="note-speed">
+          
+          <small id="note-speed">0–3. Relative to water, panels deployed.</small>
+        </div>
+      
+      <div class="actions">
+        <button class="primary" type="submit">Run experiment</button>
+        <button type="reset">Reset to baseline</button>
+        <button id="import" type="button">Import JSON</button>
+        <input type="file" accept=".json,application/json" aria-label="Configuration file" id="file" hidden>
+      </div>
+      <p id="feedback" role="status"></p>
+    </form>
+    <section class="results" aria-labelledby="run-title">
+      <p class="topic" id="result-type"></p>
+      <div class="result-heading">
+        <h2 id="run-title" tabindex="-1">Baseline</h2>
+        <label id="switcher" hidden>Display run <select id="select-run"></select></label>
+      </div>
+      <p id="interpretation"></p>
+      <div id="plot"></div>
+      <div id="tables"></div>
+      <div class="actions">
+        <button id="config">Save configuration</button>
+        <button id="json">Results JSON</button>
+        <button id="csv">Results CSV</button>
+      </div>
+      <small>Exports use the displayed run. JSON results include assumptions and references.</small>
+    </section>
+  </div>
+  <section id="history" hidden>
+    <div class="toolbar"><h2>Compare runs</h2><button id="clear">Clear runs</button></div>
+    <p>The paper or reference scenario stays in the first column. Export a run before leaving this page to keep it.</p>
+    <div id="comparison"></div>
+  </section>
+  <section id="method">
+    <h2>Method &amp; sources</h2>
+    <p><a href="/white-papers.html#manta">MANTA: A Modular Vessel for Marine Mineral Recovery and Floating Debris Collection</a> · Daily mass and energy balance</p>
+    <h3>Equations and decision rules</h3>
+    <ul><li>Feed (kg Li) = C × Q × t / 1,000. Recovered Li = feed × net recovery fraction. Equivalent carbonate = 5.32 × recovered Li.</li><li>Pump energy (kWh) = Δp (kPa) × Q (m³/h) × t (h) / (3,600 × pump efficiency fraction). Add 250 kWh per operating day for controls, handling, purification and regeneration.</li><li>Cleanup = 80 × 12 + 10 × 24 + 80 kWh. Incremental margin = carbonate sales − additional energy cost. Required recovery (%) = 100 × additional energy cost / sales at full recovery.</li><li>Illustrative cleanup fee = whole-vessel energy cost + 3,000 USD operating allowance + 1,000 USD capital allowance − gross sales. A negative fee is a surplus under these allowances only.</li><li>Separate towing case. Per-panel drag = ½ρCᴅAv² in N. Effective two-panel power = 2 × drag × speed in W. Use 1,025 kg/m³, Cᴅ = 1 and 2 m² per panel.</li></ul>
+    <h3>Assumptions and evidence</h3>
+    <ul><li>The paper cites a Duba mean concentration of 0.19 g/m³ [5] and a historical US estimate of 9 USD/kg [8]. These are contextual values. Battery-grade quality and the remaining vessel inputs are assumptions.</li><li>The daily vessel budget keeps the panels stowed. Towing power excludes hull resistance and drive losses and is never added to that budget.</li><li>Fixed additional loads are 60 + 40 + 100 + 50 kWh per active day. Recovery is varied independently of pressure and flow.</li></ul>
+    <h3>Sensitivity and uncertainty</h3>
+    <p>Sweep recovery from 0 to 100% at fixed flow and pressure. Repeat with alternate concentrations and prices. A threshold above 100% is infeasible. At zero potential sales it is undefined.</p>
+    <h3>Limitations</h3>
+    <p>Energy-only results exclude equipment, media, labour and other costs. The fee stress test uses allowances, not quotes. Commercial viability requires measured purity, operations and contracts. Apply habitat exclusions and verified local stop limits for bycatch and intake conditions. No safe operating envelope or debris yield is established.</p>
+    <h3>References</h3>
+    <ol><li>MANTA v1.1, pp. 3–5, §§7–12 and Table 1.</li><li>IDRA World Congress 2024, Duba composition Table 1 [5] and USGS Mineral Commodity Summaries 2026, Lithium [8], as cited by MANTA.</li></ol>
+    <div class="links"><a href="/papers/MANTA_Concept_Paper_v1.1.pdf">Read paper (PDF)</a></div>
+  </section>
+  <section id="benchmarks">
+    <h2>Benchmark record</h2>
+    <p>Model v1.0.0 · 2026-12-30. Check the unrounded output against each independent reference. Discrete outputs must match exactly. Numerical tolerance is 1.0e-09 in the stated unit plus 1.0e-10 times the absolute expected value.</p>
+    <p>Use the baseline inputs unless a case overrides them. An undefined ratio must remain undefined.</p>
+    <ul><li>Lithium concentration — 0.19 g/m³ (0–1)</li><li>Circuit flow — 1000 m³/h (1–2000)</li><li>Pump duration — 20 h/day (0.1–24)</li><li>Pressure loss — 50 kPa (0–200)</li><li>Pump efficiency — 70 % (1–100)</li><li>Net recovery — 10 % (0–100)</li><li>Carbonate price — 9 USD/kg (0–100)</li><li>Electricity rate — 0.1 USD/kWh (0–2)</li><li>Separate towing speed — 2 m/s (0–3)</li></ul>
+    
+    <article>
+      <h3>Daily energy deficit</h3>
+      <p>MANTA v1.1, pp. 3–4, Table 1. 20,000 m³ contains 3,800 g Li. Hydraulic work is 1 GJ before pump losses. The daily deficit equals 64.68254 less 18.1944 USD. Two 4,100 N panels at 2 m/s require 16,400 W.</p>
+      <p><strong>Changes</strong> — None</p>
+      <p><strong>Expected</strong> — Recovered lithium 0.38 kg/day, Pumping 396.8253968253968 kWh/day, Energy-only balance -46.48813968253968 USD/day, Incoming lithium 3.8 kg/day, Carbonate equivalent 2.0216 kg/day, Cleanup only 1280 kWh/day, Total energy 1926.8253968253969 kWh/day, Added energy cost 64.68253968253968 USD/day, Gross sales 18.1944 USD/day, Energy break-even 35.55079567478987 %, Fee stress case 4174.48813968254 USD/day, Panel drag 4.1 kN, Two-panel towing 16.4 kW</p>
+    </article>
+    
+    <article>
+      <h3>Higher recovery</h3>
+      <p>MANTA v1.1, p. 4, Table 1. Five times the baseline sales with unchanged energy cost. A positive energy margin cannot establish profit.</p>
+      <p><strong>Changes</strong> — Net recovery 50 %</p>
+      <p><strong>Expected</strong> — Recovered lithium 1.9 kg/day, Gross sales 90.972 USD/day, Energy-only balance 26.28946031746032 USD/day</p>
+    </article>
+    
+    <article>
+      <h3>Zero feed concentration</h3>
+      <p>Mass conservation limit. No mass enters. There is no potential revenue to divide by.</p>
+      <p><strong>Changes</strong> — Lithium concentration 0 g/m³</p>
+      <p><strong>Expected</strong> — Recovered lithium 0 kg/day, Gross sales 0 USD/day, Energy break-even undefined %</p>
+    </article>
+    
+    <p><a href="../../methodology/#reproduce">How to reproduce a run</a> · <a href="../../core/engine.js">Verification source</a></p>
+  </section>
+</div>
+<script type="application/json" id="study">{"id":"manta","name":"MANTA","discipline":"Marine engineering","publication":"MANTA: A Modular Vessel for Marine Mineral Recovery and Floating Debris Collection","doi":"10.5281/zenodo.25747766","paperVersion":"v1.1","documents":["/papers/MANTA_Concept_Paper_v1.1.pdf"],"lastUpdated":"2026-12-30","feasibility":["Mathematical modelling","Computational simulation","Comparative analysis","Public dataset analysis","Architecture visualization"],"assessment":"The working paper supplies mass, pumping and cost balances. Local assay time series could test sensitivity. Recovery, material loss, bycatch, hull resistance and capture of debris require matched sea trials.","maturity":"L1","validation":"Benchmark verified","availability":"Operational","verification":{"date":"2026-12-30","version":"1.0.0","sourceRevision":"5b2e9f50f36745b8181bee1699d6f99daee74371","scientific":"passed","reproducibility":"passed","accessibility":"passed","responsive":"passed","regression":"passed","documentation":"passed","browsers":["chromium","firefox","webkit"]},"url":"experiments/manta/","modelVersion":"1.0.0","tolerance":{"absolute":0.000000001,"relative":1e-10},"title":"Marine recovery economics","modelType":"Daily mass and energy balance","question":"Can recovered lithium carbonate cover the added energy cost?","hypothesis":"With the paper’s assumed 10% net recovery, gross sales fall short of incremental energy expenditure.","procedure":"Compare the cleanup-only vessel with the mineral circuit active. Vary net recovery and price. Check the energy threshold before interpreting the whole-vessel stress case.","equations":["Feed (kg Li) = C × Q × t / 1,000. Recovered Li = feed × net recovery fraction. Equivalent carbonate = 5.32 × recovered Li.","Pump energy (kWh) = Δp (kPa) × Q (m³/h) × t (h) / (3,600 × pump efficiency fraction). Add 250 kWh per operating day for controls, handling, purification and regeneration.","Cleanup = 80 × 12 + 10 × 24 + 80 kWh. Incremental margin = carbonate sales − additional energy cost. Required recovery (%) = 100 × additional energy cost / sales at full recovery.","Illustrative cleanup fee = whole-vessel energy cost + 3,000 USD operating allowance + 1,000 USD capital allowance − gross sales. A negative fee is a surplus under these allowances only.","Separate towing case. Per-panel drag = ½ρCᴅAv² in N. Effective two-panel power = 2 × drag × speed in W. Use 1,025 kg/m³, Cᴅ = 1 and 2 m² per panel."],"assumptions":["The paper cites a Duba mean concentration of 0.19 g/m³ [5] and a historical US estimate of 9 USD/kg [8]. These are contextual values. Battery-grade quality and the remaining vessel inputs are assumptions.","The daily vessel budget keeps the panels stowed. Towing power excludes hull resistance and drive losses and is never added to that budget.","Fixed additional loads are 60 + 40 + 100 + 50 kWh per active day. Recovery is varied independently of pressure and flow."],"uncertainty":"Sweep recovery from 0 to 100% at fixed flow and pressure. Repeat with alternate concentrations and prices. A threshold above 100% is infeasible. At zero potential sales it is undefined.","limitations":"Energy-only results exclude equipment, media, labour and other costs. The fee stress test uses allowances, not quotes. Commercial viability requires measured purity, operations and contracts. Apply habitat exclusions and verified local stop limits for bycatch and intake conditions. No safe operating envelope or debris yield is established.","references":["MANTA v1.1, pp. 3–5, §§7–12 and Table 1.","IDRA World Congress 2024, Duba composition Table 1 [5] and USGS Mineral Commodity Summaries 2026, Lithium [8], as cited by MANTA."],"inputs":[{"key":"concentration","label":"Lithium concentration","unit":"g/m³","min":0,"max":1,"default":0.19,"note":"Published Duba mean at baseline."},{"key":"flow","label":"Circuit flow","unit":"m³/h","min":1,"max":2000,"default":1000,"note":"Operating-day scenario."},{"key":"hours","label":"Pump duration","unit":"h/day","min":0.1,"max":24,"default":20,"note":"Cleanup schedule is fixed."},{"key":"pressure","label":"Pressure loss","unit":"kPa","min":0,"max":200,"default":50,"note":"Circuit differential pressure."},{"key":"pumpEfficiency","label":"Pump efficiency","unit":"%","min":1,"max":100,"default":70,"note":"Hydraulic work per input energy."},{"key":"recovery","label":"Net recovery","unit":"%","min":0,"max":100,"default":10,"note":"Includes purification losses."},{"key":"price","label":"Carbonate price","unit":"USD/kg","min":0,"max":100,"default":9,"note":"Battery grade is assumed."},{"key":"tariff","label":"Electricity rate","unit":"USD/kWh","min":0,"max":2,"default":0.1,"note":"Common rate for all loads."},{"key":"speed","label":"Separate towing speed","unit":"m/s","min":0,"max":3,"default":2,"note":"Relative to water, panels deployed."}],"outputs":[{"key":"lithium","label":"Recovered lithium","unit":"kg/day"},{"key":"pump","label":"Pumping","unit":"kWh/day"},{"key":"margin","label":"Energy-only balance","unit":"USD/day"},{"key":"feed","label":"Incoming lithium","unit":"kg/day"},{"key":"carbonate","label":"Carbonate equivalent","unit":"kg/day"},{"key":"cleanup","label":"Cleanup only","unit":"kWh/day"},{"key":"total","label":"Total energy","unit":"kWh/day"},{"key":"addedCost","label":"Added energy cost","unit":"USD/day"},{"key":"sales","label":"Gross sales","unit":"USD/day"},{"key":"threshold","label":"Energy break-even","unit":"%"},{"key":"fee","label":"Fee stress case","unit":"USD/day"},{"key":"drag","label":"Panel drag","unit":"kN"},{"key":"towing","label":"Two-panel towing","unit":"kW"}],"benchmarks":[{"name":"Daily energy deficit","source":"MANTA v1.1, pp. 3–4, Table 1","inputs":{},"expected":{"lithium":0.38,"pump":396.8253968253968,"margin":-46.48813968253968,"feed":3.8,"carbonate":2.0216,"cleanup":1280,"total":1926.8253968253969,"addedCost":64.68253968253968,"sales":18.1944,"threshold":35.55079567478987,"fee":4174.48813968254,"drag":4.1,"towing":16.4},"derivation":"20,000 m³ contains 3,800 g Li. Hydraulic work is 1 GJ before pump losses. The daily deficit equals 64.68254 less 18.1944 USD. Two 4,100 N panels at 2 m/s require 16,400 W."},{"name":"Higher recovery","source":"MANTA v1.1, p. 4, Table 1","inputs":{"recovery":50},"expected":{"lithium":1.9,"sales":90.972,"margin":26.28946031746032},"derivation":"Five times the baseline sales with unchanged energy cost. A positive energy margin cannot establish profit."},{"name":"Zero feed concentration","source":"Mass conservation limit","inputs":{"concentration":0},"expected":{"lithium":0,"sales":0,"threshold":null},"derivation":"No mass enters. There is no potential revenue to divide by."}],"cover":"manta"}</script>
+<script type="module" src="../../core/experiment.js"></script>
+</main>
+  <footer class="wrap">
+    <a href="../../">Dharangutti Labs</a>
+    <a href="../../methodology/">Methodology</a>
+    <a href="../../assessments/">Assessments</a>
+    <a href="/white-papers.html">White Papers</a>
+    <a href="../../registry.json">Registry JSON</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,295 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Dharangutti Labs</title>
+  <meta name="description" content="Explore reproducible computational experiments alongside Anup Dharangutti’s engineering white papers. Compare model assumptions and inspect the calculations.">
+  <meta name="author" content="Anup Jayant Dharangutti">
+  <meta property="og:title" content="Dharangutti Labs">
+  <meta property="og:description" content="Explore reproducible computational experiments alongside Anup Dharangutti’s engineering white papers. Compare model assumptions and inspect the calculations.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dharangutti.in/labs/">
+  <link rel="canonical" href="https://www.dharangutti.in/labs/">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="./assets/labs.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="site-brand" href="/" aria-label="Anup Dharangutti — Home">
+      <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true" fill="currentColor">
+        <path d="M0 29 12 3h6l12 26h-7L15 11 7 29z"/>
+        <path d="M21.5 3H30a13 13 0 0 1 0 26l-2.8-6H30a7 7 0 1 0 0-14h-5.7z" fill="#398ef0"/>
+      </svg>
+      Anup Dharangutti
+    </a>
+    <div class="site-sections">
+      <a href="/#projects">Projects</a>
+      <a href="/#writing">Writing</a>
+      <a href="/#research">Research</a>
+      <a href="/labs/">Labs</a>
+      <details class="site-shortcuts">
+        <summary><span><span class="links-prefix">Important </span>links</span> <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="shortcut-list">
+          <a href="/white-papers.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>
+            White Papers
+          </a>
+          <a href="/white-papers.html#research-analytics">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+            Research Analytics
+          </a>
+          <a href="/engineering-notebook.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M11 8h5m-5 4h4"/></svg>
+            Engineering Notebook
+          </a>
+          <a href="/automation-tips.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 21h4M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM12 17v-5m-2-2 2 2 2-2"/></svg>
+            Automation Tips
+          </a>
+          <a href="/celestial-calendar.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h1m3 0h1m3 0h1"/></svg>
+            Celestial Calendar
+          </a>
+          <a href="/cv.html">
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></svg>
+            CV
+          </a>
+        </div>
+      </details>
+    </div>
+    <a class="site-contact" href="/contact.html">
+      <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+      Contact
+    </a>
+  </nav>
+  
+</header>
+<script src="/assets/js/site-header.js" defer></script>
+
+  
+  <main id="main">
+<section class="banner" aria-labelledby="title">
+  <div class="wrap">
+    <div class="introduction">
+      <p class="eyebrow">Independent research</p>
+      <h1 id="title">Dharangutti Labs</h1>
+      <p>Run computational experiments from the white papers. Change assumptions, compare results and inspect the equations behind each model.</p>
+      <nav aria-label="Research guides">
+        <a href="methodology/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>Methodology</a>
+        <a href="methodology/#reproduce"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 15a9 9 0 0 1-16 3l-2-3m0 6v-6h6"/></svg>Reproducibility</a>
+      </nav>
+    </div>
+  </div>
+</section>
+<div class="wrap catalogue">
+  <div class="toolbar">
+    <h2>Experiment catalogue</h2>
+    <form role="search" hidden>
+      <label class="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search experiments" placeholder="Search experiments or DOI">
+      </label>
+      <select aria-label="Research discipline">
+        <option value="">All disciplines</option>
+        <option>Computing</option><option>Communications</option><option>Energy systems</option><option>Materials science</option><option>Marine engineering</option><option>Mobile engineering</option>
+      </select>
+    </form>
+  </div>
+  <div class="filter-status" hidden><span role="status"></span><button class="text-button" type="button">Clear filters</button></div>
+  
+  <article class="entry" data-discipline="Communications" data-search="AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection At a shared bottleneck, increasing coordination overhead can make a smaller link set preferable even at saturated demand.">
+    <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-satellites"/></svg>
+    <div>
+      <p class="topic">Communications</p>
+      <h3><a href="experiments/aurora-leo/">AURORA-LEO <span>· Satellite link selection</span></a></h3>
+      <p>When does adding a satellite link reduce useful throughput?</p>
+      <div class="links"><a href="/white-papers.html#aurora-leo" title="AURORA-LEO Adaptive Multi-Satellite Broadband Through Resource-Aware Link Selection">Paper v1</a>
+<a href="https://doi.org/10.5281/zenodo.24356293">DOI 10.5281/zenodo.24356293</a>
+</div>
+    </div>
+    <div class="entry-action">
+      <p>L1 · Mathematical model</p>
+      <p>Operational</p>
+      <a class="primary" href="experiments/aurora-leo/" aria-label="Open Lab for AURORA-LEO">Open Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  
+  <article class="entry" data-discipline="Computing" data-search="Flux Logic Computing Canonical regeneration preserves Boolean addition inside both threshold windows. A flipped intermediate XOR bit can corrupt the sum despite correct individual gates.">
+    <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-magnet"/></svg>
+    <div>
+      <p class="topic">Computing</p>
+      <h3><a href="experiments/flux-logic/">Flux Logic <span>· Threshold logic and fault propagation</span></a></h3>
+      <p>Which threshold shifts break a one-bit adder?</p>
+      <div class="links"><a href="/white-papers.html#flux-logic" title="Flux Logic Computing">Paper v2.0</a>
+<a href="https://doi.org/10.5281/zenodo.21446058">DOI 10.5281/zenodo.21446058</a>
+</div>
+    </div>
+    <div class="entry-action">
+      <p>L2 · Computational simulation</p>
+      <p>Operational</p>
+      <a class="primary" href="experiments/flux-logic/" aria-label="Open Lab for Flux Logic">Open Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  
+  <article class="entry" data-discipline="Energy systems" data-search="Hybrid energy and cooling for desert computing with CAMEL A lower reference PUE can shrink or reverse the estimated saving at identical useful work.">
+    <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-camel"/></svg>
+    <div>
+      <p class="topic">Energy systems</p>
+      <h3><a href="experiments/camel/">CAMEL <span>· Energy and cooling balance</span></a></h3>
+      <p>How much of an assumed facility saving depends on the reference system?</p>
+      <div class="links"><a href="/white-papers.html#camel" title="Hybrid energy and cooling for desert computing with CAMEL">Paper v2</a>
+<a href="https://doi.org/10.5281/zenodo.25670383">DOI 10.5281/zenodo.25670383</a>
+</div>
+    </div>
+    <div class="entry-action">
+      <p>L1 · Mathematical model</p>
+      <p>Operational</p>
+      <a class="primary" href="experiments/camel/" aria-label="Open Lab for CAMEL">Open Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  
+  <article class="entry" data-discipline="Energy systems" data-search="Seabed-Anchored Adaptive Ocean Energy Network The cubic rise in available flow power does not guarantee increasing net output when cut-out and auxiliary demand apply.">
+    <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-sea"/></svg>
+    <div>
+      <p class="topic">Energy systems</p>
+      <h3><a href="experiments/ocean-energy/">Ocean Energy <span>· Ocean current energy limits</span></a></h3>
+      <p>How does the operating window limit current-derived electricity?</p>
+      <div class="links"><a href="/white-papers.html#ocean-energy" title="Seabed-Anchored Adaptive Ocean Energy Network">Paper v1.0</a>
+<a href="https://doi.org/10.5281/zenodo.21447437">DOI 10.5281/zenodo.21447437</a>
+</div>
+    </div>
+    <div class="entry-action">
+      <p>L1 · Mathematical model</p>
+      <p>Operational</p>
+      <a class="primary" href="experiments/ocean-energy/" aria-label="Open Lab for Ocean Energy">Open Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  
+  <article class="entry" data-discipline="Marine engineering" data-search="MANTA: A Modular Vessel for Marine Mineral Recovery and Floating Debris Collection With the paper’s assumed 10% net recovery, gross sales fall short of incremental energy expenditure.">
+    <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-manta"/></svg>
+    <div>
+      <p class="topic">Marine engineering</p>
+      <h3><a href="experiments/manta/">MANTA <span>· Marine recovery economics</span></a></h3>
+      <p>Can recovered lithium carbonate cover the added energy cost?</p>
+      <div class="links"><a href="/white-papers.html#manta" title="MANTA: A Modular Vessel for Marine Mineral Recovery and Floating Debris Collection">Paper v1.1</a>
+<a href="https://doi.org/10.5281/zenodo.25747766">DOI 10.5281/zenodo.25747766</a>
+</div>
+    </div>
+    <div class="entry-action">
+      <p>L1 · Mathematical model</p>
+      <p>Operational</p>
+      <a class="primary" href="experiments/manta/" aria-label="Open Lab for MANTA">Open Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  
+  <section class="pending">
+    <h2>Further research</h2>
+    <p>These publications have a feasibility assessment only. <a href="assessments/">Review all publication assessments</a></p>
+    
+    <article class="candidate" data-discipline="Materials science" data-search="Engineering Metals Beyond Composition Section 4 supports an ideal thin-shell stress calculation and single-barrier lifetime screening. At nanoscale, defects and multiple pathways can invalidate these approximations. Public materials records need matched processing histories. Next compare controlled retention measurements with predeclared thresholds.">
+      <div>
+        <p class="topic">Materials science</p>
+        <h3><a href="assessments/#engineering-metals">Engineering Metals</a></h3>
+        <div class="links"><a href="/white-papers.html#engineering-metals" title="Engineering Metals Beyond Composition">Paper v1</a>
+<a href="https://doi.org/10.5281/zenodo.25094461">DOI 10.5281/zenodo.25094461</a>
+</div>
+      </div>
+      <div><p>L1 · Mathematical model</p><p>Model candidate</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Materials science" data-search="Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries Sections 7–8 define overlap, normalization and a standardized discrepancy. NIST edge references can anchor energy coordinates. A meaningful comparison needs paired spectra, calibration, line shapes and correlated uncertainties. Edge positions alone cannot demonstrate better stitching.">
+      <div>
+        <p class="topic">Materials science</p>
+        <h3><a href="assessments/#electromagnetic-interrogation">Electromagnetic Interrogation</a></h3>
+        <div class="links"><a href="/white-papers.html#electromagnetic-interrogation" title="Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries">Paper v1.0</a>
+<a href="https://doi.org/10.5281/zenodo.22841760">DOI 10.5281/zenodo.22841760</a>
+</div>
+      </div>
+      <div><p>L1 · Mathematical model</p><p>Dataset needed</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Communications" data-search="Efficient Connectivity Through Shared Network Infrastructure Separate the 4G/5G steering problem from regional LEO backhaul. The paper describes controls but supplies no measured workload. Specify topology, device eligibility, offered traffic, identical resource budgets and a tuned comparator before testing throughput or coverage.">
+      <div>
+        <p class="topic">Communications</p>
+        <h3><a href="assessments/#efficient-connectivity">Shared Network Infrastructure</a></h3>
+        <div class="links"><a href="/white-papers.html#efficient-connectivity" title="Efficient Connectivity Through Shared Network Infrastructure">Paper v1.0</a>
+<span>No DOI listed</span>
+</div>
+      </div>
+      <div><p>L0 · Conceptual hypothesis</p><p>Model specification needed</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Computing" data-search="Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling Sections 2–4 permit a DC tolerance analysis using the stated bias and nominal resistor. Actual current discrimination needs a complete return path, sampling time, leakage and noise measurements. A resistor calculation alone cannot establish integrity or noise immunity.">
+      <div>
+        <p class="topic">Computing</p>
+        <h3><a href="assessments/#logic-zero">Logic-Zero Encoding</a></h3>
+        <div class="links"><a href="/white-papers.html#logic-zero" title="Authenticated Logic-Zero Encoding via Passive Current Signature for Robust Low Voltage Signaling">Paper</a>
+<span>No DOI listed</span>
+</div>
+      </div>
+      <div><p>L1 · Mathematical model</p><p>Model candidate</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Energy systems" data-search="Directed Electrochemical Intelligence: External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems The proposed interventions can be mapped by control function. Their benefit currently requires physical characterization. The projected performance table supplies no calibrated transfer functions or cell data. Obtain matched chemistry, impedance and aging measurements before modelling changes in cycle life.">
+      <div>
+        <p class="topic">Energy systems</p>
+        <h3><a href="assessments/#battery-systems">Battery Modulation</a></h3>
+        <div class="links"><a href="/white-papers.html#battery-systems" title="Directed Electrochemical Intelligence: External Modulation Frameworks for Predictable, Stable, and Safer Battery Systems">Paper</a>
+<span>No DOI listed</span>
+</div>
+      </div>
+      <div><p>L0 · Conceptual hypothesis</p><p>Physical validation required</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Mobile engineering" data-search="The Deployable Smartphone Sections 5–8 support state transitions and simulated fault recovery. The scorecard is deliberately qualitative. A comparison needs a specific task, a rigid control, dimensions, repeatability and observed setup time. Validate mechanical endurance on prototypes.">
+      <div>
+        <p class="topic">Mobile engineering</p>
+        <h3><a href="assessments/#deployable-smartphone">The Deployable Smartphone</a></h3>
+        <div class="links"><a href="/white-papers.html#deployable-smartphone" title="The Deployable Smartphone">Paper v1.0</a>
+<a href="https://doi.org/10.5281/zenodo.22727729">DOI 10.5281/zenodo.22727729</a>
+</div>
+      </div>
+      <div><p>L0 · Conceptual hypothesis</p><p>Prototype evidence needed</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Mobile engineering" data-search="Future Smartphone Enhanced Open Innovation Concepts Map the three proposals as distinct capabilities. Quantitative reliability and usability require sensor characterization, measured power, privacy-preserving user studies and a baseline. No empirical discrimination or durability measurements accompany these proposals.">
+      <div>
+        <p class="topic">Mobile engineering</p>
+        <h3><a href="assessments/#future-smartphone">Future Smartphone</a></h3>
+        <div class="links"><a href="/white-papers.html#future-smartphone" title="Future Smartphone Enhanced Open Innovation Concepts">Paper v2.0</a>
+<a href="https://doi.org/10.5281/zenodo.22289057">DOI 10.5281/zenodo.22289057</a>
+</div>
+      </div>
+      <div><p>L0 · Conceptual hypothesis</p><p>Prototype evidence needed</p></div>
+    </article>
+    
+    <article class="candidate" data-discipline="Energy systems" data-search="A Star-Inspired Framework for Transforming Nuclear Waste at the Source This systems proposal defines evaluation objectives. Public assessments can contextualize the architecture. The paper supplies no qualified inventory, validated comparative dataset or complete uncertainty budget. Quantitative environmental conclusions need specialist assessment and independent evidence.">
+      <div>
+        <p class="topic">Energy systems</p>
+        <h3><a href="assessments/#nuclear-waste">Nuclear Waste Framework</a></h3>
+        <div class="links"><a href="/white-papers.html#nuclear-waste" title="A Star-Inspired Framework for Transforming Nuclear Waste at the Source">Paper v1.0</a>
+<a href="https://doi.org/10.5281/zenodo.22066928">DOI 10.5281/zenodo.22066928</a>
+</div>
+      </div>
+      <div><p>L0 · Conceptual hypothesis</p><p>Specialist review required</p></div>
+    </article>
+    
+  </section>
+</div>
+<script type="module" src="core/catalogue.js"></script>
+</main>
+  <footer class="wrap">
+    <a href="./">Dharangutti Labs</a>
+    <a href="./methodology/">Methodology</a>
+    <a href="./assessments/">Assessments</a>
+    <a href="/white-papers.html">White Papers</a>
+    <a href="./registry.json">Registry JSON</a>
+  </footer>
+</body>
+</html>

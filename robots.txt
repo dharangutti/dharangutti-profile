@@ -1,0 +1,8 @@
+# robots.txt for www.dharangutti.in
+# Allow all search engines to crawl the site
+
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://www.dharangutti.in/sitemap.xml

@@ -1,0 +1,98 @@
+import { validate } from "./engine.js";
+
+export function configuration(study, inputs) {
+  return {
+    format: "dharangutti-labs/1",
+    experimentId: study.id,
+    modelVersion: study.modelVersion,
+    paperVersion: study.paperVersion,
+    manuscriptVersion: study.manuscriptVersion ?? null,
+    doi: study.doi,
+    inputs: { ...inputs },
+    units: Object.fromEntries(study.inputs.map((f) => [f.key, f.unit ?? "category"])),
+  };
+}
+
+export function parseConfig(study, text) {
+  const file = JSON.parse(text);
+  const expected = configuration(study, {});
+  for (const key of [
+    "format",
+    "experimentId",
+    "modelVersion",
+    "paperVersion",
+    "manuscriptVersion",
+    "doi",
+  ]) {
+    if (file?.[key] !== expected[key])
+      throw new Error("Incompatible " + key + ". Use a matching configuration.");
+  }
+  for (const [key, unit] of Object.entries(expected.units)) {
+    if (file.units?.[key] !== unit) throw new Error("Incompatible unit for " + key);
+  }
+  validate(study, file.inputs);
+  return file.inputs; // Never trust a result or module path from an imported file.
+}
+
+export function report(study, run) {
+  return {
+    ...configuration(study, run.inputs),
+    publication: study.publication,
+    evidence: study.modelType,
+    validation: study.validation,
+    physicalValidation: false,
+    assumptions: study.assumptions,
+    references: study.references,
+    limitations: study.limitations,
+    uncertainty: study.uncertainty,
+    outputs: study.outputs,
+    results: run.result,
+  };
+}
+
+export function csv(study, run) {
+  const { result, inputs } = run;
+  const rows = [
+    [
+      "Experiment",
+      "Model version",
+      "Paper version",
+      "DOI",
+      "Evidence",
+      "Section",
+      "Row",
+      "Variable",
+      "Value",
+      "Unit",
+    ],
+  ];
+  function add(section, row, label, value, unit) {
+    rows.push([
+      study.id,
+      study.modelVersion,
+      study.paperVersion,
+      study.doi,
+      study.modelType,
+      section,
+      row,
+      label,
+      value ?? "undefined",
+      unit,
+    ]);
+  }
+  for (const field of study.inputs)
+    add("Input", 1, field.label, inputs[field.key], field.unit ?? "category");
+  for (const field of study.outputs)
+    add("Output", 1, field.label, result.metrics[field.key], field.unit);
+  add("Interpretation", 1, "Outcome", result.interpretation, "");
+  add("Evidence", 1, "Limitations", study.limitations, "");
+  for (const table of [result.chart, ...result.tables]) {
+    table.rows.forEach((row, r) =>
+      row.forEach((value, i) => {
+        add(table.title, r + 1, table.columns[i], value, (i && table.unit) || "");
+      }),
+    );
+  }
+  const quote = (value) => '"' + String(value).replaceAll('"', '""') + '"';
+  return rows.map((row) => row.map(quote).join(",")).join("\r\n") + "\r\n";
+}

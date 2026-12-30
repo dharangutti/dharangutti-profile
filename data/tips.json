@@ -1,0 +1,82 @@
+[
+  {
+    "id": "tip-2025-10-25",
+    "title": "Avoid Flaky Tests with Explicit Waits",
+    "date": "2025-10-25",
+    "category": "Stability",
+    "explanation": "Replace arbitrary timeouts with explicit waits tied to UI state. This reduces flakiness and improves test resilience.",
+    "link": "https://testing.googleblog.com/2010/12/test-flakiness.html"
+  },
+  {
+    "id": "tip-2025-10-25",
+    "title": "Mock External APIs for Isolation",
+    "date": "2025-10-25",
+    "category": "Resilience",
+    "explanation": "Mocking third-party services ensures your tests run reliably even when external systems are down or slow.",
+    "link": "https://martinfowler.com/articles/mocksArentStubs.html"
+  },
+  {
+    "id": "tip-2025-10-25",
+    "title": "Name Tests by Intent, Not Implementation",
+    "date": "2025-10-25",
+    "category": "Clarity",
+    "explanation": "Use descriptive names like 'shouldShowErrorOnInvalidLogin' instead of 'testLoginFail'. This improves readability and debugging.",
+    "link": "https://docs.cypress.io/guides/references/best-practices"
+  },
+  {
+    "id": "tip-2025-10-25",
+    "title": "Validate Accessibility in UI Tests",
+    "date": "2025-10-25",
+    "category": "Accessibility",
+    "explanation": "Include checks for ARIA roles, keyboard navigation, and contrast ratios to ensure inclusive design is testable.",
+    "link": "https://www.deque.com/blog/automated-accessibility-testing/"
+  },
+  {
+    "id": "tip-2025-10-25",
+    "title": "Run Smoke Tests on Every Pull Request",
+    "date": "2025-10-25",
+    "category": "CI/CD",
+    "explanation": "Automate a fast, high-level test suite to catch regressions early in the development cycle.",
+    "link": "https://www.browserstack.com/guide/smoke-testing"
+  },
+  {
+  "id": "tip-2025-11-08",
+  "title": "Use Test Tags for Modular Execution",
+  "date": "2025-11-08",
+  "category": "Modularity",
+  "explanation": "Tag your tests by purpose—like @critical, @regression, @accessibility—to enable selective execution. This modular tagging allows faster feedback loops, targeted debugging, and dynamic suite composition in CI pipelines.",
+  "link": "https://docs.qameta.io/allure/#_test_tagging"
+  },
+  {
+  "id": "tip-2025-11-23",
+  "title": "Keep Tests Independent and Self-Contained",
+  "date": "2025-11-23",
+  "category": "Maintainability",
+  "explanation": "Design each test so it can run in isolation without relying on the state left behind by other tests. Independent tests reduce hidden coupling, simplify debugging, and make parallel execution safer. Reset environments or use setup/teardown hooks to ensure clean state management.",
+  "link": "https://xunit.net/docs/shared-context"
+},
+ {
+  "id": "tip-2025-11-29",
+  "title": "Prioritize Critical Paths in Regression Suites",
+  "date": "2025-11-29",
+  "category": "Risk Management",
+  "explanation": "Focus regression testing on business-critical workflows like checkout or login. This ensures that the most valuable user journeys are always validated first, reducing risk of high-impact failures.",
+  "link": "https://www.browserstack.com/guide/regression-testing"
+},
+  {
+  "id": "tip-2025-12-07",
+  "title": "Stabilize Your Suite with Consistent Setup/Teardown",
+  "date": "2025-12-07",
+  "category": "Maintainability & Stability",
+  "explanation": "A stable test framework depends on predictable environments. Flaky tests often arise when leftover state from previous runs contaminates the next. Use setup/teardown hooks to reset databases, caches, or UI state before and after each test. Keep test data deterministic, mock external dependencies, and ensure tests run in isolation so parallel execution doesn’t introduce hidden coupling. This disciplined reset strategy makes your suite easier to maintain, reduces debugging overhead, and ensures stability across CI/CD pipelines.",
+  "link": "https://xunit.net/docs/shared-context"
+},
+  {
+  "id": "tip-2026-01-03",
+  "title": "Manually Validate Automation Before Trusting It",
+  "date": "2026-01-03",
+  "category": "Foundations",
+  "explanation": "Automation is software that tests another software. Before relying on it, manually validate the automation framework itself—its locators, waits, data flows, and execution behavior. A trusted automation suite begins with verifying the tester before it tests the product.",
+  "link": "https://martinfowler.com/articles/nonDeterminism.html"
+}
+]
