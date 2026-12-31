@@ -40,6 +40,8 @@ test("built registry and paper navigation preserve version and analytics", async
     const record = await paper.locator(".zenodo-record").getAttribute("href");
     await paper.getByRole("link", { name: "Explore in Dharangutti Labs" }).click();
     await expect(page).toHaveURL("/labs/" + s.url);
+    // The worker can reveal the entire workbench above the return link after load.
+    await expect(page.locator("#feedback")).toHaveText("Baseline displayed.");
     await expect(page.getByRole("link", { name: "View on Zenodo" })).toHaveAttribute(
       "href",
       record,
