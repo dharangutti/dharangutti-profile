@@ -165,6 +165,17 @@ test("hypothesis matrix pairs each operational Lab with its own reference eviden
     );
     expect(misplaced, "misaligned findings at " + width).toEqual([]);
   }
+  // Enlarged text can leave too little space for even the two-column layout.
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  for (const width of [801, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    const overflow = await table.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow, "matrix overflow at 200% and " + width).toBeLessThanOrEqual(1);
+  }
+  const first = rows.first().locator("td a").first();
+  const status = await rows.first().locator(".matrix-status strong").boundingBox();
+  expect((await first.boundingBox()).y).toBeGreaterThanOrEqual(status.y + status.height - 1);
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
   await accessible(page);
   const udp = registry.comparisons.find((s) => s.id === "leo-download");
   await table.getByRole("link", { name: udp.matrix.evidence }).press("Enter");

@@ -222,7 +222,7 @@ main :target { scroll-margin-top:1rem }
 }
 
 /* Keep each model and its separate comparisons in a single Lab row. */
-.matrix { margin-block:2rem; padding-top:1.6rem; border-top:1px solid var(--line) }
+.matrix { container-type:inline-size; margin-block:2rem; padding-top:1.6rem; border-top:1px solid var(--line) }
 .matrix p { font-size:.94rem; margin-block:.65rem 1rem }
 .matrix table { text-align:left; font-size:.91rem; line-height:1.4 }
 .matrix table,.matrix thead,.matrix tbody { display:block }
@@ -239,7 +239,7 @@ main :target { scroll-margin-top:1rem }
 .matrix-status [data-status="Not supported"],.matrix-status [data-status="Inconclusive"] { color:#793b09; font-weight:600 }
 .matrix-status > *,.matrix-evidence a { padding-block:.18rem }
 .matrix .matrix-status,.matrix .matrix-evidence { padding-block:.37rem }
-@media(max-width:50rem) {
+@container (max-width:46rem) {
   /* Explicit table roles preserve header associations when columns reflow. */
   .matrix thead th:nth-child(-n+2) { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%) }
   .matrix tr { grid-template-columns:43% 57% }
@@ -247,4 +247,13 @@ main :target { scroll-margin-top:1rem }
   .matrix tbody th { padding-bottom:0; font-size:1.04rem }
   .matrix td:first-of-type { padding-block:.2rem; color:var(--muted) }
   .matrix .matrix-status,.matrix .matrix-evidence { grid-row:3 / span var(--tests) }
+}
+@container (max-width:17rem) {
+  /* At high text zoom, stack each finding directly below its status. */
+  .matrix thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .matrix tr { grid-template-columns:1fr }
+  .matrix .matrix-status,.matrix .matrix-evidence { display:contents }
+  .matrix-status > *,.matrix-evidence a { order:var(--pair,0); padding-inline:.25rem }
+  .matrix-status > * { padding-top:.6rem }
+  .matrix-evidence a { padding-bottom:.6rem }
 }
