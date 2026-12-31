@@ -220,3 +220,31 @@ main :target { scroll-margin-top:1rem }
   main :focus-visible { outline-color:Highlight }
   .scroll,.evidence,.conclusion { border:1px solid CanvasText }
 }
+
+/* Keep each model and its separate comparisons in a single Lab row. */
+.matrix { margin-block:2rem; padding-top:1.6rem; border-top:1px solid var(--line) }
+.matrix p { font-size:.94rem; margin-block:.65rem 1rem }
+.matrix table { text-align:left; font-size:.91rem; line-height:1.4 }
+.matrix table,.matrix thead,.matrix tbody { display:block }
+.matrix tr { display:grid; grid-template-columns:max(10rem,17%) 17% 28% 1fr; border-bottom:1px solid var(--line) }
+.matrix th,.matrix td { white-space:normal; padding:.55rem .65rem; border:0 }
+.matrix tbody th,.matrix td { grid-row:1 / span var(--tests) }
+.matrix tbody th { position:static }
+.matrix b { color:#164d82 }
+.matrix a { text-decoration:underline; text-underline-offset:.2em }
+.matrix a:hover { text-decoration-thickness:.15em }
+.matrix-status,.matrix-evidence { display:grid; grid-template-rows:subgrid }
+.matrix-status strong { color:#09594f; font-weight:620 }
+.matrix-status span { color:var(--text) }
+.matrix-status [data-status="Not supported"],.matrix-status [data-status="Inconclusive"] { color:#793b09; font-weight:600 }
+.matrix-status > *,.matrix-evidence a { padding-block:.18rem }
+.matrix .matrix-status,.matrix .matrix-evidence { padding-block:.37rem }
+@media(max-width:50rem) {
+  /* Explicit table roles preserve header associations when columns reflow. */
+  .matrix thead th:nth-child(-n+2) { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%) }
+  .matrix tr { grid-template-columns:43% 57% }
+  .matrix tbody th,.matrix td:first-of-type { grid-column:1 / -1; grid-row:auto }
+  .matrix tbody th { padding-bottom:0; font-size:1.04rem }
+  .matrix td:first-of-type { padding-block:.2rem; color:var(--muted) }
+  .matrix .matrix-status,.matrix .matrix-evidence { grid-row:3 / span var(--tests) }
+}

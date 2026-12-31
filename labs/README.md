@@ -42,6 +42,12 @@ The runner starts a local server for the built site if needed. Set `CHROMIUM_PAT
 - [The engine](core/engine.js) checks types, units through the configuration contract, supported ranges, model version, finite values and the benchmark cases. Model-specific constraints such as cut-in below cut-out run before producing results. The interface uses this engine for every execution. AURORA-LEO also uses a module worker for repeated subset searches, with the same calculation path on the main thread when workers are unavailable.
 - All calculations are deterministic and currently use no random numbers. A future stochastic model must define its generator and seed, include both in the configuration contract and add replay tests before release.
 
+### Hypothesis Validation Matrix
+
+The [matrix](index.html#hypothesis-matrix) uses the catalogue’s operational studies and groups operational comparisons by `labId`. Each experiment’s `matrix` fields contain a reviewed status and short link text. The link opens its own reference conclusion. Review these two fields against the hypothesis, benchmarks and reference conclusion when a study changes. The table does not interpret a visitor’s run or award maturity.
+
+Support means the specified relationship held in the reference cases, even when the predicted outcome was a loss. Component support is limited to the named comparison and test split. Use “Partially supported” for a mixed result within a single hypothesis, “Not supported” for a failed prediction and “Inconclusive” when the conclusion explicitly leaves the question open. Keep different hypotheses separate. A lower sample error alone does not establish a general advantage.
+
 ### Reproduction and exports
 
 Each page starts at its reference configuration. Run a change, compare any number of trials on that page, and use **Display run** to return to a previous result before exporting. Reset retains history. Clear runs retains only the baseline. Navigation and page reload discard in-memory history.

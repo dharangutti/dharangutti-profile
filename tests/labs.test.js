@@ -178,6 +178,62 @@ function near(actual, expected) {
   assert.ok(Math.abs(actual - expected) <= 1e-9, actual + " vs " + expected);
 }
 
+test("matrix findings distinguish model support from favourable outcomes", () => {
+  const labels = new Set([
+    "Supported within model",
+    "Partially supported",
+    "Empirically supported (component only)",
+    "Inconclusive",
+    "Not supported",
+  ]);
+  for (const s of [...registry.studies, ...registry.comparisons]) {
+    if (s.availability !== "Operational") {
+      assert.equal(s.matrix, undefined);
+      continue;
+    }
+    assert.ok(s.url && s.hypothesis && s.protocol.reference && s.benchmarks.length, s.id);
+    assert.ok(labels.has(s.matrix.status) && s.matrix.evidence.trim(), s.id);
+    if (!s.labId) assert.notEqual(s.matrix.status, "Empirically supported (component only)");
+  }
+
+  // The reference hypothesis predicts a deficit. A higher recovery case reverses it.
+  const vessel = labs.find((s) => s.id === "manta");
+  const [reference, higher] = vessel.benchmarks.map((b) => b.expected);
+  assert.ok(reference.margin < 0 && higher.margin > 0);
+  assert.equal(vessel.matrix.status, "Supported within model");
+  assert.match(vessel.matrix.evidence, /fall short of added energy costs/i);
+  const rotor = labs.find((s) => s.id === "ocean-energy");
+  assert.ok(rotor.benchmarks[1].expected.net < 0);
+  assert.match(rotor.matrix.evidence, /overpredicts/i);
+});
+
+test("matrix component verdicts follow the matched reference comparisons", () => {
+  const components = Object.fromEntries(registry.comparisons.map((c) => [c.id, c]));
+  // Candidate and control indices in each experiment's own benchmark record.
+  for (const [id, trial, control] of [
+    ["rvat-transfer", 0, 2],
+    ["leo-loss", 1, 0],
+    ["sofc-voltage", 0, 1],
+    ["alloy-hardness", 0, 1],
+    ["carbon-sampling", 0, 1],
+  ]) {
+    const s = components[id];
+    const a = s.benchmarks[trial].expected;
+    const b = s.benchmarks[control].expected;
+    assert.equal(a.count, b.count);
+    assert.ok(a.mae < b.mae, id);
+    assert.equal(s.matrix.status, "Empirically supported (component only)");
+  }
+  const latency = components["leo-rtt"];
+  assert.ok(latency.benchmarks[1].expected.mae > latency.benchmarks[0].expected.mae);
+  assert.equal(latency.matrix.status, "Not supported");
+  // A slightly lower sample error does not establish a general forecast advantage.
+  const udp = components["leo-download"];
+  assert.ok(udp.benchmarks[1].expected.mae < udp.benchmarks[0].expected.mae);
+  assert.match(udp.protocol.reference, /inconclusive/i);
+  assert.equal(udp.matrix.status, "Inconclusive");
+});
+
 test("combined input extremes respect resource bounds or fail before plotting", () => {
   for (const s of labs) {
     const extremes = s.inputs.map((f) => (f.options ? Object.keys(f.options) : [f.min, f.max]));
