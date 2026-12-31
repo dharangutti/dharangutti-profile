@@ -1,5 +1,6 @@
 import { calculate, defaults, verify } from "./engine.js";
 import { configuration, csv, parseConfig, report } from "./files.js";
+import { buildPackage } from "./package.js";
 import { element, format, plot, table } from "./presentation.js";
 
 const get = (id) => document.getElementById(id);
@@ -22,6 +23,7 @@ function compute(inputs) {
 
 function display(run) {
   current = run;
+  get("package-status").textContent = "";
   get("switcher").hidden = runs.length === 1;
   get("select-run").replaceChildren(...runs.map((r) => element("option", r.name)));
   get("select-run").selectedIndex = runs.indexOf(run);
@@ -39,7 +41,17 @@ function display(run) {
     summary.append(metric);
   }
   get("plot").replaceChildren(summary, plot(result.chart));
-  get("tables").replaceChildren(...result.tables.map(table));
+  get("tables").replaceChildren(
+    ...result.tables.map((data) => {
+      if (data.rows.length <= 10) return table(data);
+      const details = element("details");
+      details.append(
+        element("summary", data.title + " · " + data.rows.length + " runs"),
+        table(data),
+      );
+      return details;
+    }),
+  );
   const inputs = study.inputs.map((f) => [
     f.label + (f.unit ? " (" + f.unit + ")" : ""),
     ...runs.map((r) => f.options?.[r.inputs[f.key]] ?? r.inputs[f.key]),
@@ -123,6 +135,15 @@ get("file").onchange = async (event) => {
   }
 };
 
+function save(blob, run, kind, extension) {
+  const link = element("a");
+  link.href = URL.createObjectURL(blob);
+  link.download =
+    [study.id, study.modelVersion, run.name.replace(" ", "-"), kind].join("-") + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
 function download(kind) {
   const isCSV = kind === "csv";
   const data = isCSV
@@ -132,17 +153,26 @@ function download(kind) {
         null,
         2,
       );
-  const link = element("a");
-  link.href = URL.createObjectURL(
-    new Blob([data], { type: isCSV ? "text/csv;charset=utf-8" : "application/json" }),
-  );
-  link.download =
-    [study.id, study.modelVersion, current.name.replace(" ", "-"), kind].join("-") +
-    (isCSV ? ".csv" : ".json");
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  const type = isCSV ? "text/csv;charset=utf-8" : "application/json";
+  save(new Blob([data], { type }), current, kind, isCSV ? ".csv" : ".json");
 }
 for (const kind of ["config", "csv", "json"]) get(kind).onclick = () => download(kind);
+
+get("package").onclick = async () => {
+  const run = current;
+  const status = get("package-status");
+  get("package").disabled = true;
+  status.textContent = "Checking source files…";
+  try {
+    const blob = await buildPackage(study, run);
+    save(blob, run, "reproduce", ".tar");
+    status.textContent = "Package prepared for " + run.name + ".";
+  } catch (error) {
+    status.textContent = "Package unavailable. " + error.message;
+  } finally {
+    get("package").disabled = false;
+  }
+};
 
 try {
   // Offload the repeated subset searches. The other models use small, bounded sweeps.

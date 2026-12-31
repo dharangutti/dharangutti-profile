@@ -48,6 +48,8 @@ export function report(study, run) {
     hypothesis: study.hypothesis,
     maturity: study.maturity,
     evidence: study.modelType,
+    dataset: study.dataset,
+    sourceSha256: study.sourceSha256,
     validation: study.validation,
     physicalValidation: false,
     assumptions: study.assumptions,
@@ -100,6 +102,10 @@ export function csv(study, run) {
   if (study.manuscriptVersion)
     add("Evidence", 1, "Manuscript version", study.manuscriptVersion, "");
   add("Evidence", 1, "Limitations", study.limitations, "");
+  add("Evidence", 1, "Sensitivity and uncertainty", study.uncertainty, "");
+  for (const [key, value] of Object.entries(study.dataset))
+    add("Public evidence", 1, key, value, "");
+  study.assumptions.forEach((value, i) => add("Assumptions", i + 1, "Assumption", value, ""));
   for (const table of [result.chart, ...result.tables]) {
     table.rows.forEach((row, r) =>
       row.forEach((value, i) => {

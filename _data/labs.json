@@ -42,31 +42,20 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "The paper provides a reproducible bottleneck model. Orbital coverage, interference, handover and time-dependent congestion need geometry, traffic traces and measured terminal characteristics.",
-      "maturity": "L1",
-      "validation": "Benchmark verified",
-      "availability": "Operational",
-      "verification": {
-        "date": "2026-12-31",
-        "version": "1.1.0",
-        "sourceRevision": "a9b51fcae3983b7f38e67f553b65d4ddb8ab8c2c",
-        "scientific": "passed",
-        "reproducibility": "passed",
-        "accessibility": "passed",
-        "responsive": "passed",
-        "regression": "passed",
-        "documentation": "passed",
-        "browsers": ["chromium", "firefox", "webkit"]
-      },
+      "assessment": "The selected link set drives an L2 finite queue under prescribed interruptions. Orbital coverage, interference, handover and real congestion need geometry, synchronized traffic and measured terminal characteristics.",
+      "maturity": "L2",
+      "validation": "Unverified",
+      "availability": "Under development",
+      "verification": null,
       "url": "experiments/aurora-leo/",
-      "modelVersion": "1.1.0",
+      "modelVersion": "1.2.0",
       "tolerance": {
         "absolute": 0.000000001,
         "relative": 0.0000000001
       },
       "title": "Satellite link selection",
       "manuscriptVersion": "1.1",
-      "modelType": "Deterministic resource allocation",
+      "modelType": "Link allocation and fluid queue simulation",
       "question": "When does adding a satellite link reduce goodput?",
       "hypothesis": "At a shared bottleneck, increasing coordination overhead can make a smaller link set preferable even at saturated demand.",
       "procedure": "Compare the single link with the selected route. Scheduled throughput is the traffic admitted by the gateway before overhead. Goodput is the useful payload rate after overhead, conditional on all selected links being up. Change capacity, the power penalty or gateway assignment.",
@@ -74,14 +63,15 @@
         "Scheduled throughput Sₖ = min(C, Σ aᵢ) Mbps over the selected links. Goodput Rₖ = (1 − 0.02k) Sₖ Mbps. Terminal power Pₖ = 8 + 4k W. Pₖ / Rₖ gives µJ per delivered bit.",
         "Score Jₖ = Rₖ − λ(Pₖ − 12) Mbps. Enumerate the 15 nonempty subsets. Scores within 10⁻¹² Mbps tie, favouring fewer links, then the lower subset mask.",
         "Outage = q + (1 − q)pᵏ. Any-link availability = (1 − q)(1 − pᵏ). Convert both probabilities from percent to fractions. Gateway usage = 100 Sₖ / C percent.",
-        "Split scenario only. Replace the shared minimum with the sum of two minima, each capped at C/2. Links 1 and 3 use gateway A, links 2 and 4 use B. This is a hypothetical capacity constraint derived from §4."
+        "Split scenario only. Replace the shared minimum with the sum of two minima, each capped at C/2. Links 1 and 3 use gateway A, links 2 and 4 use B. This is a hypothetical capacity constraint derived from §4.",
+        "Each second, send the lesser of queued plus arriving payload and the service limit. Keep up to 60 Mbit of unsent payload and discard the excess. Arrivals = sent + dropped + final backlog."
       ],
       "assumptions": [
         "Paper assumptions from §§7–9. Four feasible links offer 40, 35, 25 and 15 Mbps. Access rates, 2% overhead per link and terminal power are hypothetical.",
         "Saturated demand, static rates and ideal balancing. Branch failures are independent given no common outage. One surviving branch meets the separate availability criterion. No duration or partial-service rate is specified.",
-        "Split routing holds total capacity fixed. There is no queue, failover or packet simulation."
+        "Split routing holds total capacity fixed. In a separate Lab simulation, start empty and offer 40 Mbit each second for 8 s. All selected links work at the conditional rate except during a prescribed blackout starting in second 3. The buffer holds 60 Mbit after service. There is no rerouting or retransmission."
       ],
-      "uncertainty": "Sweep the paper’s 10–140 Mbps range. Vary the common failure probability to test the outage floor. Probabilities are assumptions, with no fitted confidence interval.",
+      "uncertainty": "Sweep the paper’s 10–140 Mbps range. Vary the common failure probability to test the outage floor. Probabilities are assumptions, with no fitted confidence interval. Compare zero through three seconds of forced downtime. This hypothetical schedule replaces the failure probabilities even at 0% or 100%. It does not estimate expected service.",
       "limitations": "Availability is separate from the conditional rate. Multiplying the two would ignore reduced service when only some links survive. Policies use different link resources. The example cannot establish measured throughput, coverage or controller stability. The archive cites v1 and the manuscript identifies itself as v1.1.",
       "references": [
         "AURORA-LEO manuscript v1.1, pp. 5 and 8–10, equations 5–7, Table 2 and Figures 4–6.",
@@ -206,6 +196,21 @@
           "key": "outage4",
           "label": "Four-link outage",
           "unit": "%"
+        },
+        {
+          "key": "delivered",
+          "label": "Sent in 8 s with 2 s outage",
+          "unit": "Mbit"
+        },
+        {
+          "key": "discarded",
+          "label": "Dropped in 8 s with 2 s outage",
+          "unit": "Mbit"
+        },
+        {
+          "key": "backlog",
+          "label": "Final queue with 2 s outage",
+          "unit": "Mbit"
         }
       ],
       "benchmarks": [
@@ -273,9 +278,29 @@
             "outage4": 100
           },
           "derivation": "The top three access rates sum to 100. Removing 6% gives 94 Mbps conditional on all three links working. With q = 1, that condition never occurs."
+        },
+        {
+          "name": "Finite buffer during a two-second blackout",
+          "source": "Lab stress case using the two-link paper rate",
+          "inputs": {},
+          "expected": {
+            "delivered": 300,
+            "discarded": 20,
+            "backlog": 0
+          },
+          "derivation": "The interruption brings 80 Mbit to an empty 60 Mbit buffer. The next four seconds have 70.4 Mbit of spare service at 57.6 Mbps. Thus 20 Mbit overflow, the queue drains and 300 of 320 Mbit arrive at the destination."
         }
       ],
-      "cover": "satellites"
+      "cover": "satellites",
+      "dataset": {
+        "use": "Screened only",
+        "title": "LENS · A LEO Satellite Network Measurement Dataset",
+        "url": "https://github.com/clarkzjw/LENS",
+        "license": "Zenodo dataset files CC BY-SA 4.0. No data imported.",
+        "conditions": "End-to-end Starlink ping and IRTT measurements capture path conditions.",
+        "limits": "Path delay and loss do not identify the four simultaneous link capacities, gateway scheduling or joint terminal outages. No matched payload and power series is available here."
+      },
+      "sourceSha256": "9b9709ef22f1a6321cb1c957aa3cb0be701f0651608d0c88c286dc1d7c58b862"
     },
     {
       "id": "flux-logic",
@@ -295,24 +320,13 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "The v1 concept defines canonical states. The v2 addendum supplies threshold gates and a full adder. A physical device requires evidence on magnetic coupling, hysteresis, regeneration, fanout and thermal drift.",
+      "assessment": "The v1 concept defines canonical states. The v2 addendum supplies threshold gates and a full adder. A physical device requires evidence on magnetic coupling, hysteresis, regeneration, fanout and thermal drift. The drift bound remains an L2 circuit simulation. Timing and physical bit error rates are unknown.",
       "maturity": "L2",
-      "validation": "Benchmark verified",
-      "availability": "Operational",
-      "verification": {
-        "date": "2026-12-31",
-        "version": "1.1.0",
-        "sourceRevision": "a9b51fcae3983b7f38e67f553b65d4ddb8ab8c2c",
-        "scientific": "passed",
-        "reproducibility": "passed",
-        "accessibility": "passed",
-        "responsive": "passed",
-        "regression": "passed",
-        "documentation": "passed",
-        "browsers": ["chromium", "firefox", "webkit"]
-      },
+      "validation": "Unverified",
+      "availability": "Under development",
+      "verification": null,
       "url": "experiments/flux-logic/",
-      "modelVersion": "1.1.0",
+      "modelVersion": "1.2.0",
       "tolerance": {
         "absolute": 0.000000001,
         "relative": 0.0000000001
@@ -325,13 +339,14 @@
       "equations": [
         "Encode bit b as (1 + b)F. A threshold gate emits 1 if (2 + A + B)F ≥ T + drift, otherwise 0. Regenerate after every stage.",
         "NOT A = 1 − A. Invert AND and OR to obtain NAND and NOR. XOR = (A OR B) AND NOT(A AND B). Invert XOR for XNOR.",
-        "Sum = (A XOR B) XOR Cin. Carry = (AB OR ACin) OR BCin. Verify sum + 2 × carry = A + B + Cin."
+        "Sum = (A XOR B) XOR Cin. Carry = (AB OR ACin) OR BCin. Verify sum + 2 × carry = A + B + Cin.",
+        "Compare drift ≤ (2 + A + B) − T in F to preserve small steps above a switch."
       ],
       "assumptions": [
         "F is an abstract unit. The paper's strict design windows are 3F < T AND < 4F and 2F < T OR < 3F. The ≥ comparator still gives correct bits at the upper limits, but the guard margin is zero. At the lower limits it fires on an extra input level.",
         "All threshold gates share the same additive shift. The optional fault flips only the first regenerated XOR result in the sum path on every row. Inverters are ideal."
       ],
-      "uncertainty": "Sweep drift from −1F to +1F in 0.05F steps, including the configured drift and gate switching points. Each step counts errors among 24 gate outputs and eight adder rows. No physical error distribution is known.",
+      "uncertainty": "Sweep drift from −1F to +1F in 0.05F steps, including the configured drift and gate switching points. Each step counts errors among 24 gate outputs and eight adder rows. No physical error distribution is known. For a separate ±0.125 F stress interval clipped to [−1, 1], check the lower endpoint and each right endpoint cut by a switching point. The inclusive comparator keeps the same decision throughout each left-open, right-closed interval. Report the worst counts separately.",
       "limitations": "No magnetic field, switching delay, device noise, energy or security properties are inferred. The drift sweep is a stress test in abstract units.",
       "references": [
         "Flux Logic Computing v2.0, §§2–5, Tables 1–2 and §7 (subsections printed as 6.1–6.3), pp. 2–7.",
@@ -394,6 +409,18 @@
           "label": "Gate errors",
           "unit": "of 24",
           "exact": true
+        },
+        {
+          "key": "worstAdder",
+          "label": "Worst adder errors in drift interval",
+          "unit": "count",
+          "exact": true
+        },
+        {
+          "key": "worstGates",
+          "label": "Worst gate errors in drift interval",
+          "unit": "count",
+          "exact": true
         }
       ],
       "benchmarks": [
@@ -433,9 +460,32 @@
             "gateErrors": 10
           },
           "derivation": "AND now behaves like OR and OR is always 1. AND/NAND, OR/NOR and XOR/XNOR contribute 4, 2 and 4 errors. Sum and carry are always 1, matching only 1 + 1 + 1."
+        },
+        {
+          "name": "A correct endpoint with no upper guard margin",
+          "source": "Lab interval around the v2 comparator boundary",
+          "inputs": {
+            "drift": 0.5
+          },
+          "expected": {
+            "passed": 8,
+            "gateErrors": 0,
+            "worstAdder": 7,
+            "worstGates": 10
+          },
+          "derivation": "At +0.5 F the bits are correct. Above it AND is always zero, OR acts as AND and XOR is zero. Five wrong base gate outputs and their complements give ten errors. Only input 000 adds correctly."
         }
       ],
-      "cover": "magnet"
+      "cover": "magnet",
+      "dataset": {
+        "use": "Screened only",
+        "title": "Princeton MagNet · power magnetic materials",
+        "url": "https://github.com/PrincetonUniversity/magnet",
+        "license": "Repository code MIT. Data reuse terms unconfirmed. No data imported.",
+        "conditions": "Voltage and current waveforms under different excitations characterize material response and core loss.",
+        "limits": "There is no calibrated mapping from these measurements to abstract F, regenerated bits or full adder errors. Boolean truth tables are mathematical references."
+      },
+      "sourceSha256": "fba0dc958a2dbc867f386dfb248a7c4a76f9658d208f2623a0728f9f07a0cd40"
     },
     {
       "id": "camel",
@@ -455,24 +505,13 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "Both documents support electrical and facility accounting. Establishing mesh chemistry or adaptive cooling benefits needs matched workloads, metered auxiliaries, equal thermal states and controlled prototype comparisons.",
+      "assessment": "Both documents support electrical and facility accounting. Establishing mesh chemistry or adaptive cooling benefits needs matched workloads, metered auxiliaries, equal thermal states and controlled prototype comparisons. Keep the steady-state balance at L1 until time-resolved thermal loads and response laws are available.",
       "maturity": "L1",
-      "validation": "Benchmark verified",
-      "availability": "Operational",
-      "verification": {
-        "date": "2026-12-31",
-        "version": "1.1.0",
-        "sourceRevision": "a9b51fcae3983b7f38e67f553b65d4ddb8ab8c2c",
-        "scientific": "passed",
-        "reproducibility": "passed",
-        "accessibility": "passed",
-        "responsive": "passed",
-        "regression": "passed",
-        "documentation": "passed",
-        "browsers": ["chromium", "firefox", "webkit"]
-      },
+      "validation": "Unverified",
+      "availability": "Under development",
+      "verification": null,
       "url": "experiments/camel/",
-      "modelVersion": "1.1.0",
+      "modelVersion": "1.2.0",
       "tolerance": {
         "absolute": 0.000000001,
         "relative": 0.0000000001
@@ -485,14 +524,15 @@
       "equations": [
         "Facility energy = IT power × PUE × 24 h. Overhead = facility − IT energy. Assumed cooling electricity = overhead × cooling share. Reduction = 100 × (1 − scenario / reference) percent.",
         "Conductor current I = P / V. Loop loss = I² × (R in mΩ / 1000). Required supply = load + loss.",
-        "Net DC energy per kg = 12.2 kWh/kg × assumed net efficiency. Remaining energy = input − net DC. The separate 12 V × 10 A continuous target gives 120 W."
+        "Net DC energy per kg = 12.2 kWh/kg × assumed net efficiency. Remaining energy = input − net DC. The separate 12 V × 10 A continuous target gives 120 W.",
+        "At equal energy per useful unit, scenario work / reference work = scenario facility energy / reference facility energy. More work than this threshold lowers energy per unit for comparable output quality."
       ],
       "assumptions": [
         "Table 5 assumes equal service within each pair. The 1,000 kW reference and 800 kW AI scenario imply 25% more useful work per IT kWh in the scenario. This is an input assumption. PUE alone cannot establish work equivalence. Changing IT power also changes the implied IT efficiency.",
         "The cooling share is an illustrative fraction of non-IT electricity. It leaves total energy unchanged. Other overhead can include conversion losses and auxiliary equipment.",
         "The conductor, facility and one-kilogram conversion examples have independent boundaries. The supplement uses a gasoline-like lower heating value. Its 35% comparison is illustrative. The 60% solid oxide fuel cell (SOFC) reference is technology context."
       ],
-      "uncertainty": "Sweep reference PUE from 1 to 3 at fixed output. Contrast the assumed efficiencies with the reference cases. Without meter data, treat differences as scenario sensitivity.",
+      "uncertainty": "Sweep reference PUE from 1 to 3 at fixed output. Contrast the assumed efficiencies with the reference cases. Without meter data, treat differences as scenario sensitivity. Also vary scenario IT demand by ±10% at fixed PUE and assumed work, clipped to 1–2,000 kW. Daily saving decreases linearly with demand. The two endpoints bound this scenario.",
       "limitations": "No heat-transfer or battery dynamics are modelled. The share of overhead is not a measurement of cooling performance. Neither the efficiency nor the DC target has been demonstrated for the reactive mesh.",
       "references": [
         "CAMEL integrated paper, pp. 8–10, equation 2, Tables 3–5 and §10. Uptime Institute Global Data Center Survey 2025, p. 7, Fig. 2 [26] and Google fleet PUE [27] provide context only.",
@@ -627,6 +667,21 @@
           "key": "target",
           "label": "120 W target",
           "unit": "kWh/day"
+        },
+        {
+          "key": "minSaving",
+          "label": "Minimum saving at bounded IT demand",
+          "unit": "kWh/day"
+        },
+        {
+          "key": "maxSaving",
+          "label": "Maximum saving at bounded IT demand",
+          "unit": "kWh/day"
+        },
+        {
+          "key": "workParity",
+          "label": "Work for equal energy per unit",
+          "unit": "% of reference"
         }
       ],
       "benchmarks": [
@@ -676,9 +731,29 @@
             "change": 11.926605504587156
           },
           "derivation": "At the same assumed AI output the power difference is 1,090 − 960 = 130 kW. Saving 3,120 kWh over 24 h gives 11.9% after rounding."
+        },
+        {
+          "name": "IT demand and work equivalence",
+          "source": "Lab perturbation of the Table 5 AI pair",
+          "inputs": {},
+          "expected": {
+            "minSaving": 10656,
+            "maxSaving": 15264,
+            "workParity": 64
+          },
+          "derivation": "At 720 and 880 kW IT, 1.2 PUE gives 864 and 1,056 kW. Subtract each from 1,500 kW for 24 h. Nominal facility power is 960/1,500 of reference. Equal energy per unit would require 64% as much work."
         }
       ],
-      "cover": "camel"
+      "cover": "camel",
+      "dataset": {
+        "use": "Screened only",
+        "title": "Google PowerData 2019",
+        "url": "https://github.com/google/cluster-data/blob/master/PowerData2019.md",
+        "license": "CC BY 4.0. No data imported.",
+        "conditions": "Power utilization traces for 57 data-center power domains, including two on a medium-voltage design.",
+        "limits": "Domain power alone cannot establish matched useful work, whole-facility PUE, metered cooling and equal thermal conditions for the two architectures."
+      },
+      "sourceSha256": "0ddcc54349bb68c987ce4c65ab8fa1a6ba61f95ff630d3bff3a9ebe9a2b1ffb2"
     },
     {
       "id": "ocean-energy",
@@ -698,47 +773,40 @@
         "Public dataset analysis",
         "Architecture visualization"
       ],
-      "assessment": "Flow power and conversion bounds are tractable. A site study could use quality-controlled current records. Tether trajectories, wake interactions, fatigue and survival need coupled models and water trials.",
-      "maturity": "L1",
-      "validation": "Benchmark verified",
-      "availability": "Operational",
-      "verification": {
-        "date": "2026-12-31",
-        "version": "1.1.0",
-        "sourceRevision": "a9b51fcae3983b7f38e67f553b65d4ddb8ab8c2c",
-        "scientific": "passed",
-        "reproducibility": "passed",
-        "accessibility": "passed",
-        "responsive": "passed",
-        "regression": "passed",
-        "documentation": "passed",
-        "browsers": ["chromium", "firefox", "webkit"]
-      },
+      "assessment": "The L2 simulation tracks a stationary rotor through shutdown and restart. A different rotor tests only the assumed shaft coefficient. Comparable controller and electrical records are missing. Tether trajectories, fatigue and survival need coupled models and water trials.",
+      "maturity": "L2",
+      "validation": "Unverified",
+      "availability": "Under development",
+      "verification": null,
       "url": "experiments/ocean-energy/",
-      "modelVersion": "1.1.0",
+      "modelVersion": "1.2.0",
       "tolerance": {
         "absolute": 0.000000001,
         "relative": 0.0000000001
       },
       "title": "Ocean current energy limits",
-      "modelType": "Fixed-area reference rotor",
+      "modelType": "Stationary rotor and restart simulation",
       "question": "How does the operating window limit current-derived electricity?",
       "hypothesis": "The cubic rise in available flow power does not guarantee increasing net output when cut-out and auxiliary demand apply.",
       "procedure": "Compare constant current at several speeds with the same swept area. Change operating limits and losses, checking for shutdown or a net import.",
       "equations": [
         "Available flow power = ½ρAv³ / 1000 kW with ρ = 1,025 kg/m³. Speed is the undisturbed current at a stationary reference rotor.",
         "Inside [cut-in, cut-out), shaft power = flow × Cₚ. Outside, shaft power is zero. Cₚ ≤ 16/27 for an ideal unconfined actuator disc.",
-        "Gross power = shaft power × efficiency. Net = gross − continuous auxiliaries. Daily net energy = 24 h × net power."
+        "Gross power = shaft power × efficiency. Net = gross − continuous auxiliaries. Daily net energy = 24 h × net power.",
+        "Sum net kW × 1 h over six bins for each controller. While locked, gross power is zero.",
+        "For the independent active-rotor comparison, predict the same Cₚ at every tip speed ratio. Residual = predicted − observed. Bias is its mean, MAE the mean absolute residual and RMSE the square root of the mean squared residual."
       ],
       "assumptions": [
         "For the stationary reference, relative speed equals uniform undisturbed current. The paper's Appendix A gives density. Area, conversion factors and thresholds are hypothetical Lab inputs, separate from the proposed moving collector.",
-        "Availability is constant within the window. Monitoring remains powered while parked. Negative output is electricity drawn from elsewhere."
+        "The steady case runs throughout the operating window. Monitoring draws power even when parked. Negative output is electricity drawn from elsewhere.",
+        "The separate Lab sequence starts unlocked. Six hourly speeds are the selected speed, half speed, cut-out, selected speed twice and zero. Each hour at or above cut-out forces shutdown and blocks the next hour. Compare immediate restart under the same sequence. These are prescribed currents, not site observations."
       ],
-      "uncertainty": "Sweep 0–5 m/s in 0.05 m/s intervals plus the specified speed and both limits. The graph shows abrupt switching. The data table records the actual state at each limit. A day at fixed speed is not a site yield forecast.",
+      "uncertainty": "Sweep 0–5 m/s in 0.05 m/s intervals plus the specified speed and both limits. The graph shows abrupt switching. The data table records the actual state at each limit. A day at fixed speed is not a site yield forecast. The comparison gives each run equal weight. Reported expanded uncertainties belong to the tow experiment. No probability distribution, confidence band or independence between runs is assumed.",
       "limitations": "No independent speed multiplier, additional tether power or wave energy is credited. The stationary disc bound cannot validate the proposed moving collector or its 100× hypothesis.",
       "references": [
         "Seabed-Anchored Adaptive Ocean Energy Network, pp. 6–7, §§4.2–5.3 and Appendix A.",
-        "Burton et al., Wind Energy Handbook, 2nd ed., Wiley, 2011, chapter 3. Unconfined actuator disc momentum theory (Betz limit)."
+        "Burton et al., Wind Energy Handbook, 2nd ed., Wiley, 2011, chapter 3. Unconfined actuator disc momentum theory (Betz limit).",
+        "Bachant & Wosnik (2016), Energies 9, 73. DOI 10.3390/en9020073. Data processing in pyrvatrd/processing.py at the linked dataset revision."
       ],
       "inputs": [
         {
@@ -835,6 +903,31 @@
           "key": "daily",
           "label": "Steady-day energy",
           "unit": "kWh"
+        },
+        {
+          "key": "energy",
+          "label": "Six hours with restart delay",
+          "unit": "kWh"
+        },
+        {
+          "key": "control",
+          "label": "Six hours without delay",
+          "unit": "kWh"
+        },
+        {
+          "key": "bias",
+          "label": "Mean signed Cₚ error",
+          "unit": "dimensionless"
+        },
+        {
+          "key": "mae",
+          "label": "Mean absolute Cₚ error",
+          "unit": "dimensionless"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square Cₚ error",
+          "unit": "dimensionless"
         }
       ],
       "benchmarks": [
@@ -885,9 +978,44 @@
             "daily": 1550.4
           },
           "derivation": "Each square metre carries 4.1 kW at 2 m/s. At the ideal 16/27 fraction, the 27 m² disc extracts 16 × 4.1 kW. Subtract 1 kW continuously for auxiliaries."
+        },
+        {
+          "name": "Trip, restart and auxiliary demand",
+          "source": "Lab six-hour stress sequence",
+          "inputs": {
+            "auxiliary": 1
+          },
+          "expected": {
+            "energy": 21.88,
+            "control": 35
+          },
+          "derivation": "After a trip at 4 m/s, two full-speed bins and one half-speed bin generate (2 + 1/8) × 13.12 kWh. Immediate restart adds one full-speed bin. Both draw 6 kWh for auxiliaries."
+        },
+        {
+          "name": "Constant Cₚ discrepancy across 31 tow runs",
+          "source": "UNH-RVAT Perf-1.0.csv, all mean_cp values",
+          "inputs": {},
+          "expected": {
+            "bias": 0.2730623718132098,
+            "mae": 0.2730623718132098,
+            "rmse": 0.2888370455525839
+          },
+          "derivation": "The observed first and second raw moments are 0.1269376281867902 and 0.02497694143297759. All residuals are positive. Subtract the first moment from 0.4 for both means. RMSE² = 0.16 − 0.8 × first moment + second moment."
         }
       ],
-      "cover": "sea"
+      "cover": "sea",
+      "dataset": {
+        "use": "External component comparison only",
+        "title": "Bachant & Wosnik (2016) · UNH-RVAT Reynolds number dependence experiment, reduced dataset and processing code",
+        "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.0.csv",
+        "doi": "10.6084/m9.figshare.1286960.v5",
+        "license": "CC BY 4.0. All 31 runs retained in source order, including negative Cₚ. Only run, mean_tow_speed, mean_tsr, mean_cp and exp_unc_cp were extracted. Missing uncertainties for runs 27–30 remain undefined.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "UNH, spring 2014. A 1 m × 1 m cross-flow rotor was towed at nominal 1 m/s with varying tip speed ratio. Reported mean Cₚ averages tare-corrected torque × angular speed divided by kinetic flux using 1,000 kg/m³. The observations are derived from measurements.",
+        "limits": "Only the assumed active Cₚ is compared, independent of operating limits, seawater density and generator losses. The default 0.4 exceeds every observed value. No fitting was performed. Different geometry and tank conditions preclude validation of the proposed collector, controller or electrical yield.",
+        "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e"
+      },
+      "sourceSha256": "ec2d035bb44f03bf9a85b8bb2d2a34326cf1ffcf0c6fe0063c928c532023a08c"
     },
     {
       "id": "manta",
@@ -907,24 +1035,13 @@
         "Public dataset analysis",
         "Architecture visualization"
       ],
-      "assessment": "The working paper supplies mass, pumping and cost balances. Local assay time series could test sensitivity. Recovery, material loss, bycatch, hull resistance and capture of debris require matched sea trials.",
+      "assessment": "The working paper supplies mass, pumping and cost balances. Local assay time series could test sensitivity. Recovery, material loss, bycatch, hull resistance and capture of debris require matched sea trials. The L1 balance cannot predict fouling or depletion without cycle measurements.",
       "maturity": "L1",
-      "validation": "Benchmark verified",
-      "availability": "Operational",
-      "verification": {
-        "date": "2026-12-31",
-        "version": "1.1.0",
-        "sourceRevision": "a9b51fcae3983b7f38e67f553b65d4ddb8ab8c2c",
-        "scientific": "passed",
-        "reproducibility": "passed",
-        "accessibility": "passed",
-        "responsive": "passed",
-        "regression": "passed",
-        "documentation": "passed",
-        "browsers": ["chromium", "firefox", "webkit"]
-      },
+      "validation": "Unverified",
+      "availability": "Under development",
+      "verification": null,
       "url": "experiments/manta/",
-      "modelVersion": "1.1.0",
+      "modelVersion": "1.2.0",
       "tolerance": {
         "absolute": 0.000000001,
         "relative": 0.0000000001
@@ -946,7 +1063,7 @@
         "The daily vessel budget keeps the panels stowed. Towing power excludes hull resistance and drive losses and is never added to that budget.",
         "Fixed additional loads are 60 + 40 + 100 + 50 kWh per active day. Recovery is varied independently of pressure and flow."
       ],
-      "uncertainty": "Sweep recovery from 0 to 100% at fixed flow and pressure. Repeat with alternate concentrations and prices. A threshold above 100% is infeasible. At zero potential sales it is undefined.",
+      "uncertainty": "Sweep recovery from 0 to 100% at fixed flow and pressure. Repeat with alternate concentrations and prices. A threshold above 100% is infeasible. At zero potential sales it is undefined. Independently vary net recovery by ±5 percentage points and pressure by ±10 kPa within the input limits. Check all four corners. Nonnegative prices and tariffs make margin nondecreasing with recovery and nonincreasing with pressure. The bounds allow combinations that may be physically coupled.",
       "limitations": "Energy-only results exclude equipment, media, labour and other costs. The fee stress test uses allowances, not quotes. Commercial viability requires measured purity, operations and contracts. Apply habitat exclusions and verified local stop limits for bycatch and intake conditions. No safe operating envelope or debris yield is established.",
       "references": [
         "MANTA v1.1, pp. 3–5, §§7–12 and Table 1.",
@@ -1101,6 +1218,16 @@
           "key": "towing",
           "label": "Two-panel towing",
           "unit": "kW"
+        },
+        {
+          "key": "minMargin",
+          "label": "Minimum energy-only margin",
+          "unit": "USD/day"
+        },
+        {
+          "key": "maxMargin",
+          "label": "Maximum energy-only margin",
+          "unit": "USD/day"
         }
       ],
       "benchmarks": [
@@ -1164,9 +1291,28 @@
             "margin": -62.86309968253968
           },
           "derivation": "One hundredth of 3.8 kg is 38 g Li. At 5.32 kg carbonate per kg Li this yields 202.16 g equivalent. Sales at 9 USD/kg fall short of the full incremental energy cost, including the 250 kWh/day beyond pumping."
+        },
+        {
+          "name": "Joint pressure and recovery limits",
+          "source": "Lab bounds around the MANTA daily example",
+          "inputs": {},
+          "expected": {
+            "minMargin": -63.52184761904762,
+            "maxMargin": -29.454431746031748
+          },
+          "derivation": "The adverse corner recovers 0.19 kg at 60 kPa and the favourable one 0.57 kg at 40 kPa. Multiply kg by 5.32 × 9. Subtract 0.10 USD per kWh for both the fixed 250 kWh and pumping 20,000 m³ at 70% efficiency."
         }
       ],
-      "cover": "manta"
+      "cover": "manta",
+      "dataset": {
+        "use": "Published inputs only",
+        "title": "MANTA §§7–10 and references 5 and 8",
+        "url": "https://doi.org/10.5281/zenodo.25747766",
+        "license": "Source dataset terms unconfirmed. Only values already cited in the paper are used.",
+        "conditions": "The Duba Red Sea composition table gives a local mean. The USGS 2025 battery-grade carbonate price is an annual estimate. Neither is a vessel measurement.",
+        "limits": "There are no matched feed assays, measured product quality, pressure, flow and metered energy for this operating cycle. The mean and price cannot establish recovery or sales."
+      },
+      "sourceSha256": "7a85c1aedcdf15d85e00895ee23ee4f2b35a5a83e1ecb03524622723881baa86"
     },
     {
       "id": "engineering-metals",

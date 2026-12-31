@@ -16,6 +16,7 @@ description: "How Dharangutti Labs chooses models, verifies numerical results, c
     <p><strong>Maturity</strong> describes the evidence reached for the scoped study. Reviewers assign it independently of the number of runs. The broader device concept may remain at L0.</p>
     <p><strong>Validation</strong> describes checks on the model. “Benchmark verified” means independent calculations match within documented tolerances. Empirical comparison, independent computational reproduction and physical testing require separate evidence.</p>
     <p><strong>Availability</strong> describes whether the lab has passed release checks. Under-development models may be inspected during testing. A paper with only an assessment has no executable model here.</p>
+    <p>At L2 the simulation tracks a changing state or propagates decisions through a circuit. A sweep alone stays at L1. L3 requires comparable observed outputs for the stated system and conditions. Ocean Energy compares one assumption against a different rotor, so its restart simulation stays at L2. L4 requires documented reproduction by an independent team. L5 requires documented physical validation.</p>
   </section>
   <section id="reproduce">
     <h2>Reproduce an experiment</h2>
@@ -24,9 +25,10 @@ description: "How Dharangutti Labs chooses models, verifies numerical results, c
       <li>Change one parameter at a time. Choose <strong>Run experiment</strong> to add a run. Compare inputs and outputs with the baseline and inspect the complete sweep table.</li>
       <li>Choose <strong>Save configuration</strong> for inputs, <strong>Results JSON</strong> for the full record or <strong>Results CSV</strong> for tabular analysis. Keep a copy before leaving. Calculations stay in the page and no run is uploaded.</li>
       <li>Use <strong>Import JSON</strong> with either JSON export and the same model version. The lab recalculates from the inputs. Compare the numerical values at full precision. Use the corresponding source revision to reproduce retired versions.</li>
+      <li>Choose <strong>Reproducibility package</strong> to download the displayed run, source files, study record and expected results together. Extract the TAR into an empty folder. Review the files and run <code>node core/replay.mjs</code> from that folder with Node.js 24. It checks the benchmarks and compares the recomputed metrics, tables, chart and interpretation offline. A successful replay does not establish L4.</li>
       <li>Select <strong>Display run</strong> to reopen and export a previous result. <strong>Reset to baseline</strong> restores defaults and keeps earlier runs. <strong>Clear runs</strong> removes comparisons.</li>
     </ol>
-    <p>All current models are deterministic and require no random draws. The JSON record retains unrounded numbers. Small differences from printed tables can arise from rounding. Undefined ratios are labelled and exported as JSON null.</p>
+    <p>All current models are deterministic and require no random draws. The JSON record retains unrounded numbers. Small differences from printed tables can arise from rounding. Undefined ratios and missing measurement uncertainties are labelled and exported as JSON null. See the <a href="https://github.com/dharangutti/dharangutti-profile/blob/main/labs/README.md#scientific-change-log">scientific change log and prior versions</a>.</p>
   </section>
   <section>
     <h2>Interpreting an outcome</h2>

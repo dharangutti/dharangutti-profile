@@ -62,7 +62,7 @@ The absolute term is in the reported unit. Discrete states, counts and undefined
 
 | Study | Independent check | Limits and next evidence |
 | --- | --- | --- |
-| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and energy per bit | Static comparison only. Time-dependent routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
+| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and energy per bit | Static link selection and a prescribed queue. Adaptive routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
 | Flux Logic | Explicit Boolean tables and ordinary integer addition for all eight input vectors, with a separate injected parity fault | Abstract F units. Magnetic generation, detection, fanout and switching require device experiments. The archived v2 addendum follows the separate v1 concept. |
 | CAMEL | Match the two facility load pairs, use conductor voltage drop to check loss and reconcile input energy with residuals | Matched work is assumed. Cooling allocation, conversion and conductor cases are separate. The two documents share one v2 record. Reactive mesh output is hypothetical. |
 | Ocean Energy | Mass flow times kinetic energy per kilogram, cubic scaling, shaft bound and parked-state imports | Stationary reference rotor only. A moving kite and net recovery cycle require coupled hydrodynamics and measurements. |
@@ -112,3 +112,43 @@ The audit above sets the reference arithmetic. Preserve the papers' examples and
 | MANTA | Keep L1. Bound energy-only margins jointly over recovery and pressure. Their dependence, startup, fouling and sorbent lifetime lack measured parameters. | The paper's Duba mean and USGS price estimate are input context. Neither measures recovered product. Require co-located feed assays, mass recovered, quality, pressure, flow and metered energy over the same duty cycle. |
 
 No candidate supplies observed outputs for a complete proposed system. Freeze the empirical selection before comparing errors, use no fitted parameters and retain disagreements. Scenario bounds are deliberate perturbations without probability weights. A package replay is a software check. L4 needs a documented independent reproduction and L5 a documented physical experiment on the scoped system.
+
+## Scientific change log
+
+The numbers below identify model releases. The publications retain their own versions, licenses and DOIs. To replay older exports, build the indicated checkout in a separate directory. The importer rejects a version mismatch.
+
+- [1.0.0](https://github.com/dharangutti/dharangutti-profile/tree/5dcc3d3bd8b52a1ee0f946a5104852b09f3fe24a/labs) introduced the five bounded experiments.
+- [1.1.0](https://github.com/dharangutti/dharangutti-profile/tree/3cb09a25dd8923c47a41a20be7414208a00c569f/labs) separated conditional payload from availability, documented workload equivalence, preserved small signed differences and corrected switching plots. The 17 original benchmark cases remain in the registry.
+- 1.2.0 adds six benchmark cases, bounded stress scenarios, source packages and the external shaft comparison. All paper baselines and parameter ranges remain in force. No study reaches L3, L4 or L5.
+
+| Study | Scope and outcome at the reference settings |
+| --- | --- |
+| AURORA-LEO · L2 | The fluid queue carries backlog between seconds. A two-second interruption drops 20 of 320 Mbit. Three seconds drops 60 Mbit and leaves 7.2 Mbit queued at the horizon. An unfinished transfer is distinct from a loss. The prescribed service schedule is independent of the statistical outage calculation. |
+| Flux Logic · L2 | Compare on the drift axis to avoid rounding a step above the inclusive threshold back to equality. Nominal bits survive the ±0.125 F interval. Centering the interval at +0.5 F admits seven adder errors and ten gate errors despite a correct center. |
+| CAMEL · L1 | With the assumed equal service, the IT interval saves 10,656 to 15,264 kWh/day. At nominal power, delivering just 64% of reference work would erase the benefit per useful unit. Work and quality need direct measurement. |
+| Ocean Energy · L2 | The one-hour restart delay carries state between bins. It costs 13.12 kWh in the six-hour reference sequence. The separate coefficient comparison overpredicts every observed run at the default setting. Neither case estimates site yield. |
+| MANTA · L1 | Over the stated pressure and recovery bounds, the incremental energy-only margin ranges from −63.52 to −29.45 USD/day. At 36% nominal recovery the interval spans both signs. Commercial viability remains unresolved. |
+
+### Empirical comparison
+
+[Peter Bachant and Martin Wosnik, UNH-RVAT reduced data](https://doi.org/10.6084/m9.figshare.1286960.v5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We used the [pinned nominal 1 m/s performance series](https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.0.csv) to vary tip speed ratio while keeping the nominal tow speed fixed. The [processing source](https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/pyrvatrd/processing.py) defines the dimensionless instantaneous shaft coefficient and its mean. The extract keeps five columns and all 31 rows. Runs 27–30 have missing expanded uncertainties, encoded as null. No weighting, imputation, tuning, time averaging across runs or conversion to electrical power is applied.
+
+At Cₚ = 0.4 the mean signed error and MAE are both 0.27306237. RMSE is 0.28883705. The coefficient varies with tip speed ratio and is negative in run 0. A constant positive coefficient misses that behavior. Percentage errors would be unstable around zero. Geometry, confinement, controller and site conditions differ. This comparison tests transfer of a simplifying assumption only.
+
+Download the unmodified CSV from the pinned link to verify its SHA-256 and the extraction offline.
+
+```sh
+node tests/labs/check-unh.mjs /path/to/Perf-1.0.csv
+```
+
+### Offline reproduction
+
+Choose **Reproducibility package** on a displayed run over HTTPS or localhost. The site retrieves its own sources and checks the registry digest before creating a TAR. No input is transmitted. Extract into an empty folder, inspect the files and run the following from that folder with Node.js 24. No installation or network access is needed for replay.
+
+```sh
+node core/replay.mjs
+```
+
+The archive includes the selected registry record, configuration, expected output, calculation and validation code, the offline runner, instructions and applicable data. The runner verifies the reference cases, recalculates the saved inputs and checks all result fields including tables and charts. A discrepancy exits with a failure. The digest guards against accidental source mixing. It cannot authenticate an archive obtained from another party.
+
+When reviewing a new version, compute each model's sourceSha256 with sourceDigest on the ordered path-to-UTF-8-text mapping returned by sourcePaths in [package.js](core/package.js). The Node test reports the recomputed digest on mismatch. Review the source changes and the release checks before updating the pin. The browser tests download, extract and execute every model package using the system tar utility and Node.

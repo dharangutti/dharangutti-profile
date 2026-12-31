@@ -20,7 +20,7 @@ layout: labs
     <div class="evidence">
       <span>{{ study.maturity }} · {{ labs.maturity[study.maturity] }}</span>
       <span>{{ study.validation }}</span><span>{{ study.availability }}</span>
-      <strong>Model outputs only. No experimental validation.</strong>
+      <strong>No experimental validation of the proposed system.</strong>
     </div>
   </div>
   <p>{{ study.procedure }}</p>
@@ -59,12 +59,15 @@ layout: labs
       <p id="interpretation"></p>
       <div id="plot"></div>
       <div id="tables"></div>
+      {% if study.dataset.doi %}<p>Only the active shaft coefficient is compared with measurements from a different rotor. <a href="#dataset">See measurement conditions and limits</a>.</p>{% endif %}
       <div class="actions">
         <button id="config">Save configuration</button>
         <button id="json">Results JSON</button>
         <button id="csv">Results CSV</button>
+        <button id="package">Reproducibility package</button>
       </div>
-      <small>Exports use the displayed run. JSON results include assumptions and references.</small>
+      <small>Exports use the displayed run. Extract the TAR package and run <code>node core/replay.mjs</code> with Node.js 24. <a href="{{ page.root }}methodology/#reproduce">Reproduction guide</a></small>
+      <small id="package-status" role="status"></small>
     </section>
   </div>
   <section id="history" hidden>
@@ -85,6 +88,11 @@ layout: labs
     <ul>{% for assumption in study.assumptions %}<li>{{ assumption | escape }}</li>{% endfor %}</ul>
     <h3>Sensitivity and uncertainty</h3>
     <p>{{ study.uncertainty }}</p>
+    {% assign data = study.dataset %}
+    <h3 id="dataset">Public evidence · {{ data.use | escape }}</h3>
+    <p><a href="{{ data.url | escape }}">{{ data.title | escape }}</a>{% if data.doi %} · <a href="https://doi.org/{{ data.doi }}">DOI {{ data.doi }}</a>{% endif %}</p>
+    <p>{{ data.conditions | escape }} {{ data.limits | escape }}</p>
+    <p>{{ data.license | escape }}{% if data.licenseUrl %} <a href="{{ data.licenseUrl }}">License terms</a>{% endif %}</p>
     <h3>Limitations</h3>
     <p>{{ study.limitations }}</p>
     <h3>References</h3>

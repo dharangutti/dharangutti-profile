@@ -10,7 +10,7 @@ main, footer { overflow-wrap:anywhere }
 .wrap { width:min(100% - 5rem,70rem); margin-inline:auto }
 a,.text-button { color:var(--blue); text-underline-offset:.22em }
 a { text-decoration:none }
-a:hover,.text-button:hover,.reading a,main p a,#method a,#benchmarks a { text-decoration:underline }
+a:hover,.text-button:hover,.reading a,main p a,main small a,#method a,#benchmarks a { text-decoration:underline }
 :focus-visible { outline:3px solid #1877d6; outline-offset:3px; border-radius:.28rem }
 .skip { position:absolute; z-index:4; top:-5rem; left:1rem; padding:.7rem; background:white }
 .skip:focus { top:.5rem }

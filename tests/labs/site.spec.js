@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const registry = JSON.parse(readFileSync(new URL("../../_data/labs.json", import.meta.url)));
 const studies = registry.studies.filter((s) => s.url && s.availability === "Operational");
@@ -127,7 +129,7 @@ async function download(page, id) {
 for (const study of registry.studies.filter((s) => s.url)) {
   test(
     study.id + " baseline, scientific results, comparison, exports and replay",
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto("/labs/" + study.url);
@@ -135,6 +137,18 @@ for (const study of registry.studies.filter((s) => s.url)) {
       expect(JSON.parse(await page.locator("#study").textContent())).toEqual(study);
       await expect(page.locator(".evidence")).toContainText("No experimental validation");
       await expect(page.locator("#result-type")).toContainText(study.modelType);
+      await expect(page.locator("#dataset")).toContainText(study.dataset.use);
+      await expect(page.locator("#method")).toContainText(study.dataset.license);
+      await expect(page.getByRole("link", { name: study.dataset.title })).toHaveAttribute(
+        "href",
+        study.dataset.url,
+      );
+      if (study.id === "ocean-energy") {
+        await page.locator("#tables summary").press("Enter");
+        await expect(page.locator("#tables details tbody tr")).toHaveCount(31);
+        await expect(page.locator("#tables details tbody tr").last()).toContainText("Undefined");
+        await responsive(page, [320, 1280]);
+      }
       await expect(page.locator(".metrics dd")).toHaveCount(3);
       await page.locator("#plot summary").click();
       await expect(page.locator("#plot table")).toBeVisible();
@@ -151,6 +165,21 @@ for (const study of registry.studies.filter((s) => s.url)) {
       const config = await download(page, "config");
       expect(JSON.parse(config).inputs[field.key]).toBe(field.min);
       const report = JSON.parse(await download(page, "json"));
+      expect(report.dataset).toEqual(study.dataset);
+      const [archive] = await Promise.all([
+        page.waitForEvent("download", { timeout: 15000 }),
+        page.getByRole("button", { name: "Reproducibility package" }).press("Enter"),
+      ]);
+      expect(archive.suggestedFilename()).toContain(study.modelVersion + "-Run-1-reproduce.tar");
+      const cwd = testInfo.outputPath("replay");
+      mkdirSync(cwd, { recursive: true });
+      execFileSync("tar", ["-xf", await archive.path()], { cwd });
+      expect(JSON.parse(readFileSync(join(cwd, "config.json")))).toEqual(JSON.parse(config));
+      expect(JSON.parse(readFileSync(join(cwd, "expected.json")))).toEqual(report.results);
+      expect(
+        execFileSync(process.execPath, ["core/replay.mjs"], { cwd, encoding: "utf8" }),
+      ).toContain("replay passed");
+      await expect(page.locator("#package-status")).toContainText("prepared for Run 1");
       expect(report.physicalValidation).toBe(false);
       const chart = report.results.chart;
       const graphic = page.locator("#plot svg");
@@ -196,6 +225,16 @@ for (const study of registry.studies.filter((s) => s.url)) {
     },
   );
 }
+
+test("stale package source fails closed and keeps the displayed result", async ({ page }) => {
+  await page.goto("/labs/experiments/ocean-energy/");
+  await expect(page.getByText("Baseline displayed.")).toBeVisible();
+  await page.route("**/data/unh-rvat.js", (route) => route.fulfill({ body: "stale data" }));
+  await page.getByRole("button", { name: "Reproducibility package" }).click();
+  await expect(page.locator("#package-status")).toContainText("Source revision mismatch");
+  await expect(page.locator("#package")).toBeEnabled();
+  await expect(page.locator("#run-title")).toHaveText("Baseline");
+});
 
 test("Ocean Energy plots both exact switches and rejects a reversed window", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
