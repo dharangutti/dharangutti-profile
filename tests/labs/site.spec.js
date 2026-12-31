@@ -7,7 +7,6 @@ import { execFileSync, spawnSync } from "node:child_process";
 const registry = JSON.parse(readFileSync(new URL("../../_data/labs.json", import.meta.url)));
 const models = registry.studies.filter((s) => s.url);
 const studies = models.filter((s) => s.availability === "Operational");
-const paperButtons = ["aurora-leo", "flux-logic", "camel", "ocean-energy", "manta"];
 
 async function responsive(page, widths = [1280, 970, 768, 390, 320]) {
   for (const width of widths) {
@@ -58,18 +57,14 @@ test("built registry and paper navigation preserve version and analytics", async
   expect(await built.json()).toEqual(registry);
   await page.route("https://zenodo.org/**", (route) => route.abort());
   await page.goto("/white-papers.html");
-  await expect(page.locator(".open-lab")).toHaveCount(paperButtons.length);
+  await expect(page.locator(".open-lab")).toHaveCount(studies.length);
   await expect(page.locator(".paper-stats[data-zenodo-record]")).toHaveCount(10);
   for (const s of studies) {
     const paper = page.locator("#" + s.id);
     const record = await paper.locator(".zenodo-record").getAttribute("href");
-    if (paperButtons.includes(s.id)) {
-      await paper.getByRole("link", { name: "Explore in Dharangutti Labs" }).click();
-    } else {
-      await expect(paper.locator(".open-lab")).toHaveCount(0);
-      await page.goto("/labs/");
-      await page.getByRole("link", { name: "Open Lab for " + s.name }).click();
-    }
+    const explore = paper.getByRole("link", { name: "Explore Labs — " + s.name, exact: true });
+    await expect(explore).toHaveText("Explore Labs →");
+    await explore.click();
     await expect(page).toHaveURL("/labs/" + s.url);
     // The worker can reveal the entire workbench above the return link after load.
     await expect(page.locator("#feedback")).toHaveText("Baseline displayed.");
@@ -91,7 +86,11 @@ test("built registry and paper navigation preserve version and analytics", async
   await responsive(page);
   await page.locator('.library-nav a[href="#research-analytics"]').click();
   await expect(page.locator("#research-analytics")).toBeVisible();
-  await page.locator('.site-nav a[href="/labs/"]').click();
+  await expect(page.locator('.site-nav a[href="/labs/"]')).toBeVisible();
+  const labs = page.locator(".library-nav").getByRole("link", { name: "Labs", exact: true });
+  await expect(labs).toHaveAttribute("href", "/labs/");
+  await labs.click();
+  await expect(page).toHaveURL("/labs/");
   await expect(page.locator(".entry")).toHaveCount(studies.length);
 });
 
@@ -104,11 +103,20 @@ test("featured papers inherit only their own operational Lab links", async ({ pa
     const record = await card.locator("h3 a").getAttribute("href");
     const study = studies.find((s) => record === "https://doi.org/" + s.doi);
     const link = card.locator(".open-lab");
-    if (study && paperButtons.includes(study.id))
+    if (study) {
       await expect(link).toHaveJSProperty("pathname", "/labs/" + study.url);
-    else await expect(link).toHaveCount(0);
+      await expect(link).toHaveText("Explore Labs →");
+      await expect(link).toHaveAccessibleName("Explore Labs — " + study.name);
+    } else await expect(link).toHaveCount(0);
   }
   await responsive(page);
+  const dashboard = page.locator(".research-overview");
+  const labs = dashboard.locator('a[href="/labs/"]');
+  const comparisons = registry.comparisons.filter((c) => c.availability === "Operational");
+  await expect(labs).toHaveAccessibleName(`Labs ${studies.length + comparisons.length} interactive experiments`);
+  await expect(dashboard.locator(".analytics-link")).toBeVisible();
+  await labs.press("Enter");
+  await expect(page).toHaveURL("/labs/");
 });
 
 test("search, filter, clear, assessment routes and keyboard", async ({ page }) => {
@@ -141,7 +149,13 @@ test("search, filter, clear, assessment routes and keyboard", async ({ page }) =
 test("static reading and links survive without scripting", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
-  await page.goto("/labs/");
+  await page.goto("/");
+  await page.locator('.research-overview a[href="/labs/"]').click();
+  await expect(page).toHaveURL("/labs/");
+  await page.goto("/white-papers.html");
+  await expect(page.locator(".open-lab")).toHaveCount(studies.length);
+  await page.locator('.library-nav a[href="/labs/"]').click();
+  await expect(page).toHaveURL("/labs/");
   await expect(page.locator(".entry")).toHaveCount(studies.length);
   await page.locator(".entry-action a").first().click();
   await expect(page.locator("#method")).toBeVisible();

@@ -282,6 +282,7 @@ layout: null
       <nav class="library-nav" aria-label="Research sections">
         <a href="#publications" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Publications <span id="count"></span></a>
         <a href="#research-analytics" hidden><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Research analytics</a>
+        <a href="/labs/">{% include lab-icon.html %}Labs</a>
         <a class="zenodo" href="https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22Dharangutti%2C+Anup+Jayant%22" target="_blank" rel="noopener noreferrer">View on Zenodo <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
       </nav>
       <section id="publications" aria-label="Publications" tabindex="-1">
@@ -459,6 +460,7 @@ layout: null
                 <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.25094461" target="_blank" rel="noopener noreferrer">Engineering Metals Beyond Composition</a></h2>
                 <p class="question">How much can a metal’s properties change if we keep its composition fixed but rearrange its atoms?</p>
                 <div class="paper-actions">
+                  {% include lab-link.html id="engineering-metals" %}
                   <a class="read" href="/papers/Engineering_Metals_Beyond_Composition.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Engineering Metals Beyond Composition in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
                   <button class="toggle-abstract" type="button" hidden aria-controls="engineering-metals-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                   <a class="paper-download" href="/papers/Engineering_Metals_Beyond_Composition.pdf" download="Engineering_Metals_Beyond_Composition.pdf" type="application/pdf" aria-label="Download Engineering Metals Beyond Composition PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
@@ -541,6 +543,7 @@ layout: null
                 <h2><a class="paper-title" href="https://doi.org/10.5281/zenodo.22841760" target="_blank" rel="noopener noreferrer">Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries</a></h2>
                 <p class="question">Can overlapping instruments trace one continuous measurement from extreme ultraviolet light into soft X-rays?</p>
                 <div class="paper-actions">
+                  {% include lab-link.html id="electromagnetic-interrogation" %}
                   <a class="read" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" target="_blank" rel="noopener noreferrer" aria-label="Read PDF of Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries in a new tab"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Read PDF</a>
                   <button class="toggle-abstract" type="button" hidden aria-controls="electromagnetic-interrogation-abstract" aria-expanded="true">Abstract <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                   <a class="paper-download" href="/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" data-zenodo-download="https://zenodo.org/api/records/22841760/files/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf/content" download="Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf" type="application/pdf" aria-label="Download Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries PDF"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
