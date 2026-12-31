@@ -119,6 +119,58 @@ test("featured papers inherit only their own operational Lab links", async ({ pa
   await expect(page).toHaveURL("/labs/");
 });
 
+test("hypothesis matrix pairs each operational Lab with its own reference evidence", async ({ page }) => {
+  await page.goto("/labs/");
+  await page.getByRole("link", { name: "Validation matrix" }).press("Enter");
+  await expect(page).toHaveURL(/#hypothesis-matrix$/);
+  const table = page.getByRole("table", { name: "Hypothesis Validation Matrix" });
+  await expect(table.getByRole("columnheader")).toHaveText([
+    "Research", "Scientific Maturity", "Hypothesis Status", "Evidence",
+  ]);
+  await expect(table).toHaveAccessibleDescription(
+    /Validation applies only to the tested hypotheses and stated assumptions, not to the complete proposed technologies\./,
+  );
+  const rows = table.locator("tbody tr");
+  await expect(rows).toHaveCount(studies.length);
+  for (const [index, lab] of studies.entries()) {
+    const row = rows.nth(index);
+    const research = row.getByRole("rowheader").getByRole("link");
+    await expect(research).toHaveText(lab.name);
+    await expect(research).toHaveJSProperty("pathname", "/labs/" + lab.url);
+    const cells = row.getByRole("cell");
+    await expect(cells).toHaveCount(3);
+    await expect(cells.first()).toHaveText(lab.maturity + " · " + registry.maturity[lab.maturity]);
+    const evidence = cells.last().getByRole("link");
+    const experiments = [lab, ...registry.comparisons.filter(
+      (s) => s.labId === lab.id && s.availability === "Operational",
+    )];
+    await expect(evidence).toHaveCount(experiments.length);
+    for (const [i, study] of experiments.entries()) {
+      const link = evidence.nth(i);
+      await expect(link).toHaveText((i ? study.maturity + " · " : "") + study.matrix.evidence);
+      await expect(link).toHaveAccessibleDescription(study.matrix.status);
+      await expect(link).toHaveJSProperty("pathname", "/labs/" + study.url);
+      await expect(link).toHaveJSProperty("hash", "#reference");
+    }
+  }
+
+  // A wrapping finding must stay level with its status even on the narrowest screen.
+  for (const width of [1280, 801, 768, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    const misplaced = await table.locator("td a").evaluateAll((links) =>
+      links.filter((link) => {
+        const status = document.getElementById(link.getAttribute("aria-describedby"));
+        return Math.abs(status.getBoundingClientRect().top - link.getBoundingClientRect().top) > 1;
+      }).map((link) => link.textContent),
+    );
+    expect(misplaced, "misaligned findings at " + width).toEqual([]);
+  }
+  await accessible(page);
+  const udp = registry.comparisons.find((s) => s.id === "leo-download");
+  await table.getByRole("link", { name: udp.matrix.evidence }).press("Enter");
+  await expect(page.locator("#reference + p")).toHaveText(udp.protocol.reference);
+});
+
 test("search, filter, clear, assessment routes and keyboard", async ({ page }) => {
   await page.goto("/labs/");
   await page.keyboard.press("Tab");
@@ -157,6 +209,7 @@ test("static reading and links survive without scripting", async ({ browser, bas
   await page.locator('.library-nav a[href="/labs/"]').click();
   await expect(page).toHaveURL("/labs/");
   await expect(page.locator(".entry")).toHaveCount(studies.length);
+  await expect(page.locator("#hypothesis-matrix tbody tr")).toHaveCount(studies.length);
   await page.locator(".entry-action a").first().click();
   await expect(page.locator("#method")).toBeVisible();
   await expect(page.locator("#benchmarks article")).toHaveCount(studies[0].benchmarks.length);

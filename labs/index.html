@@ -4,6 +4,8 @@ root: "./"
 description: "Explore reproducible computational experiments alongside Anup Dharangutti’s engineering white papers. Compare model assumptions and inspect the calculations."
 ---
 {% assign labs = site.data.labs %}
+{% assign operational = labs.studies | where: "availability", "Operational" | where_exp: "lab", "lab.url" %}
+{% assign comparisons = labs.comparisons | where: "availability", "Operational" | where_exp: "component", "component.url" %}
 <section class="banner" aria-labelledby="title">
   <div class="wrap">
     <div class="introduction">
@@ -13,6 +15,7 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
       <nav aria-label="Research guides">
         <a href="methodology/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>Methodology</a>
         <a href="methodology/#reproduce"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 15a9 9 0 0 1-16 3l-2-3m0 6v-6h6"/></svg>Reproducibility</a>
+        <a href="#hypothesis-matrix"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg>Validation matrix</a>
       </nav>
     </div>
   </div>
@@ -32,7 +35,7 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
     </form>
   </div>
   <div class="filter-status" hidden><span role="status"></span><button class="text-button" type="button">Clear filters</button></div>
-  {% for item in labs.studies %}{% if item.url and item.availability == "Operational" %}
+  {% for item in operational %}
   <article class="entry" data-discipline="{{ item.discipline }}" data-search="{{ item.publication | escape }} {{ item.hypothesis | escape }}">
     <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-{{ item.cover }}"/></svg>
     <div>
@@ -40,7 +43,7 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
       <h3><a href="{{ item.url }}">{{ item.name }} <span>· {{ item.title }}</span></a></h3>
       <p>{{ item.question }}</p>
       <div class="links">{% include lab-paper.html paper=item %}
-        {% for component in labs.comparisons %}{% if component.labId == item.id and component.availability == "Operational" %}
+        {% for component in comparisons %}{% if component.labId == item.id %}
           <a href="{{ page.root }}{{ component.url }}">{{ component.maturity }} · {{ component.title | escape }}</a>
         {% endif %}{% endfor %}</div>
     </div>
@@ -50,7 +53,7 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
       <a class="primary open-lab" href="{{ item.url }}" aria-label="Open Lab for {{ item.name }}">Open Lab <span aria-hidden="true">→</span></a>
     </div>
   </article>
-  {% endif %}{% endfor %}
+  {% endfor %}
   <section class="pending">
     <h2>Further research</h2>
     <p>These publications have no operational Lab yet. <a href="assessments/">Review all publication assessments</a></p>
@@ -66,4 +69,40 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
     {% endunless %}{% endfor %}
   </section>
 </div>
+<section class="wrap matrix" id="hypothesis-matrix" aria-labelledby="matrix-heading">
+  <h2 id="matrix-heading">Hypothesis Validation Matrix</h2>
+  <p id="matrix-scope">Maturity refers to each Lab’s model. L3 links show separate component comparisons with published measurements.</p>
+  <table aria-labelledby="matrix-heading" aria-describedby="matrix-scope matrix-limit" role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Research</th>
+        <th scope="col" role="columnheader">Scientific Maturity</th>
+        <th scope="col" role="columnheader">Hypothesis Status</th>
+        <th scope="col" role="columnheader">Evidence</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for lab in operational %}
+      {% assign components = comparisons | where: "labId", lab.id %}
+      <tr role="row" style="--tests:{{ components.size | plus: 1 }}">
+        <th scope="row" role="rowheader"><a href="{{ lab.url }}">{{ lab.name | escape }}</a></th>
+        <td role="cell"><b>{{ lab.maturity }}</b> · {{ labs.maturity[lab.maturity] | escape }}</td>
+        <td role="cell" class="matrix-status">
+          <strong id="status-{{ lab.id }}" data-status="{{ lab.matrix.status | escape }}">{{ lab.matrix.status | escape }}</strong>
+          {% for component in components %}
+          <span id="status-{{ component.id }}" data-status="{{ component.matrix.status | escape }}">{{ component.matrix.status | escape }}</span>
+          {% endfor %}
+        </td>
+        <td role="cell" class="matrix-evidence">
+          <a href="{{ lab.url }}#reference" aria-describedby="status-{{ lab.id }}">{{ lab.matrix.evidence | escape }}</a>
+          {% for component in components %}
+          <a href="{{ component.url }}#reference" aria-describedby="status-{{ component.id }}">{{ component.maturity }} · {{ component.matrix.evidence | escape }}</a>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p id="matrix-limit">Validation applies only to the tested hypotheses and stated assumptions, not to the complete proposed technologies.</p>
+</section>
 <script type="module" src="core/catalogue.js"></script>

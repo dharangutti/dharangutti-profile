@@ -69,6 +69,10 @@
       "modelType": "Link allocation and fluid queue simulation",
       "question": "When does adding a satellite link reduce goodput?",
       "hypothesis": "At a shared bottleneck, increasing coordination overhead can make a smaller link set preferable even at saturated demand.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Two working links deliver more goodput than four at the shared cap"
+      },
       "procedure": "Compare the single link with the selected route. Scheduled throughput is the traffic admitted by the gateway before overhead. Goodput is the useful payload rate after overhead, conditional on all selected links being up. Change capacity, the power penalty or gateway assignment.",
       "equations": [
         "For k active links, aᵢ is each access rate and C is the downstream limit, both in Mbps. The power penalty λ has units Mbps/W. The branch and common failure probabilities are p and q.",
@@ -395,6 +399,10 @@
       "modelType": "Abstract circuit simulation",
       "question": "Which threshold shifts break a one-bit adder?",
       "hypothesis": "Canonical regeneration preserves Boolean addition inside both threshold windows. A flipped intermediate XOR bit can corrupt the sum despite correct individual gates.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Nominal sums match. A flipped XOR bit breaks all sums"
+      },
       "procedure": "Check every binary input combination at nominal settings, then inject a fault or vary drift. Compare the regenerated output with ordinary integer addition.",
       "equations": [
         "A, B and carry-in (Cin) are bits. F is an abstract flux unit, T is the gate threshold in F and AB denotes Boolean AND. Compare sums as integers.",
@@ -625,6 +633,10 @@
       "modelType": "Steady-state energy balance",
       "question": "How much of an assumed facility saving depends on the reference system?",
       "hypothesis": "For the assumed AI load pair, lowering reference PUE reduces the estimated saving. Reversal would require the scenario to draw more facility power than the reference.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Lower reference PUE cuts savings at assumed equal work"
+      },
       "procedure": "Assume the same useful work in 24 hours. For the AI example, match inference count, accuracy and latency or training quality. For the separate proof-of-work example, match accepted work at fixed algorithm and difficulty. Compare only within each pair. Vary reference PUE while holding the workload fixed.",
       "equations": [
         "PUE is dimensionless. For the separate DC loop, P is load power in watts, V is voltage in volts, I is current in amperes and R is loop resistance in milliohms.",
@@ -942,6 +954,10 @@
       "modelType": "Stationary rotor and restart simulation",
       "question": "How does the operating window limit current-derived electricity?",
       "hypothesis": "The cubic rise in available flow power does not guarantee increasing net output when cut-out and auxiliary demand apply.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Cut-out can require imports. The fixed coefficient overpredicts every tested tow run"
+      },
       "procedure": "Compare constant current at several speeds with the same swept area. Change operating limits and losses, checking for shutdown or a net import.",
       "equations": [
         "A is swept area (m²), v is current speed (m/s) and ρ is water density (kg/m³). Cₚ is the dimensionless shaft-to-flow power ratio when active. Tip speed ratio is blade-tip speed divided by flow speed.",
@@ -1255,6 +1271,10 @@
       "modelType": "Daily mass and energy balance",
       "question": "Can recovered lithium carbonate cover the added energy cost?",
       "hypothesis": "With the paper’s assumed 10% net recovery, gross sales fall short of incremental energy expenditure.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Sales fall short of added energy costs at reference recovery"
+      },
       "procedure": "Compare the cleanup-only vessel with the mineral circuit active. Vary net recovery and price. Check the energy threshold before interpreting the whole-vessel stress case.",
       "equations": [
         "C is lithium concentration, Q is circuit flow, t is daily pump time and Δp is pressure loss. In the separate towing case, ρ is water density, Cᴅ is the dimensionless drag coefficient, A is panel area and v is towing speed in m/s.",
@@ -1605,6 +1625,10 @@
       "modelType": "Hypothetical single-barrier simulation",
       "question": "How much of a metastable state survives 1,000 hours with one period of heating?",
       "hypothesis": "For a fixed barrier, extra time above 300 K reduces survival. Moving the same pulse changes the trajectory but leaves the final survival unchanged.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Heating reduces survival. The rounded barrier misses the target"
+      },
       "procedure": "Start with the entire population intact. Accumulate exposure over two constant-temperature stages, carrying the surviving fraction into the next stage. Compare with uninterrupted storage at 300 K.",
       "equations": [
         "Mean lifetime τ(T) = τ₀ exp(E_b / k_BT) in seconds. E_b is the barrier in eV, T is absolute temperature in K and k_B = 8.617333262145 × 10⁻⁵ eV/K.",
@@ -1865,6 +1889,10 @@
       ],
       "question": "Can gain correction remove an apparent disagreement when two modules also differ in energy alignment?",
       "hypothesis": "An ideal gain reference removes a multiplicative mismatch. A remaining energy offset produces the largest discrepancies near a steep response change.",
+      "matrix": {
+        "status": "Supported within model",
+        "evidence": "Gain correction cannot fix an energy offset"
+      },
       "procedure": "Start at index 0, every eighth index and the final point. Among gaps spanning at least four indices, choose the largest absolute endpoint change or widest eV interval. Round scores to 10 decimal places and break ties at lower energy. Acquire the even index nearest the index midpoint, preferring the lower one. Update the gaps and repeat.",
       "equations": [
         "Use 129 nominal energies from 96 to 104 eV in 0.0625 eV steps. The synthetic response is R(E) = 0.1 + 0.7 / [1 + exp((100 eV − E) / 0.14 eV)]. Module A gives R(E).",
@@ -2284,6 +2312,10 @@
       "modelType": "Held-out rotor comparison",
       "question": "How well does a measured shaft coefficient curve transfer to another tow speed?",
       "hypothesis": "At matched tip speed ratio, the 1.0 m/s curve predicts the same rotor’s mean coefficient more closely than the parent Lab’s constant 0.4 assumption, judged by MAE.",
+      "matrix": {
+        "status": "Empirically supported (component only)",
+        "evidence": "Rotor curve lowers error. Bias reverses with speed"
+      },
       "trace": "This comparison tests the parent rotor’s constant-coefficient simplification on UNH-RVAT. The proposed moving collector and its restart controller remain outside this test.",
       "procedure": "Use the nominal 1.0 m/s performance series as a fixed lookup curve. Test it separately at 0.8 and 1.2 m/s, keeping the original run order in the source extract and plotting by increasing planned ratio.",
       "equations": [
@@ -2496,6 +2528,10 @@
       "modelType": "Single-path temporal benchmark",
       "question": "Can the last sampled date predict mean ping round-trip time more accurately than an early-campaign average?",
       "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for mean ping round-trip time.",
+      "matrix": {
+        "status": "Not supported",
+        "evidence": "Previous-date latency forecast (higher error)"
+      },
       "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
       "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
       "equations": [
@@ -2668,6 +2704,10 @@
       "modelType": "Single-path temporal benchmark",
       "question": "Can the last sampled date predict ping packet loss more accurately than an early-campaign average?",
       "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for ping packet loss.",
+      "matrix": {
+        "status": "Empirically supported (component only)",
+        "evidence": "Previous-date packet loss forecast (lower sample error)"
+      },
       "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
       "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
       "equations": [
@@ -2840,6 +2880,10 @@
       "modelType": "Single-path temporal benchmark",
       "question": "Can the last sampled date predict reported UDP download rate more accurately than an early-campaign average?",
       "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for reported UDP download rate.",
+      "matrix": {
+        "status": "Inconclusive",
+        "evidence": "UDP download forecast (slight gain, limited sample)"
+      },
       "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
       "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
       "equations": [
@@ -3011,6 +3055,10 @@
       "modelType": "SOFC polarization comparison",
       "question": "How accurately can two straight-line models reconstruct a conventional fuel cell’s voltage at withheld currents?",
       "hypothesis": "Local interpolation between adjacent calibration points has lower mean absolute voltage error than a single endpoint line on the same sweep.",
+      "matrix": {
+        "status": "Empirically supported (component only)",
+        "evidence": "Local voltage fit lowers error within one sweep"
+      },
       "trace": "The CAMEL supplement uses solid oxide fuel cells as technology context. This test concerns loaded cell voltage only. The parent model’s conversion assumption and conductor example are separate.",
       "procedure": "Use the same standard gas flows and the 0–2.2 A current interval common to all three temperatures. Hold out odd tenths from 0.1 through 2.1 A. No measured voltage is synthesized.",
       "equations": [
@@ -3181,6 +3229,10 @@
       ],
       "question": "Can three early measurements predict later Brinell hardness of unloaded EN AW-2618A plates?",
       "hypothesis": "A single exponential approaching a fitted floor has lower mean absolute error than holding hardness at its 500 h value.",
+      "matrix": {
+        "status": "Empirically supported (component only)",
+        "evidence": "Hardness fit lowers error despite late overprediction"
+      },
       "trace": "This tests a property-level extension of single-barrier decay. A fitted rate at one temperature replaces the hypothetical barrier. Hardness is a separate observable.",
       "procedure": "Use the T61 reference and the 250 h and 500 h means to fit one decay per temperature. Predict every later plate in that series without refitting. Compare the two forecasts at identical times.",
       "equations": [
@@ -3425,6 +3477,10 @@
       ],
       "question": "At equal sampling budgets, does prioritizing contrast improve reconstruction of a measured carbon K-edge spectrum?",
       "hypothesis": "Choosing intervals by endpoint contrast reduces the mean absolute error on withheld absorbance values relative to choosing the widest energy gap.",
+      "matrix": {
+        "status": "Empirically supported (component only)",
+        "evidence": "Contrast sampling lowers error on the calcite split"
+      },
       "trace": "The same point-selection and interpolation code runs on one measured spectrum at a time. This isolates §8.2 sampling outside the proposed 70–200 eV demonstration. It cannot test two-module calibration.",
       "procedure": "Start at index 0, every eighth index and the final point. Among gaps spanning at least four indices, choose the largest absolute endpoint change or widest eV interval. Round scores to 10 decimal places and break ties at lower energy. Acquire the even index nearest the index midpoint, preferring the lower one. Update the gaps and repeat.",
       "equations": [
