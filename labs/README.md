@@ -62,13 +62,29 @@ The absolute term is in the reported unit. Discrete states, counts and undefined
 
 | Study | Independent check | Limits and next evidence |
 | --- | --- | --- |
-| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and power per bit | Static comparison only. Time-dependent routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
+| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and energy per bit | Static comparison only. Time-dependent routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
 | Flux Logic | Explicit Boolean tables and ordinary integer addition for all eight input vectors, with a separate injected parity fault | Abstract F units. Magnetic generation, detection, fanout and switching require device experiments. The archived v2 addendum follows the separate v1 concept. |
 | CAMEL | Match the two facility load pairs, use conductor voltage drop to check loss and reconcile input energy with residuals | Matched work is assumed. Cooling allocation, conversion and conductor cases are separate. The two documents share one v2 record. Reactive mesh output is hypothetical. |
 | Ocean Energy | Mass flow times kinetic energy per kilogram, cubic scaling, shaft bound and parked-state imports | Stationary reference rotor only. A moving kite and net recovery cycle require coupled hydrodynamics and measurements. |
 | MANTA | Hydraulic work in joules, recovered mass, additive costs and price thresholds | The reference case loses about USD 46.49/day on added energy alone. Even a positive margin excludes costs. Environmental controls, reliable recovery, cleanup productivity, contracts and sea trials remain open. |
 
 The [assessment page](assessments/index.html) covers the other eight publications and the evidence needed before adding models. Records for site-only PDFs use null for missing identifiers and unstated editions. An assessment does not imply the paper has a working lab.
+
+## Scientific audit of models 1.1.0
+
+The audit compared the five models with seven repository PDFs. The [registry](../_data/labs.json) records 17 benchmark cases with inputs, units, sources, derivations and tolerances. All five remain computational studies. The paper versions and research maturity levels are unchanged.
+
+| Study and source | Reproduction and correction |
+| --- | --- |
+| AURORA-LEO §§7–9 | Two links schedule 60 Mbps and deliver 57.6 Mbps of payload after overhead **if both links work**. Any-link availability is 98.01%. Neither figure measures sustained throughput. The model reports the scheduled rate separately and preserves very small availability near complete outages. |
+| Flux Logic v2, Tables 1–2 and §7 | All 24 nominal gate decisions and eight adder rows match. A −0.5 F shift causes ten gate errors and seven incorrect additions. A +0.5 F shift leaves the bits correct with zero upper guard margin. The graph shows discrete transitions. |
+| CAMEL Tables 3–5 and supplement §§5–6 | The assumed AI saving of 12,960 kWh/day comprises 4,800 IT and 8,160 overhead. At reference PUE 1.09 it falls to 3,120 kWh/day. The independent proof-of-work pair saves 4,272 kWh/day. Each pair assumes matched service. Rounding at equal energy no longer reports a spurious increase. |
+| Ocean Energy §4.2 and Appendix A | At 2 m/s through 10 m², 41 kW flows through the area. The assumed rotor and generator deliver 13.12 kW gross. Sampling the actual limits prevents a narrow operating window disappearing between 0.05 m/s samples. The left limits in the chart describe jumps, while table values use inclusive cut-in and exclusive cut-out. |
+| MANTA §§7–10 | At 10% recovery, USD 18.19/day in assumed sales falls short of USD 64.68/day in incremental energy. The 50% scenario leaves USD 26.29/day before other costs. Full recovery now preserves incoming mass exactly. Zero sales and zero cost have no unique recovery threshold. |
+
+Subtraction of like energy or currency amounts treats differences within eight times machine epsilon times the larger magnitude as round-off. The benchmark tolerances above are independent of this rule. Plots now position samples by their actual input values. The browser tests cover recalculation from both export types, mobile controls, keyboard navigation and accessible data tables.
+
+For exact replay of 1.0.0 files use the [previous source revision](https://github.com/dharangutti/dharangutti-profile/tree/5dcc3d3bd8b52a1ee0f946a5104852b09f3fe24a). The importer rejects mismatched model versions. To compare revisions, enter the same inputs in the new version and export a separate run.
 
 ## Adding or revising a model
 

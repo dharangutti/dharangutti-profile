@@ -16,7 +16,7 @@ export function validate(study, values) {
     const value = values[field.key];
     if (!Object.hasOwn(values, field.key)) throw new Error("Missing " + field.label);
     if (field.options) {
-      if (!Object.hasOwn(field.options, value) || typeof value !== "string")
+      if (typeof value !== "string" || !Object.hasOwn(field.options, value))
         throw new Error("Choose a valid option for " + field.label);
     } else if (
       !Number.isFinite(value) ||
@@ -37,11 +37,19 @@ export function calculate(study, model, values) {
   validate(study, values);
   const result = model.run({ ...values });
   const { metrics, chart, tables } = result;
-  for (const { key } of study.outputs) {
-    if (!Object.hasOwn(metrics, key) || !(metrics[key] === null || Number.isFinite(metrics[key])))
+  for (const { key, nullable, exact } of study.outputs) {
+    const value = metrics[key];
+    if (nullable && value === null) continue;
+    if (!Number.isFinite(value) || (exact && !Number.isInteger(value)))
       throw new Error("Undefined numerical result for " + key);
   }
-  for (const { columns, rows } of [chart, ...tables]) {
+  if (chart.rows.length < 2 || chart.rows.some((row, i) => i && row[0] <= chart.rows[i - 1][0]))
+    throw new Error("Sweep coordinates must increase.");
+  for (const row of [...chart.rows, ...(chart.leftLimits ?? [])]) {
+    if (row.length !== chart.columns.length || !row.every(Number.isFinite))
+      throw new Error("Invalid sweep data.");
+  }
+  for (const { columns, rows } of tables) {
     if (
       !rows.length ||
       rows.some(
@@ -65,9 +73,12 @@ export function verify(study, model) {
   for (const benchmark of study.benchmarks) {
     const params = { ...defaults(study), ...benchmark.inputs };
     const { metrics } = calculate(study, model, params);
-    for (const [key, expected] of Object.entries(benchmark.expected)) {
+    const checks = Object.entries(benchmark.expected);
+    if (!checks.length) throw new Error("Empty benchmark case.");
+    for (const [key, expected] of checks) {
       const actual = metrics[key];
       const output = study.outputs.find((o) => o.key === key);
+      if (!output) throw new Error("Unknown benchmark output " + key);
       const matches =
         actual === expected ||
         (!output.exact &&

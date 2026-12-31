@@ -26,7 +26,7 @@ function display(run) {
   get("select-run").replaceChildren(...runs.map((r) => element("option", r.name)));
   get("select-run").selectedIndex = runs.indexOf(run);
   const { result } = run;
-  get("result-type").textContent = study.modelType + " · hypothetical inputs";
+  get("result-type").textContent = study.modelType + " · scenario results";
   get("run-title").textContent = run.name;
   get("interpretation").textContent = result.interpretation;
   const summary = element("dl");

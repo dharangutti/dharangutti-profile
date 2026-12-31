@@ -1,4 +1,6 @@
-export const version = "1.0.0";
+import { difference, samples } from "../core/numeric.js";
+
+export const version = "1.1.0";
 export function run({
   concentration,
   flow,
@@ -11,26 +13,35 @@ export function run({
   speed,
 }) {
   const feed = (concentration * flow * hours) / 1000;
-  const lithium = (feed * recovery) / 100;
+  const lithium = feed * (recovery / 100);
   const carbonate = lithium * 5.32;
   const pump = (pressure * flow * hours) / ((3600 * pumpEfficiency) / 100);
   const cleanup = 12 * 80 + 24 * 10 + 80;
   const extra = pump + 60 + 40 + 100 + 50;
   const total = cleanup + extra;
   const addedCost = extra * tariff;
-  const sales = carbonate * price;
-  const maximum = feed * 5.32 * price;
-  const threshold = maximum > 0 ? (100 * addedCost) / maximum : null;
-  const margin = sales - addedCost;
+  const revenue = (r) => feed * (r / 100) * 5.32 * price;
+  const sales = revenue(recovery);
+  const maximum = revenue(100);
+  const threshold =
+    maximum === 0 ? null : difference(addedCost, maximum) === 0 ? 100 : (100 * addedCost) / maximum;
+  const margin = difference(sales, addedCost);
   const fee = total * tariff + 3000 + 1000 - sales;
   // Independent towing stress case. The daily budget has both panels stowed.
   const drag = (0.5 * 1025 * 1 * 2 * speed ** 2) / 1000;
-  const rows = Array.from({ length: 101 }, (_, r) => [
-    r,
-    (maximum * r) / 100,
-    addedCost,
-    (maximum * r) / 100 - addedCost,
-  ]);
+  const rows = samples(0, 100, 1, recovery).map((r) => {
+    const gross = revenue(r);
+    return [r, gross, addedCost, difference(gross, addedCost)];
+  });
+  let outcome;
+  if (threshold === null && addedCost === 0)
+    outcome = "Both potential sales and energy cost are zero. No unique threshold exists.";
+  else if (threshold === null)
+    outcome = "No recovery can cover the added energy cost at zero potential sales.";
+  else if (threshold > 100) outcome = "Even full recovery cannot cover incremental energy.";
+  else if (margin === 0) outcome = "Sales equal the added energy cost within numerical precision.";
+  else if (margin < 0) outcome = "Sales fall short of the additional energy cost.";
+  else outcome = "Sales cover the additional energy cost.";
   return {
     metrics: {
       lithium,
@@ -48,13 +59,7 @@ export function run({
       towing: 2 * drag * speed,
     },
     interpretation:
-      (threshold === null
-        ? "The recovery threshold is undefined at zero potential sales."
-        : threshold > 100
-          ? "Even full recovery cannot cover incremental energy."
-          : margin < 0
-            ? "Sales fall short of the additional energy cost."
-            : "Sales cover the additional energy cost.") +
+      outcome +
       " Commercial feasibility remains inconclusive. No debris capture rate or ecological safety is inferred.",
     chart: {
       title: "Recovery and incremental energy cost",
@@ -65,7 +70,7 @@ export function run({
     tables: [
       {
         title: "Daily energy with external panels stowed",
-        columns: ["Mode", "Energy (kWh)", "Energy cost (USD)"],
+        columns: ["Scope", "Energy (kWh/day)", "Energy cost (USD/day)"],
         rows: [
           ["Cleanup only", cleanup],
           ["Pump alone", pump],

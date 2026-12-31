@@ -57,11 +57,21 @@ export function plot(chart) {
     role: "img",
     "aria-label": caption.textContent + ". Values in the sweep table below.",
   });
-  const values = rows.flatMap((row) => row.slice(1));
+  // Regular samples can be interleaved with the exact controls and switching
+  // points. Plot their numeric abscissae, preserving discontinuities.
+  const limits = new Map(chart.leftLimits?.map((row) => [row[0], row]));
+  const points = rows.flatMap((row, index) => {
+    if (chart.stepAfter && index) return [[rows[index - 1][0], ...row.slice(1)], row];
+    const before = limits.get(row[0]);
+    return before && index ? [before, row] : [row];
+  });
+  const values = points.flatMap((row) => row.slice(1));
   const min = Math.min(0, ...values),
     max = Math.max(0, ...values);
   const y = (n) => 198 - (179 * (n - min)) / (max - min || 1);
-  const x = (i) => left + ((right - left) * i) / (rows.length - 1);
+  const start = rows[0][0],
+    end = rows.at(-1)[0];
+  const x = (n) => left + ((right - left) * (n - start)) / (end - start);
   for (let i = 0; i <= 4; i++) {
     const value = min + (i * (max - min || 1)) / 4;
     graphic.append(
@@ -72,10 +82,8 @@ export function plot(chart) {
         Number(value.toPrecision(4)),
       ),
     );
-    const index = Math.round(((rows.length - 1) * i) / 4);
-    graphic.append(
-      svg("text", { x: x(index), y: 216, "text-anchor": "middle" }, format(rows[index][0])),
-    );
+    const tick = start + ((end - start) * i) / 4;
+    graphic.append(svg("text", { x: x(tick), y: 216, "text-anchor": "middle" }, format(tick)));
   }
   graphic.append(
     svg("text", { x: (left + right) / 2, y: 238, "text-anchor": "middle" }, columns[0]),
@@ -88,10 +96,9 @@ export function plot(chart) {
     key.style.color = color;
     key.style.setProperty("--style", ["solid", "dashed", "dotted"][i]);
     legend.append(key);
-    const points = rows.map((row, j) => x(j) + "," + y(row[i + 1])).join(" ");
     graphic.append(
       svg("polyline", {
-        points,
+        points: points.map((row) => x(row[0]) + "," + y(row[i + 1])).join(" "),
         fill: "none",
         stroke: color,
         "stroke-width": 2.6,

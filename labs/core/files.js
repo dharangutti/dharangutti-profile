@@ -27,6 +27,13 @@ export function parseConfig(study, text) {
     if (file?.[key] !== expected[key])
       throw new Error("Incompatible " + key + ". Use a matching configuration.");
   }
+  if (
+    !file.units ||
+    typeof file.units !== "object" ||
+    Array.isArray(file.units) ||
+    Object.keys(file.units).length !== study.inputs.length
+  )
+    throw new Error("Incompatible units. Supply exactly one unit per parameter.");
   for (const [key, unit] of Object.entries(expected.units)) {
     if (file.units?.[key] !== unit) throw new Error("Incompatible unit for " + key);
   }
@@ -38,6 +45,8 @@ export function report(study, run) {
   return {
     ...configuration(study, run.inputs),
     publication: study.publication,
+    hypothesis: study.hypothesis,
+    maturity: study.maturity,
     evidence: study.modelType,
     validation: study.validation,
     physicalValidation: false,
@@ -85,6 +94,11 @@ export function csv(study, run) {
   for (const field of study.outputs)
     add("Output", 1, field.label, result.metrics[field.key], field.unit);
   add("Interpretation", 1, "Outcome", result.interpretation, "");
+  add("Evidence", 1, "Research maturity", study.maturity, "");
+  add("Evidence", 1, "Calculation check", study.validation, "");
+  add("Evidence", 1, "Physically validated", false, "");
+  if (study.manuscriptVersion)
+    add("Evidence", 1, "Manuscript version", study.manuscriptVersion, "");
   add("Evidence", 1, "Limitations", study.limitations, "");
   for (const table of [result.chart, ...result.tables]) {
     table.rows.forEach((row, r) =>

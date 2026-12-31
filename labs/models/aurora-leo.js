@@ -1,5 +1,7 @@
 // AURORA-LEO v1.1, equations 5–7. Rates in Mbps, power in W.
-export const version = "1.0.0";
+import { samples } from "../core/numeric.js";
+
+export const version = "1.1.0";
 const rates = [40, 35, 25, 15];
 
 function policies({ capacity, penalty, failure, common, route }) {
@@ -23,7 +25,11 @@ function policies({ capacity, penalty, failure, common, route }) {
     if (best[k - 1]?.scheduled >= scheduled) continue;
     const power = 8 + 4 * k;
     const goodput = (scheduled * (100 - 2 * k)) / 100;
-    const outage = common + (100 - common) * (failure / 100) ** k;
+    const p = failure / 100;
+    const outage = common + (100 - common) * p ** k;
+    // Factor 1 − p^k so rare availability survives near a 100% outage.
+    let success = (100 - failure) / 100;
+    for (let i = 1; i < k; i++) success = (100 - failure) / 100 + p * success;
     best[k - 1] = {
       links: links.join(" + "),
       k,
@@ -31,6 +37,7 @@ function policies({ capacity, penalty, failure, common, route }) {
       power,
       goodput,
       outage,
+      availability: (100 - common) * success,
       energy: power / goodput,
       usage: (100 * scheduled) / capacity,
       score: goodput - penalty * (power - 12),
@@ -43,9 +50,9 @@ function policies({ capacity, penalty, failure, common, route }) {
 
 export function run(input) {
   const { best, selected: s } = policies(input);
-  const rows = Array.from({ length: 131 }, (_, i) => {
-    const { best: fixed, selected } = policies({ ...input, capacity: i + 10 });
-    return [10 + i, fixed[0].goodput, fixed[3].goodput, selected.goodput];
+  const rows = samples(10, 140, 1, input.capacity).map((capacity) => {
+    const { best: fixed, selected } = policies({ ...input, capacity });
+    return [capacity, fixed[0].goodput, fixed[3].goodput, selected.goodput];
   });
   const gain = s.goodput - best[0].goodput;
   return {
@@ -55,7 +62,8 @@ export function run(input) {
       power: s.power,
       energy: s.energy,
       usage: s.usage,
-      availability: 100 - s.outage,
+      scheduled: s.scheduled,
+      availability: s.availability,
       gain,
       single: best[0].goodput,
       dual: best[1].goodput,
@@ -68,26 +76,39 @@ export function run(input) {
       (s.k === 1
         ? "The single link remains preferred or tied under this power penalty."
         : "Extra links improve the power-adjusted score under these assumptions.") +
-      " Availability is a separate any-branch calculation. It does not predict sustained goodput during outages.",
+      " Goodput is useful payload after overhead with all selected links up. " +
+      (s.availability === 0
+        ? "The outage model gives zero availability. This conditional rate cannot be delivered."
+        : "Any-link availability does not predict the time-averaged delivery rate."),
     chart: {
-      title: "Downstream capacity sweep",
+      title: "Conditional goodput vs downstream capacity",
       columns: ["Capacity (Mbps)", "Single", "Four links", "Selected"],
       unit: "Mbps",
       rows,
     },
     tables: [
       {
-        title: "Best route at each link count",
+        title: "Best route at each link count, before and after overhead",
         columns: [
-          "Links",
+          "Link IDs",
           "Goodput (Mbps)",
           "Usage (%)",
           "Power (W)",
           "µJ/bit",
           "Outage (%)",
           "Score (Mbps)",
+          "Scheduled (Mbps)",
         ],
-        rows: best.map((p) => [p.links, p.goodput, p.usage, p.power, p.energy, p.outage, p.score]),
+        rows: best.map((p) => [
+          p.links,
+          p.goodput,
+          p.usage,
+          p.power,
+          p.energy,
+          p.outage,
+          p.score,
+          p.scheduled,
+        ]),
       },
     ],
   };

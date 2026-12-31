@@ -40,7 +40,10 @@ test("built registry and paper navigation preserve version and analytics", async
     const record = await paper.locator(".zenodo-record").getAttribute("href");
     await paper.getByRole("link", { name: "Explore in Dharangutti Labs" }).click();
     await expect(page).toHaveURL("/labs/" + s.url);
-    await expect(page.getByRole("link", { name: "View on Zenodo" })).toHaveAttribute("href", record);
+    await expect(page.getByRole("link", { name: "View on Zenodo" })).toHaveAttribute(
+      "href",
+      record,
+    );
     const read = page.getByRole("link", { name: "Read Research Paper" });
     await expect(read).toHaveAttribute("href", s.documents[0]);
     for (const file of s.documents) {
@@ -108,7 +111,7 @@ test("static reading and links survive without scripting", async ({ browser, bas
   await expect(page.locator(".entry")).toHaveCount(5);
   await page.locator(".entry-action a").first().click();
   await expect(page.locator("#method")).toBeVisible();
-  await expect(page.locator("#benchmarks article")).toHaveCount(3);
+  await expect(page.locator("#benchmarks article")).toHaveCount(studies[0].benchmarks.length);
   await expect(page.locator(".workbench")).toBeHidden();
   await context.close();
 });
@@ -118,7 +121,8 @@ async function download(page, id) {
   return readFileSync(await file.path(), "utf8");
 }
 
-for (const study of studies) {
+// Exercise candidate models at their direct URLs before their catalogue links go live.
+for (const study of registry.studies.filter((s) => s.url)) {
   test(
     study.id + " baseline, scientific results, comparison, exports and replay",
     async ({ page }) => {
@@ -127,6 +131,8 @@ for (const study of studies) {
       await page.goto("/labs/" + study.url);
       await expect(page.getByText("Baseline displayed.")).toBeVisible();
       expect(JSON.parse(await page.locator("#study").textContent())).toEqual(study);
+      await expect(page.locator(".evidence")).toContainText("No experimental validation");
+      await expect(page.locator("#result-type")).toContainText(study.modelType);
       await expect(page.locator(".metrics dd")).toHaveCount(3);
       await page.locator("#plot summary").click();
       await expect(page.locator("#plot table")).toBeVisible();
@@ -144,28 +150,39 @@ for (const study of studies) {
       expect(JSON.parse(config).inputs[field.key]).toBe(field.min);
       const report = JSON.parse(await download(page, "json"));
       expect(report.physicalValidation).toBe(false);
+      const chart = report.results.chart;
+      const graphic = page.locator("#plot svg");
+      await expect(graphic).toHaveAccessibleName(new RegExp(chart.title));
+      await expect(graphic.locator("polyline")).toHaveCount(chart.columns.length - 1);
+      await expect(page.locator("#plot tbody tr")).toHaveCount(chart.rows.length);
+      for (const line of await graphic.locator("polyline").all()) {
+        expect(await line.getAttribute("points")).not.toMatch(/NaN|Infinity/);
+      }
       expect(await download(page, "csv")).toContain(study.modelVersion);
       await page.getByText("Reset to baseline").click();
       await expect(input).toHaveValue(String(field.default));
-      await page
-        .locator("#file")
-        .setInputFiles({
-          name: "run.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(config),
-        });
+      await page.locator("#file").setInputFiles({
+        name: "run.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(config),
+      });
       await expect(page.locator("#run-title")).toHaveText("Run 2");
       expect(JSON.parse(await download(page, "json")).results).toEqual(report.results);
-      await expect(page.locator("#comparison thead th")).toHaveCount(4);
-      await page
-        .locator("#file")
-        .setInputFiles({
-          name: "wrong.json",
-          mimeType: "application/json",
-          buffer: Buffer.from("{}"),
-        });
+      await page.locator("#file").setInputFiles({
+        name: "report.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify({ ...report, results: {} })),
+      });
+      await expect(page.locator("#run-title")).toHaveText("Run 3");
+      expect(JSON.parse(await download(page, "json")).results).toEqual(report.results);
+      await expect(page.locator("#comparison thead th")).toHaveCount(5);
+      await page.locator("#file").setInputFiles({
+        name: "wrong.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("{}"),
+      });
       await expect(page.locator("#feedback")).toContainText("Incompatible");
-      await expect(page.locator("#run-title")).toHaveText("Run 2");
+      await expect(page.locator("#run-title")).toHaveText("Run 3");
       await page.locator("#select-run").selectOption("Baseline");
       await expect(input).toHaveValue(String(field.default));
       await page.locator("#select-run").selectOption("Run 1");
@@ -177,3 +194,32 @@ for (const study of studies) {
     },
   );
 }
+
+test("Ocean Energy plots both exact switches and rejects a reversed window", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/labs/experiments/ocean-energy/");
+  await expect(page.getByText("Baseline displayed.")).toBeVisible();
+  await page.locator("#param-cutIn").fill("2.012");
+  await page.locator("#param-cutOut").fill("2");
+  await page.getByText("Run experiment").click();
+  await expect(page.locator("#feedback")).toContainText("Cut-in speed");
+  await expect(page.locator("#run-title")).toHaveText("Baseline");
+  await page.locator("#param-cutOut").fill("2.022");
+  await page.locator("#param-speed").fill("2.017");
+  await page.getByText("Run experiment").click();
+  await expect(page.locator("#run-title")).toBeFocused();
+  const points = await page
+    .locator("#plot polyline")
+    .nth(1)
+    .evaluate((line) => Array.from(line.points, (point) => [point.x, point.y]));
+  const switches = points.filter(
+    ([x, y], i) => i && x === points[i - 1][0] && y !== points[i - 1][1],
+  );
+  expect(switches).toHaveLength(2);
+  const span = points.at(-1)[0] - points[0][0];
+  expect((switches[1][0] - switches[0][0]) / span).toBeCloseTo(0.01 / 5, 5);
+  await page.locator("#plot summary").press("Enter");
+  await expect(page.locator("#plot table")).toBeVisible();
+  await responsive(page, [320, 1280]);
+  await expect(page.locator("#plot table")).toBeVisible();
+});
