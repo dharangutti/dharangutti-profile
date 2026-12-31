@@ -4,7 +4,7 @@ import test from "node:test";
 import { JSDOM } from "jsdom";
 
 const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
-const html = read("index.html").replace(/^---[\s\S]*?---\n/, "");
+const html = read("index.html").replace(/^---[\s\S]*?---\r?\n/, "");
 const script = read("assets/js/home-papers.js");
 const accessScript = read("assets/js/zenodo-access.js");
 const archive = read("white-papers.html");

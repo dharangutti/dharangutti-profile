@@ -9,11 +9,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Building and checking the current publishing source only require read access.
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -24,10 +23,15 @@ concurrency:
 jobs:
   # Build job
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      build_type: ${{ steps.source.outputs.build_type }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Build with Jekyll
@@ -35,11 +39,25 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      # Preserve branch publishing until Pages is explicitly switched to Actions.
+      - name: Check Pages publishing source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          echo "Pages build type is $build_type"
+          echo "build_type=$build_type" >> "$GITHUB_OUTPUT"
       - name: Upload artifact
+        if: steps.source.outputs.build_type == 'workflow'
         uses: actions/upload-pages-artifact@v3
 
   # Deployment job
   deploy:
+    if: needs.build.outputs.build_type == 'workflow'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
