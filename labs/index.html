@@ -90,13 +90,13 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
         <td role="cell" class="matrix-status">
           <strong id="status-{{ lab.id }}" data-status="{{ lab.matrix.status | escape }}">{{ lab.matrix.status | escape }}</strong>
           {% for component in components %}
-          <span id="status-{{ component.id }}" data-status="{{ component.matrix.status | escape }}">{{ component.matrix.status | escape }}</span>
+          <span style="--pair:{{ forloop.index }}" id="status-{{ component.id }}" data-status="{{ component.matrix.status | escape }}">{{ component.matrix.status | escape }}</span>
           {% endfor %}
         </td>
         <td role="cell" class="matrix-evidence">
           <a href="{{ lab.url }}#reference" aria-describedby="status-{{ lab.id }}">{{ lab.matrix.evidence | escape }}</a>
           {% for component in components %}
-          <a href="{{ component.url }}#reference" aria-describedby="status-{{ component.id }}">{{ component.maturity }} · {{ component.matrix.evidence | escape }}</a>
+          <a style="--pair:{{ forloop.index }}" href="{{ component.url }}#reference" aria-describedby="status-{{ component.id }}">{{ component.maturity }} · {{ component.matrix.evidence | escape }}</a>
           {% endfor %}
         </td>
       </tr>
