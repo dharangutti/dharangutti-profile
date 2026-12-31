@@ -30,7 +30,7 @@ test("registry covers every library record, release DOI, edition and local PDF",
       .sort(),
   );
   assert.equal(new Set(labs.map((s) => s.url)).size, labs.length);
-  assert.equal(labs.length, 5);
+  assert.equal(labs.length, 7);
   for (const s of registry.studies) {
     const item = doc.getElementById(s.id);
     assert.equal(item.querySelector(".paper-title").textContent, s.publication);
@@ -56,7 +56,11 @@ test("registry covers every library record, release DOI, edition and local PDF",
     );
     assert.ok(registry.maturity[s.maturity] && s.availability && s.validation);
     const tag = '{% include lab-link.html id="' + s.id + '" %}';
-    assert.equal(item.textContent.includes(tag), Boolean(s.url));
+    // Only the five existing publication cards embed a reciprocal Lab button.
+    const existingLink = ["aurora-leo", "flux-logic", "camel", "ocean-energy", "manta"].includes(
+      s.id,
+    );
+    assert.equal(item.textContent.includes(tag), existingLink);
     if (s.url) assert.ok(read("labs/" + s.url + "index.html").includes("study: " + s.id));
     if (s.availability === "Operational") {
       assert.ok(s.url);
@@ -134,10 +138,7 @@ for (const s of labs) {
     const record = { inputs: input, result: run(input) };
     const json = report(s, record);
     assert.equal(json.hypothesis, s.hypothesis);
-    assert.equal(
-      json.maturity,
-      ["aurora-leo", "flux-logic", "ocean-energy"].includes(s.id) ? "L2" : "L1",
-    );
+    assert.equal(json.maturity, ["camel", "manta"].includes(s.id) ? "L1" : "L2");
     assert.equal(json.physicalValidation, false);
     assert.deepEqual(JSON.parse(JSON.stringify(json)).results, record.result);
     json.results.metrics = {}; // Imported files cannot substitute results for computation.
@@ -157,7 +158,7 @@ for (const s of labs) {
     const units = { ...json.units, extraneous: "W" };
     assert.throws(() => parseConfig(s, JSON.stringify({ ...json, units })), /units/);
     assert.throws(
-      () => parseConfig(s, JSON.stringify({ ...json, modelVersion: "1.0.0" })),
+      () => parseConfig(s, JSON.stringify({ ...json, modelVersion: "0.0.0" })),
       /modelVersion/,
     );
     const content = csv(s, { inputs: input, result: run(input) });
@@ -211,6 +212,13 @@ test("combined input extremes respect resource bounds or fail before plotting", 
         assert.ok(m.lithium >= 0 && m.lithium <= m.feed);
         near(m.total, m.cleanup + m.pump + 250);
         near(m.margin, m.sales - m.addedCost);
+      } else if (s.id === "engineering-metals") {
+        assert.ok(m.survival >= 0 && m.survival <= m.control + 1e-12 && m.control <= 100);
+        assert.ok(m.tau > 0 && m.hazard >= 0);
+      } else if (s.id === "electromagnetic-interrogation") {
+        assert.equal(m.acquired, 17 + values.budget);
+        assert.ok(m.flagged >= 0 && m.flagged <= m.acquired);
+        assert.ok(m.mae >= 0 && m.peak >= 0);
       }
     }
   }
@@ -426,7 +434,7 @@ test("MANTA preserves full recovery, zero revenue and signed break-even outcomes
   }
 });
 
-test("the five packages pin their actual source, preserve evidence and reject stale files", async () => {
+test("the simulation and model packages pin their actual source, preserve evidence and reject stale files", async () => {
   for (const s of labs) {
     const sources = Object.fromEntries(sourcePaths(s).map((path) => [path, read("labs/" + path)]));
     assert.equal(await sourceDigest(sources), s.sourceSha256, s.id);

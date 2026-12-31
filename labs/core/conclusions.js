@@ -73,6 +73,6 @@ const rules = {
 };
 
 export function conclusion(study, run) {
-  if (study.labId) return run.result.conclusion;
+  if (study.labId || study.modelConclusion) return run.result.conclusion;
   return rules[study.id](run.result.metrics, run.inputs);
 }

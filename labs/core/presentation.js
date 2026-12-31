@@ -5,8 +5,12 @@ export function element(tag, content) {
 }
 
 const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 7 });
-export const format = (value) =>
-  value === null ? "Undefined" : typeof value === "number" ? number.format(value) : value;
+export function format(value) {
+  if (value === null) return "Undefined";
+  if (typeof value !== "number") return value;
+  if (value && (Math.abs(value) < 0.0001 || Math.abs(value) >= 1e9)) return value.toExponential(5);
+  return number.format(value);
+}
 
 export function table({ title, columns, rows }) {
   const container = element("div");
@@ -50,10 +54,10 @@ export function plot(chart) {
   const legend = element("div");
   legend.className = "legend";
   const width = Math.max(290, Math.floor(document.querySelector("#plot").clientWidth));
-  const left = 68,
-    right = width - 22;
+  const left = 74,
+    right = width - 38;
   const graphic = svg("svg", {
-    viewBox: "0 0 " + width + " 242",
+    viewBox: "0 0 " + width + " 256",
     role: "img",
     "aria-label": caption.textContent + ". Values in the sweep table below.",
   });
@@ -83,14 +87,25 @@ export function plot(chart) {
       svg(
         "text",
         { x: left - 8, y: y(value) + 4, "text-anchor": "end" },
-        Number(value.toPrecision(4)),
+        Math.abs(value) < 0.0001 && value !== 0
+          ? value.toExponential(2)
+          : Number(value.toPrecision(4)),
       ),
     );
+    // Keep long decimal energies and large time coordinates clear of the frame.
+    if (width < 450 && i % 2) continue;
     const tick = start + ((end - start) * i) / 4;
-    graphic.append(svg("text", { x: x(tick), y: 216, "text-anchor": "middle" }, format(tick)));
+    const label = format(tick);
+    graphic.append(
+      svg(
+        "text",
+        { x: x(tick), y: 224, "text-anchor": "middle" },
+        label.length <= 8 ? label : Number(tick.toPrecision(5)),
+      ),
+    );
   }
   graphic.append(
-    svg("text", { x: (left + right) / 2, y: 238, "text-anchor": "middle" }, columns[0]),
+    svg("text", { x: (left + right) / 2, y: 247, "text-anchor": "middle" }, columns[0]),
   );
   if (min < 0)
     graphic.append(svg("line", { x1: left, x2: right, y1: y(0), y2: y(0), stroke: "#51657f" }));

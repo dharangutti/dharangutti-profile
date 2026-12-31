@@ -312,7 +312,7 @@
         "conditions": "End-to-end Starlink ping and IRTT measurements capture path conditions.",
         "limits": "Path delay and loss do not identify the four simultaneous link capacities, gateway scheduling or joint terminal outages. No matched payload and power series is available here."
       },
-      "sourceSha256": "c36fc1554edf92c283448f6d2b1e07f09e6300034fe141a3486f8e98ab58a8bb",
+      "sourceSha256": "db75663fce4ab220d7547f51401ae961eef34f23feaff789974d93336f2ed8d6",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -546,7 +546,7 @@
         "conditions": "Voltage and current waveforms under different excitations characterize material response and core loss.",
         "limits": "There is no calibrated mapping from these measurements to abstract F, regenerated bits or full adder errors. Boolean truth tables are mathematical references."
       },
-      "sourceSha256": "01bfcd3d884b6e1039a85b11fc644ce004a1f8dce25f0feb8970c47da2c8c8f2",
+      "sourceSha256": "977f4b817c49c4b650ffaa91dc41b744885a261ad7ae422ac77a8e2589673284",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -859,7 +859,7 @@
         "conditions": "Power utilization traces for 57 data-center power domains, including two on a medium-voltage design.",
         "limits": "Domain power alone cannot establish matched useful work, whole-facility PUE, metered cooling and equal thermal conditions for the two architectures."
       },
-      "sourceSha256": "91af9f6276d67f7815f5e1ac910939b1187199e59d70721e4970881467d2d6f9",
+      "sourceSha256": "58401464e4e15ca595de403d2eee93019f3b0121e58c772cbf2230e586d8bbfc",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1171,7 +1171,7 @@
         "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e",
         "comparison": "Only the active shaft coefficient is compared with measurements from a different rotor."
       },
-      "sourceSha256": "9b74083a9e6473950787a56650d4faedb3e26bab10d82a7b7f9bba7d8d219526",
+      "sourceSha256": "a1e62a4dce8198647f7cb5fd538c5540cd14cd39204b3d0a290ad76de90aac66",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1518,7 +1518,7 @@
         "conditions": "The Duba Red Sea composition table gives a local mean. The USGS 2025 battery-grade carbonate price is an annual estimate. Neither is a vessel measurement.",
         "limits": "There are no matched feed assays, measured product quality, pressure, flow and metered energy for this operating cycle. The mean and price cannot establish recovery or sales."
       },
-      "sourceSha256": "3ca44a12253be41cf2ee45ad87c63624390d706131f3d517829d83a7beefa0d9",
+      "sourceSha256": "cce3c358967fcfa5dc62ed91dfdaa99bc3b8fa7400c668ebbf98aa72ba3af349",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1569,7 +1569,7 @@
       "documents": [
         "/papers/Engineering_Metals_Beyond_Composition.pdf"
       ],
-      "lastUpdated": "2026-12-30",
+      "lastUpdated": "2026-12-31",
       "feasibility": [
         "Mathematical modelling",
         "Computational simulation",
@@ -1578,11 +1578,243 @@
         "Architecture visualization"
       ],
       "assessment": "Section 4 supports an ideal thin-shell stress calculation and single-barrier lifetime screening. At nanoscale, defects and multiple pathways can invalidate these approximations. Public materials records need matched processing histories. Next compare controlled retention measurements with predeclared thresholds.",
-      "maturity": "L1",
-      "validation": "Unverified",
-      "availability": "Model candidate",
-      "url": null,
-      "modelVersion": null
+      "maturity": "L2",
+      "validation": "Benchmark verified",
+      "availability": "Operational",
+      "url": "experiments/engineering-metals/",
+      "modelVersion": "1.0.0",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "d2d68d3a70a1f6a6c306710040f7bbbf767c5c18",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "modelConclusion": true,
+      "cover": "metals",
+      "title": "Thermal exposure and state survival",
+      "modelType": "Hypothetical single-barrier simulation",
+      "question": "How much of a metastable state survives 1,000 hours with one period of heating?",
+      "hypothesis": "For a fixed barrier, extra time above 300 K reduces survival. Moving the same pulse changes the trajectory but leaves the final survival unchanged.",
+      "procedure": "Start with the entire population intact. Accumulate exposure over two constant-temperature stages, carrying the surviving fraction into the next stage. Compare with uninterrupted storage at 300 K.",
+      "equations": [
+        "Mean lifetime τ(T) = τ₀ exp(E_b / k_BT) in seconds. E_b is the barrier in eV, T is absolute temperature in K and k_B = 8.617333262145 × 10⁻⁵ eV/K.",
+        "Stage j adds 3,600 Δtⱼ / τ(Tⱼ) to the dimensionless hazard integral H, where Δtⱼ is in hours. Starting from H = 0, survival is 100 exp(−H) percent.",
+        "For constant 300 K, the barrier required for 90% survival is k_BT ln[3,600,000 s / (−τ₀ ln 0.9)] ≈ 1.16277 eV."
+      ],
+      "assumptions": [
+        "Section 4 assumes τ₀ = 10⁻¹² s, one fixed activation barrier and irreversible independent losses. The 90% target is illustrative.",
+        "A uniform temperature switches instantly. A hot stage replaces part of the 1,000 h at 300 K. The stage order is a Lab scenario."
+      ],
+      "uncertainty": "Vary the barrier and pulse length separately. No barrier distribution or temperature error is known. Very small survival can underflow to zero, so retain the cumulative hazard. The curve joins sampled values of the exact stage solution.",
+      "limitations": "Surviving state fraction is distinct from hardness, strength or conductivity. Recovery, multiple barriers, changing microstructure, stress and material-specific kinetics are outside this model.",
+      "references": [
+        "A. J. Dharangutti, Engineering Metals Beyond Composition, §4 (kinetic screening), §§5–7 (proposed tests).",
+        "Boltzmann constant from the SI definitions of the kelvin and electronvolt, BIPM SI Brochure, 9th edition."
+      ],
+      "inputs": [
+        {
+          "key": "barrier",
+          "label": "Activation barrier",
+          "unit": "eV",
+          "min": 0.8,
+          "max": 1.6,
+          "default": 1.16,
+          "note": "The paper rounds the target barrier to two decimal places."
+        },
+        {
+          "key": "hot",
+          "label": "Pulse temperature",
+          "unit": "K",
+          "min": 300,
+          "max": 473,
+          "default": 423,
+          "note": "Uniform sample temperature during heating."
+        },
+        {
+          "key": "duration",
+          "label": "Pulse duration",
+          "unit": "h",
+          "min": 0,
+          "max": 1000,
+          "default": 0,
+          "note": "Whole hours. Zero gives constant storage at 300 K.",
+          "integer": true
+        },
+        {
+          "key": "timing",
+          "label": "Pulse position",
+          "default": "early",
+          "options": {
+            "early": "Beginning",
+            "late": "End"
+          },
+          "note": "The remaining hours are at 300 K."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "survival",
+          "label": "Final survival",
+          "unit": "%"
+        },
+        {
+          "key": "control",
+          "label": "300 K control",
+          "unit": "%"
+        },
+        {
+          "key": "tau",
+          "label": "Lifetime at 300 K",
+          "unit": "s"
+        },
+        {
+          "key": "hazard",
+          "label": "Hazard integral",
+          "unit": "ratio"
+        }
+      ],
+      "dataset": {
+        "title": "Engineering Metals Beyond Composition · §4",
+        "use": "Published concept and illustrative inputs",
+        "url": "https://doi.org/10.5281/zenodo.25094461",
+        "license": "Paper licensed under CC BY 4.0.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "The reference is the paper’s 300 K estimate. No measured data enter the model.",
+        "limits": "The separate alloy experiment tests a fitted decay of hardness."
+      },
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "Engineering Metals asks which properties persist after a specified processing history and service exposure.",
+          "objective": "Separate the kinetics of a proposed state from measurable changes in a manufactured alloy.",
+          "finding": "The ideal model quantifies thermal sensitivity. Conventional alloy hardness tests provide a separate check on extrapolating a single decay.",
+          "roadmap": "Record processing, microstructure and properties before and after exposure in matched independent batches."
+        },
+        "aim": "Test the paper’s rounded survival threshold and compare early and late heating.",
+        "basis": "L2 tracks cumulative hazard and the remaining population through a temperature history. Neither is a physical measurement.",
+        "apparatus": "An exact two-stage exponential propagator with a concurrent 300 K control.",
+        "vary": [
+          "barrier",
+          "duration",
+          "hot",
+          "timing"
+        ],
+        "observe": [
+          "survival",
+          "control",
+          "tau",
+          "hazard"
+        ],
+        "control": "Keep the attempt time, total duration and initial population fixed.",
+        "steps": [
+          "Record the baseline and compare it with 1.2 eV at 300 K.",
+          "Set 1.3 eV and add 10 h at 423 K. Run the simulation and inspect the stage table.",
+          "Move the pulse to the end. Compare both curves and their final percentages."
+        ],
+        "analysis": "The exponential rate is temperature sensitive. Adding the stage hazards in either order is equivalent because no process changes the barrier.",
+        "rule": "Compare unrounded final survival with the inclusive 90% screen. Display the constant-temperature control independently.",
+        "reference": "At 1.16 eV and 300 K the predicted survival is 88.9351%. The paper’s rounded estimate falls just below the target. At 1.2 eV it reaches 97.5352%."
+      },
+      "benchmarks": [
+        {
+          "name": "Paper target at a rounded barrier",
+          "inputs": {},
+          "expected": {
+            "survival": 88.9351459120798,
+            "control": 88.9351459120798,
+            "tau": 30700278.59891156,
+            "hazard": 0.11726277950219102
+          },
+          "source": "Paper §4 and a separate decimal calculation",
+          "derivation": "Compute τ at each temperature, sum the two duration-to-lifetime ratios in seconds and exponentiate the negative total. Use 3,600,000 s for the control."
+        },
+        {
+          "name": "Lower barrier",
+          "inputs": {
+            "barrier": 0.8
+          },
+          "expected": {
+            "survival": 0,
+            "control": 0,
+            "tau": 27.504800182719624,
+            "hazard": 130886.2444404073
+          },
+          "source": "Paper §4 and a separate decimal calculation",
+          "derivation": "Compute τ at each temperature, sum the two duration-to-lifetime ratios in seconds and exponentiate the negative total. Use 3,600,000 s for the control."
+        },
+        {
+          "name": "One electron volt",
+          "inputs": {
+            "barrier": 1
+          },
+          "expected": {
+            "survival": 1.5087056558097857e-23,
+            "control": 1.5087056558097857e-23,
+            "tau": 62988.405950499844,
+            "hazard": 57.15337522319744
+          },
+          "source": "Paper §4 and a separate decimal calculation",
+          "derivation": "Compute τ at each temperature, sum the two duration-to-lifetime ratios in seconds and exponentiate the negative total. Use 3,600,000 s for the control."
+        },
+        {
+          "name": "Higher barrier",
+          "inputs": {
+            "barrier": 1.2
+          },
+          "expected": {
+            "survival": 97.53519980818436,
+            "control": 97.53519980818436,
+            "tau": 144248976.8268755,
+            "hazard": 0.0249568494639698
+          },
+          "source": "Paper §4 and a separate decimal calculation",
+          "derivation": "Compute τ at each temperature, sum the two duration-to-lifetime ratios in seconds and exponentiate the negative total. Use 3,600,000 s for the control."
+        },
+        {
+          "name": "Late thermal excursion",
+          "inputs": {
+            "barrier": 1.3,
+            "duration": 100,
+            "timing": "late"
+          },
+          "expected": {
+            "survival": 1.791482365596719e-49,
+            "control": 99.94786246938929,
+            "tau": 6903014777.878343,
+            "hazard": 116.8487963283552
+          },
+          "source": "Paper §4 and a separate decimal calculation",
+          "derivation": "Compute τ at each temperature, sum the two duration-to-lifetime ratios in seconds and exponentiate the negative total. Use 3,600,000 s for the control."
+        },
+        {
+          "name": "Short initial pulse",
+          "inputs": {
+            "barrier": 1.3,
+            "duration": 10
+          },
+          "expected": {
+            "survival": 0.0008416226469114205,
+            "control": 99.94786246938929,
+            "tau": 6903014777.878343,
+            "hazard": 11.685348992978046
+          },
+          "source": "Paper §4 and a separate decimal calculation",
+          "derivation": "Compute τ at each temperature, sum the two duration-to-lifetime ratios in seconds and exponentiate the negative total. Use 3,600,000 s for the control."
+        }
+      ],
+      "sourceSha256": "35a9debf82f3505c70e1168fb3c776714ba2ca782c6572a2169ce4980c999353"
     },
     {
       "id": "electromagnetic-interrogation",
@@ -1594,7 +1826,7 @@
       "documents": [
         "/papers/Continuous_Electromagnetic_Matter_Interrogation_v1.0.pdf"
       ],
-      "lastUpdated": "2026-12-30",
+      "lastUpdated": "2026-12-31",
       "feasibility": [
         "Mathematical modelling",
         "Computational simulation",
@@ -1603,11 +1835,258 @@
         "Architecture visualization"
       ],
       "assessment": "Sections 7–8 define overlap, normalization and a standardized discrepancy. NIST edge references can anchor energy coordinates. A meaningful comparison needs paired spectra, calibration, line shapes and correlated uncertainties. Edge positions alone cannot demonstrate better stitching.",
-      "maturity": "L1",
-      "validation": "Unverified",
-      "availability": "Dataset needed",
-      "url": null,
-      "modelVersion": null
+      "maturity": "L2",
+      "validation": "Benchmark verified",
+      "availability": "Operational",
+      "url": "experiments/electromagnetic-interrogation/",
+      "modelVersion": "1.0.0",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "d2d68d3a70a1f6a6c306710040f7bbbf767c5c18",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "modelConclusion": true,
+      "cover": "spectrum",
+      "title": "Adaptive overlap scan",
+      "modelType": "Synthetic two-module simulation",
+      "modules": [
+        "core/adaptive-scan.js"
+      ],
+      "question": "Can gain correction remove an apparent disagreement when two modules also differ in energy alignment?",
+      "hypothesis": "An ideal gain reference removes a multiplicative mismatch. A remaining energy offset produces the largest discrepancies near a steep response change.",
+      "procedure": "Start at index 0, every eighth index and the final point. Among gaps spanning at least four indices, choose the largest absolute endpoint change or widest eV interval. Round scores to 10 decimal places and break ties at lower energy. Acquire the even index nearest the index midpoint, preferring the lower one. Update the gaps and repeat.",
+      "equations": [
+        "Use 129 nominal energies from 96 to 104 eV in 0.0625 eV steps. The synthetic response is R(E) = 0.1 + 0.7 / [1 + exp((100 eV − E) / 0.14 eV)]. Module A gives R(E).",
+        "Module B signal S = 20 + 10,000 g R(E + δ) in expected counts. Gain g = 1 + gain error (%) / 100 and δ is the energy offset in eV. Following §7, recover B = (S − 20) / (10,000 G) with G = g for an ideal standard or G = 1 for nominal gain.",
+        "At acquired points Z = |A − B| / √(σ² + σ²) with equal independent response uncertainties σ. Flag Z > 3. The cutoff is an assumed diagnostic.",
+        "For energy E between anchors a and b, predict R(E) = Rₐ + (Rᵦ − Rₐ)(E − Eₐ)/(E_b − Eₐ). Score only odd indices, which are never anchors.",
+        "MAE is the mean absolute difference between reconstructed B and simulated A on the 64 withheld energies. All responses are dimensionless."
+      ],
+      "assumptions": [
+        "The chosen edge is a smooth synthetic step near the paper’s silicon landmark region. Its shape, width, offset and gain are hypothetical.",
+        "Background and incident exposure are known. The ideal standard gives exact gain without consuming scan points. The calculation uses expected signals with no noise draws."
+      ],
+      "uncertainty": "Vary the assumed post-normalization σ, gain and energy offset independently. Z ignores covariance, reference uncertainty and multiple testing. It is a screening statistic with no significance claim.",
+      "limitations": "No measured line shape, detector nonlinearity, correlated systematic error, stitching operation or sample damage is represented. A smaller grid step cannot establish improved instrument resolution.",
+      "references": [
+        "A. J. Dharangutti, Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries, §§5, 7–9 and 11.",
+        "NIST X-Ray Transition Energies, cited in Table 2 of the paper. Edge regions provide context only."
+      ],
+      "inputs": [
+        {
+          "key": "shift",
+          "label": "Module B energy offset",
+          "unit": "eV",
+          "min": -0.25,
+          "max": 0.25,
+          "default": 0.0625,
+          "note": "Positive values probe higher energies than reported."
+        },
+        {
+          "key": "gain",
+          "label": "Module B gain error",
+          "unit": "%",
+          "min": -20,
+          "max": 20,
+          "default": 5,
+          "note": "Relative to nominal unit gain."
+        },
+        {
+          "key": "correction",
+          "label": "Gain correction",
+          "default": "standard",
+          "options": {
+            "standard": "Ideal reference",
+            "nominal": "Nominal gain"
+          },
+          "note": "An ideal reference removes the gain error only."
+        },
+        {
+          "key": "budget",
+          "label": "Additional readings",
+          "unit": "points",
+          "min": 0,
+          "max": 48,
+          "default": 8,
+          "note": "Whole points after 17 initial anchors. All 64 test positions remain hidden.",
+          "integer": true
+        },
+        {
+          "key": "method",
+          "label": "Refinement policy",
+          "default": "contrast",
+          "options": {
+            "contrast": "Largest response change",
+            "width": "Widest energy gap"
+          },
+          "note": "Prioritize contrast or interval width, with the same sampling budget."
+        },
+        {
+          "key": "sigma",
+          "label": "Uncertainty per module",
+          "unit": "ratio",
+          "min": 0.001,
+          "max": 0.05,
+          "default": 0.01,
+          "note": "Assumed standard uncertainty after normalization."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Reconstruction MAE",
+          "unit": "ratio"
+        },
+        {
+          "key": "peak",
+          "label": "Maximum Z",
+          "unit": "ratio"
+        },
+        {
+          "key": "flagged",
+          "label": "Pairs above 3",
+          "unit": "count",
+          "exact": true
+        },
+        {
+          "key": "acquired",
+          "label": "Sampled pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "dataset": {
+        "title": "Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries · §§7–8",
+        "use": "Published concept and illustrative inputs",
+        "url": "https://doi.org/10.5281/zenodo.22841760",
+        "license": "Paper licensed under CC BY 4.0.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "The overlap statistic follows §7. The numerical response and instrument settings are assumed.",
+        "limits": "No reference spectrum is used in the simulation."
+      },
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "Measurements at a spectral boundary may disagree because of the sample, instrument response or calibration.",
+          "objective": "Separate energy alignment and gain errors from the effects of the sampling strategy.",
+          "finding": "A gain reference leaves energy shifts unresolved. Archived absorption spectra allow a separate test of the sampling rule.",
+          "roadmap": "Acquire paired spectra of the same sample with known line shapes, calibration logs, blanks and covariance estimates."
+        },
+        "aim": "Locate disagreement between simulated modules and test how sequential acquisition changes interpolation error.",
+        "basis": "L2 updates the sampled intervals after every acquisition. Earlier readings determine where the simulated scan goes next.",
+        "apparatus": "Two synthetic response channels, a switchable gain correction and a sequential point selector. The fine grid supplies a fixed test set.",
+        "vary": [
+          "shift",
+          "gain",
+          "correction",
+          "budget",
+          "method",
+          "sigma"
+        ],
+        "observe": [
+          "mae",
+          "peak",
+          "flagged",
+          "acquired"
+        ],
+        "control": "Hold the nominal energy grid, edge shape and odd test positions fixed. Compare policies with equal numbers of readings.",
+        "steps": [
+          "Record the baseline maximum Z and scan log. Set the energy offset to zero with ideal correction.",
+          "Switch to nominal gain at zero offset. Compare Z with the reconstruction error.",
+          "Restore the baseline and change the refinement policy at the same budget. Inspect which energies each policy samples."
+        ],
+        "analysis": "A zero discrepancy at acquired pairs can coexist with interpolation error between them. Flag counts also depend on which energies were chosen.",
+        "rule": "Count acquired pairs with unrounded Z strictly above 3 and report reconstruction MAE on the fixed test set. A flag calls for an alignment check.",
+        "reference": "With an offset of 0.0625 eV and ideal gain correction, 4 of 25 sampled pairs exceed 3. Peak Z is 5.4343. At zero offset none are flagged, although interpolation error remains."
+      },
+      "benchmarks": [
+        {
+          "name": "Residual energy offset",
+          "inputs": {},
+          "expected": {
+            "mae": 0.005527025931653138,
+            "peak": 5.434315868454187,
+            "flagged": 4,
+            "acquired": 25
+          },
+          "source": "Paper §§7–8 and the documented synthetic edge",
+          "derivation": "Use a separate decimal interval queue to choose anchors. Evaluate the gain ratio and shifted edge, standardize acquired differences and interpolate the remaining odd energies."
+        },
+        {
+          "name": "Aligned, gain removed",
+          "inputs": {
+            "shift": 0
+          },
+          "expected": {
+            "mae": 0.0007508344918578613,
+            "peak": 0,
+            "flagged": 0,
+            "acquired": 25
+          },
+          "source": "Paper §§7–8 and the documented synthetic edge",
+          "derivation": "Use a separate decimal interval queue to choose anchors. Evaluate the gain ratio and shifted edge, standardize acquired differences and interpolate the remaining odd energies."
+        },
+        {
+          "name": "Widest interval first",
+          "inputs": {
+            "method": "width"
+          },
+          "expected": {
+            "mae": 0.005947133862764723,
+            "peak": 5.434315868454187,
+            "flagged": 2,
+            "acquired": 25
+          },
+          "source": "Paper §§7–8 and the documented synthetic edge",
+          "derivation": "Use a separate decimal interval queue to choose anchors. Evaluate the gain ratio and shifted edge, standardize acquired differences and interpolate the remaining odd energies."
+        },
+        {
+          "name": "Gain left uncorrected",
+          "inputs": {
+            "shift": 0,
+            "correction": "nominal"
+          },
+          "expected": {
+            "mae": 0.0225,
+            "peak": 2.828427124745224,
+            "flagged": 0,
+            "acquired": 25
+          },
+          "source": "Paper §§7–8 and the documented synthetic edge",
+          "derivation": "Use a separate decimal interval queue to choose anchors. Evaluate the gain ratio and shifted edge, standardize acquired differences and interpolate the remaining odd energies."
+        },
+        {
+          "name": "Opposite offset",
+          "inputs": {
+            "shift": -0.25,
+            "budget": 16,
+            "correction": "nominal",
+            "gain": -10
+          },
+          "expected": {
+            "mae": 0.06468840372500438,
+            "peak": 22.882516223006615,
+            "flagged": 21,
+            "acquired": 33
+          },
+          "source": "Paper §§7–8 and the documented synthetic edge",
+          "derivation": "Use a separate decimal interval queue to choose anchors. Evaluate the gain ratio and shifted edge, standardize acquired differences and interpolate the remaining odd energies."
+        }
+      ],
+      "sourceSha256": "a093f20bbdf953cd12b5d883735fd0777121d14ec94fbc6e3590ca26c6714870"
     },
     {
       "id": "efficient-connectivity",
@@ -1958,7 +2437,7 @@
         "basis": "L3 applies to transfer between measured runs of the same rotor with matching dimensionless outputs. There is no independent replication.",
         "next": "Repeat the speed sweeps in another facility with torque and synchronized electrical telemetry."
       },
-      "sourceSha256": "d2345319c5435afbcc2d102caf72f6f41e51453021dc2988290c2434598f6e9c"
+      "sourceSha256": "33ffeb9223d8bae66cbe04c766e3b0836bff224cd081e02e223883032f2fc38e"
     },
     {
       "id": "leo-rtt",
@@ -2130,7 +2609,7 @@
         "basis": "L3 applies to prediction of mean ping round-trip time on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
         "next": "Replicate on a separate campaign and record synchronized path conditions."
       },
-      "sourceSha256": "e84f8413b7dfc2d25ce407bd42fc40885687cafa129f2bbb29c6e1374224b8c7"
+      "sourceSha256": "58923ba5ea610c2c80e3858e251cbb0adb2d96c3844215d9276c08d0bc5c950e"
     },
     {
       "id": "leo-loss",
@@ -2302,7 +2781,7 @@
         "basis": "L3 applies to prediction of ping packet loss on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
         "next": "Replicate on a separate campaign and record synchronized path conditions."
       },
-      "sourceSha256": "450c1bffccbcdcca37cdef02a63f2220d4f647a3b94ea8cc8f0fed55c2a276f6"
+      "sourceSha256": "c4111e3142dc7d6aec5f439531310015b6075afbd9e0909209216038ee76a7d6"
     },
     {
       "id": "leo-download",
@@ -2474,7 +2953,7 @@
         "basis": "L3 applies to prediction of reported UDP download rate on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
         "next": "Replicate on a separate campaign and record synchronized path conditions."
       },
-      "sourceSha256": "aceac8c0ce9863cf269c1283964b3bf9fa300f485a46dd79ba25206d84a37a7d"
+      "sourceSha256": "ca116c4c943adfd4cbba8cc17455d3e70f10e7a183892f0258e5ae91bd56227f"
     },
     {
       "id": "sofc-voltage",
@@ -2667,7 +3146,498 @@
         "basis": "L3 applies to corrected voltage at withheld measured currents on the tested cell. This is internal holdout evidence only.",
         "next": "Repeat on other cells under recorded loads with synchronized gas consumption, auxiliaries and DC output."
       },
-      "sourceSha256": "f2af9b677f437f40c26c2ef55002cb5e925948fe15bc5e93ea3058434e858990"
+      "sourceSha256": "6c8538041b926b0dddc3a3bc4f6794c2db2084a4d8b2b5519b047bbba43c618b"
+    },
+    {
+      "id": "alloy-hardness",
+      "labId": "engineering-metals",
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "validation": "Benchmark verified",
+      "availability": "Operational",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "d2d68d3a70a1f6a6c306710040f7bbbf767c5c18",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "url": "experiments/alloy-hardness/",
+      "modelVersion": "1.0.0",
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "title": "Alloy hardness after ageing",
+      "modelType": "Calibrated hardness forecast",
+      "modules": [
+        "core/comparison.js",
+        "data/hardness.js"
+      ],
+      "question": "Can three early measurements predict later Brinell hardness of unloaded EN AW-2618A plates?",
+      "hypothesis": "A single exponential approaching a fitted floor has lower mean absolute error than holding hardness at its 500 h value.",
+      "trace": "This tests a property-level extension of single-barrier decay. A fitted rate at one temperature replaces the hypothetical barrier. Hardness is a separate observable.",
+      "procedure": "Use the T61 reference and the 250 h and 500 h means to fit one decay per temperature. Predict every later plate in that series without refitting. Compare the two forecasts at identical times.",
+      "equations": [
+        "Let H₀, H₁ and H₂ be mean Brinell hardness (HBW) at 0, 250 and 500 h. The ratio q = (H₁ − H₂)/(H₀ − H₁) must be between zero and one.",
+        "Fitted floor F = H₀ − (H₀ − H₁)/(1 − q). At time t in hours predict H(t) = F + (H₀ − F) q^(t/250). The control predicts H₂.",
+        "For n held-out pairs let e = prediction − observation. MAE = Σ|e|/n, RMSE = √(Σe²/n) and signed bias = Σe/n, in the response unit."
+      ],
+      "assumptions": [
+        "The T61 plate provides a shared initial state. Each later time represents a different unloaded plate in the same lot.",
+        "A constant floor plus one decaying contribution is a modelling assumption. A fit to three means can miss slower degradation."
+      ],
+      "uncertainty": "The sample standard deviation across five indents (denominator 4) describes variation within each plate. Independent plate replicates and predictive confidence limits are unavailable. Compare temperatures separately because their observation windows differ.",
+      "limitations": "One lot and one campaign. The comparison cannot identify a barrier, predict performance beyond the measured times or validate the proposed copper treatment, conductivity or discovery method.",
+      "references": [
+        "C. Rockenhäuser, Y. Han, P. von Hartrott and B. Skrotzki, EN AW-2618A Brinell hardness v2.0, Zenodo. See the accompanying methods PDF.",
+        "Rockenhäuser et al., On the Long-Term Aging of S-Phase in Aluminum Alloy 2618A, DOI 10.1007/s10853-020-05740-x.",
+        "Engineering Metals Beyond Composition, §§4–7."
+      ],
+      "dataset": {
+        "title": "Rockenhäuser et al. · EN AW-2618A Brinell hardness",
+        "url": "https://zenodo.org/records/10396823",
+        "doi": "10.5281/zenodo.10396823",
+        "version": "Version 2.0, 17 December 2023.",
+        "use": "Measured plate hardness",
+        "license": "CC BY 4.0. Selected and regrouped readings with calculated means and spread.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "BAM lot W5794.00, unloaded at 160, 180 or 190 °C. Brinell HBW 2.5/62.5, 612.916 N, 10–15 s dwell, five indents per plate.",
+        "transformation": "Individual values sheet, column H. Rows 2–6, 27–66, 87–116 and 137–176. Set T61 to hour zero. Use plate IDs and times from this sheet, avoiding the duplicate 5,000 h ID on the Average sheet. Exclude pre-250 h intermediate times, creep, other lots and facilities. All selected indents are present.",
+        "limits": "T61 is shared across temperatures. Later observations extend to 8,800 h at 180 °C and 25,000 h otherwise."
+      },
+      "sources": [
+        {
+          "name": "Brinell_hardness_ENAW2618A_V2.0.xlsx",
+          "sha256": "d0f00d7b7cb5fac89027c93a5f9a697a6f4a15fa7c7fd956259ddb30613b524d",
+          "url": "https://zenodo.org/api/records/10396823/files/Brinell_hardness_ENAW2618A_V2.0.xlsx/content"
+        },
+        {
+          "name": "2023-12-14_Content_V2.0.pdf",
+          "sha256": "835ed2450529a30ec5f5d2cc1d6468cabe4a41304424efbd4adc0e5a514fe58e",
+          "url": "https://zenodo.org/api/records/10396823/files/2023-12-14_Content_V2.0.pdf/content"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "temperature",
+          "label": "Ageing temperature",
+          "default": "160",
+          "options": {
+            "160": "160 °C",
+            "180": "180 °C",
+            "190": "190 °C"
+          },
+          "note": "Load-free ageing, same lot and laboratory."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "default": "relax",
+          "options": {
+            "relax": "Single decay",
+            "hold": "Hold at 500 h"
+          },
+          "note": "Both forecasts stop calibration at 500 h."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "HBW"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "HBW"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "HBW"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "aim": "Quantify late prediction error and check for systematic overestimation of retained hardness.",
+        "basis": "L3 compares extrapolated plate means with later measurements at the same temperature in HBW. It is an internal time split.",
+        "apparatus": "A three-point exponential fit and a constant forecast with a common time split. The data providers used an Emco Test M4C 025 G3.",
+        "vary": [
+          "temperature",
+          "method"
+        ],
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "control": "Fix the lot, test conditions, split and five-indent averaging convention.",
+        "steps": [
+          "Inspect the 160 °C calibration plates and the late signed residuals.",
+          "Switch to the 500 h hold and compare the mean absolute errors.",
+          "Repeat both forecasts at 180 and 190 °C. Check the time span and number of test plates."
+        ],
+        "analysis": "A positive bias means predicted hardness is too high on average. Compare each model within a single temperature. A lower error can coexist with substantial late bias.",
+        "rule": "Rank both forecasts by unrounded MAE on the same test plates, allowing equality. Report the displayed method’s errors.",
+        "reference": "At 160 °C the fitted model overpredicts all six later means. MAE is 9.702 HBW against 13.533 HBW for the hold. The fitted plateau misses continued softening.",
+        "next": "Repeat on independent plates and lots, with blinded late times."
+      },
+      "benchmarks": [
+        {
+          "name": "160 °C · relax",
+          "inputs": {
+            "temperature": "160",
+            "method": "relax"
+          },
+          "expected": {
+            "mae": 9.701744514015727,
+            "bias": 9.701744514015727,
+            "count": 6,
+            "rmse": 10.776174146094688
+          },
+          "source": "Zenodo 10396823 v2.0 · Individual values",
+          "derivation": "Independently average five indents, solve F = (H₀H₂ − H₁²)/(H₀ − 2H₁ + H₂) and project from 500 h, or hold H₂. Score every later mean with decimal arithmetic."
+        },
+        {
+          "name": "160 °C · hold",
+          "inputs": {
+            "temperature": "160",
+            "method": "hold"
+          },
+          "expected": {
+            "mae": 13.533333333333333,
+            "bias": 13.533333333333333,
+            "count": 6,
+            "rmse": 14.444837601487022
+          },
+          "source": "Zenodo 10396823 v2.0 · Individual values",
+          "derivation": "Independently average five indents, solve F = (H₀H₂ − H₁²)/(H₀ − 2H₁ + H₂) and project from 500 h, or hold H₂. Score every later mean with decimal arithmetic."
+        },
+        {
+          "name": "180 °C · relax",
+          "inputs": {
+            "temperature": "180",
+            "method": "relax"
+          },
+          "expected": {
+            "mae": 3.5750061035214458,
+            "bias": 3.425006103521446,
+            "count": 4,
+            "rmse": 4.336188618877353
+          },
+          "source": "Zenodo 10396823 v2.0 · Individual values",
+          "derivation": "Independently average five indents, solve F = (H₀H₂ − H₁²)/(H₀ − 2H₁ + H₂) and project from 500 h, or hold H₂. Score every later mean with decimal arithmetic."
+        },
+        {
+          "name": "180 °C · hold",
+          "inputs": {
+            "temperature": "180",
+            "method": "hold"
+          },
+          "expected": {
+            "mae": 5,
+            "bias": 5,
+            "count": 4,
+            "rmse": 5.67978872846517
+          },
+          "source": "Zenodo 10396823 v2.0 · Individual values",
+          "derivation": "Independently average five indents, solve F = (H₀H₂ − H₁²)/(H₀ − 2H₁ + H₂) and project from 500 h, or hold H₂. Score every later mean with decimal arithmetic."
+        },
+        {
+          "name": "190 °C · relax",
+          "inputs": {
+            "temperature": "190",
+            "method": "relax"
+          },
+          "expected": {
+            "mae": 7.606656854312,
+            "bias": 7.606656854312,
+            "count": 6,
+            "rmse": 8.887902564066323
+          },
+          "source": "Zenodo 10396823 v2.0 · Individual values",
+          "derivation": "Independently average five indents, solve F = (H₀H₂ − H₁²)/(H₀ − 2H₁ + H₂) and project from 500 h, or hold H₂. Score every later mean with decimal arithmetic."
+        },
+        {
+          "name": "190 °C · hold",
+          "inputs": {
+            "temperature": "190",
+            "method": "hold"
+          },
+          "expected": {
+            "mae": 7.693333333333333,
+            "bias": 7.693333333333333,
+            "count": 6,
+            "rmse": 8.962231864887228
+          },
+          "source": "Zenodo 10396823 v2.0 · Individual values",
+          "derivation": "Independently average five indents, solve F = (H₀H₂ − H₁²)/(H₀ − 2H₁ + H₂) and project from 500 h, or hold H₂. Score every later mean with decimal arithmetic."
+        }
+      ],
+      "sourceSha256": "29972eae06391776990947c70024738d177e5e73b98e445f68648a69253f51dc"
+    },
+    {
+      "id": "carbon-sampling",
+      "labId": "electromagnetic-interrogation",
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "validation": "Benchmark verified",
+      "availability": "Operational",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "d2d68d3a70a1f6a6c306710040f7bbbf767c5c18",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "url": "experiments/carbon-sampling/",
+      "modelVersion": "1.0.0",
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "title": "Carbon absorption sampling",
+      "modelType": "Retrospective spectral reconstruction",
+      "modules": [
+        "core/comparison.js",
+        "core/adaptive-scan.js",
+        "data/carbon.js"
+      ],
+      "question": "At equal sampling budgets, does prioritizing contrast improve reconstruction of a measured carbon K-edge spectrum?",
+      "hypothesis": "Choosing intervals by endpoint contrast reduces the mean absolute error on withheld absorbance values relative to choosing the widest energy gap.",
+      "trace": "The same point-selection and interpolation code runs on one measured spectrum at a time. This isolates §8.2 sampling outside the proposed 70–200 eV demonstration. It cannot test two-module calibration.",
+      "procedure": "Start at index 0, every eighth index and the final point. Among gaps spanning at least four indices, choose the largest absolute endpoint change or widest eV interval. Round scores to 10 decimal places and break ties at lower energy. Acquire the even index nearest the index midpoint, preferring the lower one. Update the gaps and repeat.",
+      "equations": [
+        "For energy E between anchors a and b, predict R(E) = Rₐ + (Rᵦ − Rₐ)(E − Eₐ)/(E_b − Eₐ). Score only odd indices, which are never anchors.",
+        "E is photon energy in eV. R is the dimensionless I-zero normalized absorbance supplied by the authors. Indices start at zero and the original nonuniform spacing is retained.",
+        "For n held-out pairs let e = prediction − observation. MAE = Σ|e|/n, RMSE = √(Σe²/n) and signed bias = Σe/n, in the response unit."
+      ],
+      "assumptions": [
+        "Treat the archived energy grid as available before the scan and reveal absorbance only at selected anchors. Ignore acquisition time and changes to the sample.",
+        "Use equal weight per withheld point. Dense regions contribute more points than sparse regions."
+      ],
+      "uncertainty": "No pointwise standard uncertainty or repeat spectra are provided for these columns. Residuals include measurement variability and interpolation error. The unmeasured uncertainty cannot be inferred from one scan.",
+      "limitations": "Each target comes from the same recorded scan as its anchors. This comparison cannot establish improved physical resolution, cross-instrument agreement, a new feature or performance at the proposed Al and Si edges.",
+      "references": [
+        "B. Toner and S. Fakra, Carbon 1s X-ray absorption spectra for reference materials, Zenodo v1.0.0.",
+        "Toner et al., Preservation of iron (II) by carbon-rich matrices in a hydrothermal plume, Nature Geoscience 2 (2009), 197–201.",
+        "Continuous Electromagnetic Matter Interrogation Across Conventional Spectral Boundaries, §8.2."
+      ],
+      "dataset": {
+        "title": "Toner & Fakra · Carbon 1s reference spectra",
+        "url": "https://zenodo.org/records/14834149",
+        "doi": "10.5281/zenodo.14834149",
+        "version": "Version 1.0.0, 7 February 2025.",
+        "use": "Measured carbon K-edge absorbance",
+        "license": "CC BY 4.0. Two selected energy and normalized absorbance series.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "Advanced Light Source 5.3.2.2, scanning transmission X-ray microscopy with a photomultiplier. The authors report CO₂ calibration at 292.74 and 294.96 eV.",
+        "transformation": "From zenodo export (2-column data), take all CaCO₃ pairs S3:T205 (203) and oxalic acid M3:N119 (117). These two simple reference compounds span 280–310.3320007 and 281.1–311.492 eV respectively. Retain every signed reading. Blank tails lie outside the scans.",
+        "limits": "The published normalization is used as supplied. There is no independent second instrument."
+      },
+      "sources": [
+        {
+          "name": "Carbon 1s XANES spectra - Zenodo - 07Feb2025.xlsx",
+          "sha256": "94575d721966d1659007cb4bf90e19353e7817b49961ec2e947c017ff885e3dc",
+          "url": "https://zenodo.org/api/records/14834149/files/Carbon%201s%20XANES%20spectra%20-%20Zenodo%20-%2007Feb2025.xlsx/content"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "sample",
+          "label": "Reference material",
+          "default": "calcite",
+          "options": {
+            "calcite": "Calcite (CaCO₃)",
+            "oxalic": "Oxalic acid"
+          },
+          "note": "Compare methods within one scan."
+        },
+        {
+          "key": "method",
+          "label": "Refinement policy",
+          "default": "contrast",
+          "options": {
+            "contrast": "Largest response change",
+            "width": "Widest energy gap"
+          },
+          "note": "Prioritize contrast or interval width, with the same sampling budget."
+        },
+        {
+          "key": "budget",
+          "label": "Additional readings",
+          "default": "8",
+          "options": {
+            "4": "4 points",
+            "8": "8 points",
+            "16": "16 points"
+          },
+          "note": "Add to 27 initial calcite anchors or 16 oxalic acid anchors."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "ratio"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "ratio"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "ratio"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "aim": "Compare two ways of spending the same number of additional readings on a measured spectrum.",
+        "basis": "L3 compares reconstructed absorbance with untouched measurements at the identical energies, with no synthetic observations.",
+        "apparatus": "A sequential replay of a published transmission scan. Only the source instrument collected physical measurements.",
+        "vary": [
+          "sample",
+          "method",
+          "budget"
+        ],
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "control": "Use the same initial anchors, additional readings, interpolation rule and odd test indices for both methods.",
+        "steps": [
+          "Inspect which calcite energies were acquired and the 101 withheld readings.",
+          "Select widest energy gap and compare residuals at eight extra readings.",
+          "Repeat at four and sixteen readings. Change to oxalic acid and repeat on its 58 test points."
+        ],
+        "analysis": "An interval with matching endpoints can conceal a narrow peak. A smaller average error on this split does not guarantee recovery of every feature.",
+        "rule": "Compare the two unrounded MAEs on the same spectrum at equal cost in points. Report lower, higher or equal error and retain both signs of the residual.",
+        "reference": "On calcite with eight additional points, contrast priority gives MAE 0.009255 against 0.012709 for gap priority. This supports the sampling hypothesis on this split only.",
+        "next": "Repeat the sampling comparison on independent scans before testing overlap calibration."
+      },
+      "benchmarks": [
+        {
+          "name": "calcite · contrast",
+          "inputs": {
+            "sample": "calcite",
+            "method": "contrast"
+          },
+          "expected": {
+            "mae": 0.009255197808322227,
+            "bias": 0.0009446590597377984,
+            "count": 101,
+            "rmse": 0.01419978712048704
+          },
+          "source": "Zenodo 14834149 v1.0.0 · selected reference columns",
+          "derivation": "Rebuild the scan in a separate decimal interval queue. Interpolate between acquired energies with distance weights and compare to the unchanged odd-index measurements."
+        },
+        {
+          "name": "calcite · width",
+          "inputs": {
+            "sample": "calcite",
+            "method": "width"
+          },
+          "expected": {
+            "mae": 0.012709388886637755,
+            "bias": -0.000592946962864505,
+            "count": 101,
+            "rmse": 0.024487132046177865
+          },
+          "source": "Zenodo 14834149 v1.0.0 · selected reference columns",
+          "derivation": "Rebuild the scan in a separate decimal interval queue. Interpolate between acquired energies with distance weights and compare to the unchanged odd-index measurements."
+        },
+        {
+          "name": "oxalic · contrast",
+          "inputs": {
+            "sample": "oxalic",
+            "method": "contrast"
+          },
+          "expected": {
+            "mae": 0.015882954730831997,
+            "bias": -0.001214840107865232,
+            "count": 58,
+            "rmse": 0.02660798814768075
+          },
+          "source": "Zenodo 14834149 v1.0.0 · selected reference columns",
+          "derivation": "Rebuild the scan in a separate decimal interval queue. Interpolate between acquired energies with distance weights and compare to the unchanged odd-index measurements."
+        },
+        {
+          "name": "oxalic · width",
+          "inputs": {
+            "sample": "oxalic",
+            "method": "width"
+          },
+          "expected": {
+            "mae": 0.042857769131916426,
+            "bias": -0.0008231599422612863,
+            "count": 58,
+            "rmse": 0.09636441953067176
+          },
+          "source": "Zenodo 14834149 v1.0.0 · selected reference columns",
+          "derivation": "Rebuild the scan in a separate decimal interval queue. Interpolate between acquired energies with distance weights and compare to the unchanged odd-index measurements."
+        },
+        {
+          "name": "Small budget",
+          "inputs": {
+            "budget": "4"
+          },
+          "expected": {
+            "mae": 0.01098702062076757,
+            "bias": 0.0023459740609977965,
+            "count": 101,
+            "rmse": 0.01690501544291084
+          },
+          "source": "Zenodo 14834149 v1.0.0 · selected reference columns",
+          "derivation": "Rebuild the scan in a separate decimal interval queue. Interpolate between acquired energies with distance weights and compare to the unchanged odd-index measurements."
+        },
+        {
+          "name": "Larger budget",
+          "inputs": {
+            "budget": "16"
+          },
+          "expected": {
+            "mae": 0.008509176765828902,
+            "bias": 0.000031135595372905943,
+            "count": 101,
+            "rmse": 0.01332335372390166
+          },
+          "source": "Zenodo 14834149 v1.0.0 · selected reference columns",
+          "derivation": "Rebuild the scan in a separate decimal interval queue. Interpolate between acquired energies with distance weights and compare to the unchanged odd-index measurements."
+        }
+      ],
+      "sourceSha256": "176db3441c75a937f195934d59f104ccd6bf17fea0d52d106452d4643cba87e6"
     }
   ]
 }

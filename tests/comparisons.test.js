@@ -35,17 +35,26 @@ function run(id, input = {}) {
 }
 test("comparison routes are distinct, source attribution is complete and parent levels stay fixed", () => {
   const all = [...registry.studies.filter((s) => s.url), ...studies];
-  assert.equal(new Set(all.map((s) => s.id)).size, 10);
-  assert.equal(new Set(all.map((s) => s.url)).size, 10);
+  assert.equal(new Set(all.map((s) => s.id)).size, 14);
+  assert.equal(new Set(all.map((s) => s.url)).size, 14);
   assert.deepEqual(
     studies.map((s) => s.labId),
-    ["ocean-energy", "aurora-leo", "aurora-leo", "aurora-leo", "camel"],
+    [
+      "ocean-energy",
+      "aurora-leo",
+      "aurora-leo",
+      "aurora-leo",
+      "camel",
+      "engineering-metals",
+      "electromagnetic-interrogation",
+    ],
   );
   for (const s of studies) {
     assert.equal(s.maturity, "L3");
     const p = registry.studies.find((p) => p.id === s.labId);
     assert.equal(p.maturity, p.id === "camel" ? "L1" : "L2");
-    assert.equal(p.modelVersion, "1.2.0");
+    const newParent = ["engineering-metals", "electromagnetic-interrogation"].includes(p.id);
+    assert.equal(p.modelVersion, newParent ? "1.0.0" : "1.2.0");
     const route = read("labs/" + s.url + "index.html");
     assert.ok(route.includes("study: " + p.id) && route.includes("comparison: " + s.id));
     assert.ok(read("sitemap.xml").includes("/labs/" + s.url + "<"));
