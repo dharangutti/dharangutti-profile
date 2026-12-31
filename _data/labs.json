@@ -599,7 +599,7 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "Both documents support electrical and facility accounting. Establishing mesh chemistry or adaptive cooling benefits needs matched workloads, metered auxiliaries, equal thermal states and controlled prototype comparisons. Keep the steady-state balance at L1 until time-resolved thermal loads and response laws are available.",
+      "assessment": "Both documents support electrical and facility accounting. Establishing mesh chemistry or adaptive cooling benefits needs matched workloads, metered auxiliaries, equal thermal states and controlled prototype comparisons. Keep the steady-state balance at L1 until time-resolved thermal loads and response laws are available. A separate SOFC comparison tests voltage predictions on withheld currents. It does not test the mesh or PUE.",
       "maturity": "L1",
       "validation": "Benchmark verified",
       "availability": "Operational",
@@ -2431,6 +2431,187 @@
         "next": "Replicate on a separate campaign and record synchronized path conditions."
       },
       "sourceSha256": "aceac8c0ce9863cf269c1283964b3bf9fa300f485a46dd79ba25206d84a37a7d"
+    },
+    {
+      "id": "sofc-voltage",
+      "labId": "camel",
+      "title": "Conventional fuel-cell voltage",
+      "url": "experiments/sofc-voltage/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "data/sofc.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Under development",
+      "validation": "Unverified",
+      "verification": null,
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "V"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "V"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "V"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "SOFC polarization comparison",
+      "question": "How accurately can two straight-line models reconstruct a conventional fuel cell’s voltage at withheld currents?",
+      "hypothesis": "Local interpolation between adjacent calibration points has lower mean absolute voltage error than a single endpoint line on the same sweep.",
+      "trace": "The CAMEL supplement uses solid oxide fuel cells as technology context. This test concerns loaded cell voltage only. The parent model’s conversion assumption and conductor example are separate.",
+      "procedure": "Use the same standard gas flows and the 0–2.2 A current interval common to all three temperatures. Hold out odd tenths from 0.1 through 2.1 A. No measured voltage is synthesized.",
+      "equations": [
+        "In a polarization curve, terminal voltage V depends on current I. A chord from (I₁, V₁) to (I₂, V₂) predicts V₁ + (I − I₁) × (V₂ − V₁) / (I₂ − I₁). Current is in amperes and voltage in volts.",
+        "The local model uses the adjacent measured even tenths of an ampere. The global line uses 0 and 2.2 A only. Both score the same 11 withheld readings.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "Use reported V_corr values for the conventional SOFC. Take the recorded temperatures and flows as controlled test conditions.",
+        "The local method uses 12 calibration voltages. The endpoint method uses two. This compares sampling strategies with unequal calibration effort."
+      ],
+      "uncertainty": "The selected columns do not supply per-point measurement uncertainty or repeated sweeps. Adjacent samples share instrumentation and operating history. Residuals quantify reconstruction error only. Small differences may be below experimental resolution.",
+      "limitations": "Within-sweep holdout is weaker than a new cell or test campaign. The voltage slope includes polarization effects and cannot identify separate conductor resistance. No hydrogen energy balance, usable DC conversion efficiency, thermal dynamics or equal-work facility comparison is inferred.",
+      "references": [
+        "L. Del Zotto, A. Monforti Ferrario, A. Hatunoglu, A. Dell’Era, S. McPhail and E. Bocci, dataset v1, DOI 10.5281/zenodo.5763484.",
+        "Experimental Procedures & First Results of an Innovative Solid Oxide Fuel Cell Test Rig, Energies 14 (2021), 2038, DOI 10.3390/en14072038.",
+        "CAMEL integrated paper Table 5 and Distributed Reactive Mesh Power Chip §§5–6 describe the separate facility and conversion boundaries."
+      ],
+      "dataset": {
+        "title": "Del Zotto et al. · Resistance, utilization factor curve and polarization curve of test campaign",
+        "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/meta.json",
+        "doi": "10.5281/zenodo.5763484",
+        "license": "CC BY 4.0. Selected three standard-fuel curves and two columns from the original workbook.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "version": "Zenodo v1, DATA 2 article Energies 14-02038.xlsx. The mirrored workbook matches archived MD5 631e6129755e706a2bbee8b6bd4b3760.",
+        "conditions": "Single SOFC. Nominal temperatures 700, 750 and 800 °C. Hydrogen and nitrogen at 75 mL/min each, air at 250 mL/min.",
+        "transformation": "Select B9:B31 (current) and D9:D31 (corrected voltage) on BC_SP_02_IV_H2_std_700C, 750C and 800C sheets. No missing pairs. Exclude other fuel mixtures, air settings and currents above 2.2 A (three extra readings at 750 °C and seven at 800 °C).",
+        "limits": "Only workbook measurements are used. The mirror’s simulated stack data and fitted results are excluded."
+      },
+      "sources": [
+        {
+          "name": "DATA2.xlsx",
+          "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/DATA2.xlsx",
+          "sha256": "aa291de8005063f93c36a39c9295683f2613cdb06f9b287f84f14e35b9d4b9a6"
+        },
+        {
+          "name": "meta.json",
+          "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/meta.json",
+          "sha256": "b4065e47c516dccfca39014f5e0045c58febe33369073110aeb7affe379705a2"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "temperature",
+          "label": "Test temperature",
+          "options": {
+            "700": "700 °C",
+            "750": "750 °C",
+            "800": "800 °C"
+          },
+          "default": "700",
+          "note": "Each temperature uses its own calibration points."
+        },
+        {
+          "key": "method",
+          "label": "Voltage prediction",
+          "options": {
+            "local": "Adjacent calibration points",
+            "chord": "Single endpoint line"
+          },
+          "default": "local",
+          "note": "Test readings never enter either fit."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Local at 700 °C",
+          "inputs": {},
+          "expected": {
+            "count": 11,
+            "bias": 0.001,
+            "mae": 0.001,
+            "rmse": 0.002033805211017866
+          },
+          "source": "Del Zotto et al. DATA 2, standard fuel sweep",
+          "derivation": "Weight the two calibration voltages by their opposite distances from each test current. Subtract the measured test voltage. Independently accumulate the signed, absolute and squared differences over 11 odd tenths."
+        },
+        {
+          "name": "Endpoint line at 700 °C",
+          "inputs": {
+            "method": "chord"
+          },
+          "expected": {
+            "count": 11,
+            "bias": 0.03636363636363632,
+            "mae": 0.03636363636363632,
+            "rmse": 0.03985925652315293
+          },
+          "source": "Del Zotto et al. DATA 2, standard fuel sweep",
+          "derivation": "Weight the two calibration voltages by their opposite distances from each test current. Subtract the measured test voltage. Independently accumulate the signed, absolute and squared differences over 11 odd tenths."
+        },
+        {
+          "name": "Local at 750 °C",
+          "inputs": {
+            "temperature": "750"
+          },
+          "expected": {
+            "count": 11,
+            "bias": 0.0015454545454545137,
+            "mae": 0.0016363636363636227,
+            "rmse": 0.003437758254761564
+          },
+          "source": "Del Zotto et al. DATA 2, standard fuel sweep",
+          "derivation": "Weight the two calibration voltages by their opposite distances from each test current. Subtract the measured test voltage. Independently accumulate the signed, absolute and squared differences over 11 odd tenths."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare voltage predictions at 11 withheld loads on a conventional SOFC.",
+        "apparatus": "A current-indexed calculation reads corrected voltages from the published polarization sweeps.",
+        "vary": [
+          "method",
+          "temperature"
+        ],
+        "control": "Hold gas flows and current grid fixed. Compare both methods at a single temperature before changing temperature.",
+        "steps": [
+          "Record the local method’s error at 700 °C. Inspect the calibration and test currents.",
+          "Run the endpoint method at the same temperature. Check the residual shape near open circuit.",
+          "Repeat both predictions at 750 and 800 °C. Compare errors within each temperature."
+        ],
+        "analysis": "Curvature can make a single effective voltage slope inaccurate. The local model has more calibration data. Small residuals do not establish independent predictive validity.",
+        "rule": "Mean predicted minus measured voltage determines the direction of bias. Compare MAE on matching test points at fixed temperature.",
+        "reference": "At 700 °C the local MAE is 0.001 V versus 0.03636 V for the endpoint line. This supports the reconstruction hypothesis within this sweep. Net efficiency remains unknown.",
+        "basis": "L3 applies to corrected voltage at withheld measured currents on the tested cell. This is internal holdout evidence only.",
+        "next": "Repeat on other cells under recorded loads with synchronized gas consumption, auxiliaries and DC output."
+      },
+      "sourceSha256": "f2af9b677f437f40c26c2ef55002cb5e925948fe15bc5e93ea3058434e858990"
     }
   ]
 }
