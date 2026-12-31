@@ -1,5 +1,7 @@
 import { calculate, defaults, verify } from "./engine.js";
 import { configuration, csv, parseConfig, report } from "./files.js";
+import { buildPackage } from "./package.js";
+import { conclusion } from "./conclusions.js";
 import { element, format, plot, table } from "./presentation.js";
 
 const get = (id) => document.getElementById(id);
@@ -22,6 +24,7 @@ function compute(inputs) {
 
 function display(run) {
   current = run;
+  get("package-status").textContent = "";
   get("switcher").hidden = runs.length === 1;
   get("select-run").replaceChildren(...runs.map((r) => element("option", r.name)));
   get("select-run").selectedIndex = runs.indexOf(run);
@@ -29,6 +32,8 @@ function display(run) {
   get("result-type").textContent = study.modelType + " · scenario results";
   get("run-title").textContent = run.name;
   get("interpretation").textContent = result.interpretation;
+  get("conclusion-run").textContent = run.name;
+  get("run-conclusion").textContent = conclusion(study, run);
   const summary = element("dl");
   summary.className = "metrics";
   for (const { key, label, unit } of study.outputs.slice(0, 3)) {
@@ -39,7 +44,17 @@ function display(run) {
     summary.append(metric);
   }
   get("plot").replaceChildren(summary, plot(result.chart));
-  get("tables").replaceChildren(...result.tables.map(table));
+  get("tables").replaceChildren(
+    ...result.tables.map((data) => {
+      if (data.rows.length <= 10) return table(data);
+      const details = element("details");
+      details.append(
+        element("summary", data.title + " · " + data.rows.length + " runs"),
+        table(data),
+      );
+      return details;
+    }),
+  );
   const inputs = study.inputs.map((f) => [
     f.label + (f.unit ? " (" + f.unit + ")" : ""),
     ...runs.map((r) => f.options?.[r.inputs[f.key]] ?? r.inputs[f.key]),
@@ -66,7 +81,12 @@ async function execute(values, reset = false) {
     const result = reset ? runs[0].result : await compute(values);
     const run = reset
       ? runs[0]
-      : { name: runs.length ? "Run " + runs.length : "Baseline", inputs: values, result };
+      : {
+          name: runs.length ? "Run " + runs.length : "Baseline",
+          inputs: values,
+          result,
+          timestamp: new Date().toISOString(),
+        };
     if (!reset) runs.push(run);
     document.querySelector(".workbench").hidden = false;
     get("startup").hidden = true;
@@ -102,6 +122,14 @@ form.addEventListener("submit", (event) => {
 form.addEventListener("input", () => {
   get("feedback").textContent = "Inputs changed. Run to update the displayed results.";
 });
+form.addEventListener(
+  "invalid",
+  () => {
+    get("feedback").textContent =
+      "Invalid input. Results and conclusion still refer to " + current.name + ".";
+  },
+  true,
+);
 form.addEventListener("reset", () => execute(defaults(study), true).catch(errorMessage));
 get("clear").onclick = () => {
   runs.splice(1);
@@ -123,6 +151,15 @@ get("file").onchange = async (event) => {
   }
 };
 
+function save(blob, run, kind, extension) {
+  const link = element("a");
+  link.href = URL.createObjectURL(blob);
+  link.download =
+    [study.id, study.modelVersion, run.name.replace(" ", "-"), kind].join("-") + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
 function download(kind) {
   const isCSV = kind === "csv";
   const data = isCSV
@@ -132,17 +169,26 @@ function download(kind) {
         null,
         2,
       );
-  const link = element("a");
-  link.href = URL.createObjectURL(
-    new Blob([data], { type: isCSV ? "text/csv;charset=utf-8" : "application/json" }),
-  );
-  link.download =
-    [study.id, study.modelVersion, current.name.replace(" ", "-"), kind].join("-") +
-    (isCSV ? ".csv" : ".json");
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  const type = isCSV ? "text/csv;charset=utf-8" : "application/json";
+  save(new Blob([data], { type }), current, kind, isCSV ? ".csv" : ".json");
 }
 for (const kind of ["config", "csv", "json"]) get(kind).onclick = () => download(kind);
+
+get("package").onclick = async () => {
+  const run = current;
+  const status = get("package-status");
+  get("package").disabled = true;
+  status.textContent = "Checking source files…";
+  try {
+    const blob = await buildPackage(study, run);
+    save(blob, run, "reproduce", ".tar");
+    status.textContent = "Package prepared for " + run.name + ".";
+  } catch (error) {
+    status.textContent = "Package unavailable. " + error.message;
+  } finally {
+    get("package").disabled = false;
+  }
+};
 
 try {
   // Offload the repeated subset searches. The other models use small, bounded sweeps.

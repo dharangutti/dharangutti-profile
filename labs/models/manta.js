@@ -1,6 +1,6 @@
 import { difference, samples } from "../core/numeric.js";
 
-export const version = "1.1.0";
+export const version = "1.2.0";
 export function run({
   concentration,
   flow,
@@ -15,9 +15,11 @@ export function run({
   const feed = (concentration * flow * hours) / 1000;
   const lithium = feed * (recovery / 100);
   const carbonate = lithium * 5.32;
-  const pump = (pressure * flow * hours) / ((3600 * pumpEfficiency) / 100);
+  const pumping = (kPa) => (kPa * flow * hours) / ((3600 * pumpEfficiency) / 100);
+  const pump = pumping(pressure);
   const cleanup = 12 * 80 + 24 * 10 + 80;
-  const extra = pump + 60 + 40 + 100 + 50;
+  const fixed = 60 + 40 + 100 + 50;
+  const extra = pump + fixed;
   const total = cleanup + extra;
   const addedCost = extra * tariff;
   const revenue = (r) => feed * (r / 100) * 5.32 * price;
@@ -26,6 +28,14 @@ export function run({
   const threshold =
     maximum === 0 ? null : difference(addedCost, maximum) === 0 ? 100 : (100 * addedCost) / maximum;
   const margin = difference(sales, addedCost);
+  // Monotone in recovery and pressure for all allowed prices and tariffs.
+  const corners = [Math.max(0, recovery - 5), Math.min(100, recovery + 5)].flatMap((r) =>
+    [Math.max(0, pressure - 10), Math.min(200, pressure + 10)].map((p) => {
+      const cost = (pumping(p) + fixed) * tariff;
+      return [r, p, revenue(r), cost, difference(revenue(r), cost)];
+    }),
+  );
+  const margins = corners.map((row) => row[4]);
   const fee = total * tariff + 3000 + 1000 - sales;
   // Independent towing stress case. The daily budget has both panels stowed.
   const drag = (0.5 * 1025 * 1 * 2 * speed ** 2) / 1000;
@@ -47,6 +57,8 @@ export function run({
       lithium,
       pump,
       margin,
+      minMargin: Math.min(...margins),
+      maxMargin: Math.max(...margins),
       feed,
       carbonate,
       cleanup,
@@ -77,6 +89,17 @@ export function run({
           ["All added loads", extra],
           ["Whole vessel", total],
         ].map(([name, kwh]) => [name, kwh, kwh * tariff]),
+      },
+      {
+        title: "Energy only · recovery ±5 percentage points and pressure ±10 kPa",
+        columns: [
+          "Recovery (%)",
+          "Pressure (kPa)",
+          "Sales (USD/day)",
+          "Added energy (USD/day)",
+          "Margin (USD/day)",
+        ],
+        rows: corners,
       },
     ],
   };

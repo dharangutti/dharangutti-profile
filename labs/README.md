@@ -62,7 +62,7 @@ The absolute term is in the reported unit. Discrete states, counts and undefined
 
 | Study | Independent check | Limits and next evidence |
 | --- | --- | --- |
-| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and energy per bit | Static comparison only. Time-dependent routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
+| AURORA-LEO | Fixed-count resource bounds, score crossover, gateway allocations, outage complements and energy per bit | Static link selection and a prescribed queue. Adaptive routing, terminal measurements, spectrum, weather and packet traces are open. Archive v1 and manuscript v1.1 are distinct. |
 | Flux Logic | Explicit Boolean tables and ordinary integer addition for all eight input vectors, with a separate injected parity fault | Abstract F units. Magnetic generation, detection, fanout and switching require device experiments. The archived v2 addendum follows the separate v1 concept. |
 | CAMEL | Match the two facility load pairs, use conductor voltage drop to check loss and reconcile input energy with residuals | Matched work is assumed. Cooling allocation, conversion and conductor cases are separate. The two documents share one v2 record. Reactive mesh output is hypothetical. |
 | Ocean Energy | Mass flow times kinetic energy per kilogram, cubic scaling, shaft bound and parked-state imports | Stationary reference rotor only. A moving kite and net recovery cycle require coupled hydrodynamics and measurements. |
@@ -98,3 +98,89 @@ For exact replay of 1.0.0 files use the [previous source revision](https://githu
 ## Hosting
 
 Internal navigation, ES imports and configuration references within Labs are relative. For a future dedicated host, publish the rendered Labs subtree at its root, adjust canonical URLs and sitemap locations, and point the parent site's navigation, shared stylesheet, cover sprite, header script, library anchors and PDF links to the main origin or mirror the shared static assets. Preserve experiment IDs, versions and import formats across the move.
+
+## Feasibility review before revising 1.1.0
+
+The audit above sets the reference arithmetic. Preserve the papers' examples and the 1.1.0 control inputs. A new state trajectory needs a specified update rule, time step, initial state, adverse case and independent balance check to justify L2. A sweep alone remains a mathematical model. These are design decisions made before running the new cases.
+
+| Study | Defensible extension and decision | Public evidence screened and missing measurements |
+| --- | --- | --- |
+| AURORA-LEO | Candidate for L2 only for an initially empty, finite fluid queue under prescribed outages. Check conservation each second against the all-up control. Keep the paper's conditional rate and availability separate. | [LENS](https://github.com/clarkzjw/LENS) measures end-to-end satellite paths. Delay and loss cannot identify these four link rates, common faults, gateway allocations and terminal power. Obtain synchronized per-link traffic, fault and power traces. |
+| Flux Logic | Keep L2 for the regenerated circuit. Bound failures by partitioning common drift at every switching threshold. Test equality and zero guard margin. No calibrated timing model exists. | [Princeton MagNet](https://github.com/PrincetonUniversity/magnet) records material response under electrical excitation. It supplies no mapping from abstract F to bit decisions. Require measured thresholds and repeated gate and adder trials. |
+| CAMEL | Keep L1. Bound energy changes under uncertain IT load and show the useful-work ratio required for equal energy per unit. PUE does not supply thermal dynamics. | [Google PowerData 2019](https://github.com/google/cluster-data/blob/master/PowerData2019.md) covers 57 power domains. Require paired metered facility and IT inputs at equal completed work, quality and thermal state. |
+| Ocean Energy | Candidate for L2 for a stationary rotor with a trip and delayed restart under prescribed currents. Integrate net energy including parked loads. Keep the moving collector outside scope. | [UNH-RVAT](https://github.com/UNH-CORE/RVAT-Re-dep/tree/bd4d31b80b1e18671aeda37a9a1297efee487e66) reports a comparable dimensionless shaft coefficient for another rotor. Test the constant-coefficient assumption across the full nominal 1 m/s curve, including negative observations. Require matched rotor, controller, current and net electrical records before claiming system agreement. |
+| MANTA | Keep L1. Bound energy-only margins jointly over recovery and pressure. Their dependence, startup, fouling and sorbent lifetime lack measured parameters. | The paper's Duba mean and USGS price estimate are input context. Neither measures recovered product. Require co-located feed assays, mass recovered, quality, pressure, flow and metered energy over the same duty cycle. |
+
+No candidate supplies observed outputs for a complete proposed system. Freeze the empirical selection before comparing errors, use no fitted parameters and retain disagreements. Scenario bounds are deliberate perturbations without probability weights. A package replay is a software check. L4 needs a documented independent reproduction and L5 a documented physical experiment on the scoped system.
+
+## Scientific change log
+
+The numbers below identify model releases. The publications retain their own versions, licenses and DOIs. To replay older exports, build the indicated checkout in a separate directory. The importer rejects a version mismatch.
+
+- [1.0.0](https://github.com/dharangutti/dharangutti-profile/tree/5dcc3d3bd8b52a1ee0f946a5104852b09f3fe24a/labs) introduced the five bounded experiments.
+- [1.1.0](https://github.com/dharangutti/dharangutti-profile/tree/3cb09a25dd8923c47a41a20be7414208a00c569f/labs) separated conditional payload from availability, documented workload equivalence, preserved small signed differences and corrected switching plots. The 17 original benchmark cases remain in the registry.
+- 1.2.0 adds six benchmark cases, bounded stress scenarios, source packages and the external shaft comparison. All paper baselines and parameter ranges remain in force. No study reaches L3, L4 or L5.
+
+| Study | Scope and outcome at the reference settings |
+| --- | --- |
+| AURORA-LEO · L2 | The fluid queue carries backlog between seconds. A two-second interruption drops 20 of 320 Mbit. Three seconds drops 60 Mbit and leaves 7.2 Mbit queued at the horizon. An unfinished transfer is distinct from a loss. The prescribed service schedule is independent of the statistical outage calculation. |
+| Flux Logic · L2 | Compare on the drift axis to avoid rounding a step above the inclusive threshold back to equality. Nominal bits survive the ±0.125 F interval. Centering the interval at +0.5 F admits seven adder errors and ten gate errors despite a correct center. |
+| CAMEL · L1 | With the assumed equal service, the IT interval saves 10,656 to 15,264 kWh/day. At nominal power, delivering just 64% of reference work would erase the benefit per useful unit. Work and quality need direct measurement. |
+| Ocean Energy · L2 | The one-hour restart delay carries state between bins. It costs 13.12 kWh in the six-hour reference sequence. The separate coefficient comparison overpredicts every observed run at the default setting. Neither case estimates site yield. |
+| MANTA · L1 | Over the stated pressure and recovery bounds, the incremental energy-only margin ranges from −63.52 to −29.45 USD/day. At 36% nominal recovery the interval spans both signs. Commercial viability remains unresolved. |
+
+### Empirical comparison
+
+[Peter Bachant and Martin Wosnik, UNH-RVAT reduced data](https://doi.org/10.6084/m9.figshare.1286960.v5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We used the [pinned nominal 1 m/s performance series](https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.0.csv) to vary tip speed ratio while keeping the nominal tow speed fixed. The [processing source](https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/pyrvatrd/processing.py) defines the dimensionless instantaneous shaft coefficient and its mean. The extract keeps five columns and all 31 rows. Runs 27–30 have missing expanded uncertainties, encoded as null. No weighting, imputation, tuning, time averaging across runs or conversion to electrical power is applied.
+
+At Cₚ = 0.4 the mean signed error and MAE are both 0.27306237. RMSE is 0.28883705. The coefficient varies with tip speed ratio and is negative in run 0. A constant positive coefficient misses that behavior. Percentage errors would be unstable around zero. Geometry, confinement, controller and site conditions differ. This comparison tests transfer of a simplifying assumption only.
+
+Download the unmodified CSV from the pinned link to verify its SHA-256 and the extraction offline.
+
+```sh
+node tests/labs/check-unh.mjs /path/to/Perf-1.0.csv
+```
+
+### Offline reproduction
+
+Choose **Reproducibility package** on a displayed run over HTTPS or localhost. The site retrieves its own sources and checks the registry digest before creating a TAR. No input is transmitted. Extract into an empty folder, inspect the files and run the following from that folder with Node.js 24. No installation or network access is needed for replay.
+
+```sh
+node core/replay.mjs
+```
+
+The archive includes the selected registry record, configuration, expected output, calculation and validation code, the offline runner, instructions and applicable data. The runner verifies the reference cases, recalculates the saved inputs and checks all result fields including tables and charts. A discrepancy exits with a failure. The digest guards against accidental source mixing. It cannot authenticate an archive obtained from another party.
+
+When reviewing a new version, compute each model's sourceSha256 with sourceDigest on the ordered path-to-UTF-8-text mapping returned by sourcePaths in [package.js](core/package.js). The Node test reports the recomputed digest on mismatch. Review the source changes and the release checks before updating the pin. The browser tests download, extract and execute every model package using the system tar utility and Node.
+
+## DSEP v1.0 implementation report
+
+### Inventory and applicability before implementation
+
+The catalogue and five experiment routes each resolve to one executable registry record per Lab. The other eight records are publication assessments. A benchmark, parameter sweep or subsystem table is part of its parent experiment and has no separate executable route. The review covered the seven source documents, model modules, reference cases and generated results listed above.
+
+The existing heading, hypothesis, procedure summary, theory, assumptions, references, limits, dataset review, benchmarks, charts and run history already cover much of a scientific record. The shared methodology explains the release gates. Missing elements are the distinction between Lab purpose and experiment aim, apparatus and controlled variables, a numbered procedure, a baseline conclusion, a traceable decision for the selected run and a dated experimental record.
+
+| Lab and experiment | Controlled comparison and observations to document | Evidence that remains outside this protocol |
+| --- | --- | --- |
+| AURORA-LEO · Satellite link selection | Compare link counts at fixed capacity, then perturb the bottleneck. Track queue loss separately from outage probability. | No orbital geometry, synchronized power or traffic measurements. |
+| Flux Logic · Threshold logic and fault propagation | Sweep common drift and inject the XOR fault independently. Inspect the gate and full adder tables. | F is abstract. No device calibration, physical error distribution or timing evidence. |
+| CAMEL · Energy and cooling balance | Hold useful work fixed, change reference PUE and audit the separate cooling, DC and conversion balances. | No paired service, temperature or prototype measurements. |
+| Ocean Energy · Ocean current energy limits | Vary speed across cut-out, compare restart policies and check the independent Cₚ assumption. | Only the other rotor supplies observations. No collector, controller or net electricity trials. |
+| MANTA · Marine recovery economics | Vary recovery and pressure. Separate pumping, daily cost and towing boundaries. | No field recovery, purity, debris yield, ecological safety or commercial evidence. |
+
+Physical apparatus descriptions apply only to the cited external measurements. Instrumented trials are future work. Statistical confidence intervals, independent reproduction and physical validation are omitted because the required observations or external reports are missing.
+
+### Dharangutti Labs — Scientific Experiment Protocol (DSEP) v1.0
+
+Each executable record in the [single registry](../_data/labs.json) now includes a protocol. The parent study provides identification, question, hypothesis, model version, constraints, equations, dataset review, outputs, benchmarks and references. The existing slug identifies both the Lab and its single executable experiment. The laboratory block adds background, purpose, overall findings and a proposed validation roadmap. The experiment block adds its aim, digital apparatus, controlled comparison, ordered procedure, evidence basis, analysis, decision rule and reference conclusion. Variable lists refer to keys on the parent record, so names, ranges and units stay consistent.
+
+[The shared protocol include](../_includes/lab-protocol.html) and [experiment layout](../_layouts/experiment.html) present the two scopes separately. The interactive workbench retains the existing controls and observations. Each conclusion is computed in [conclusions.js](core/conclusions.js) from a successfully evaluated run. The link comparison uses conditional rates, the adder uses mismatches, CAMEL uses equal-work energy differences, the rotor uses the operating state and signed net power, and MANTA uses incremental margin and threshold feasibility. Failed or edited inputs cannot replace the last valid conclusion. Imported prose is ignored.
+
+The version of each experiment protocol is 1.0.0. The model release is 1.2.0. DSEP adds no evidence grade. The two L1 to L2 changes come from stateful simulations assessed before the protocol work. Flux Logic remains L2. CAMEL and MANTA remain L1. The only calculation corrected during protocol work is decimal threshold equality in Flux Logic. For example, the sum of 3.7 F and 0.3 F must trigger the inclusive 4 F comparator. Both the grid and the bounded interval now compare integer ticks from the input decimals.
+
+The input format remains dharangutti-labs/1. JSON and CSV results add the protocol, experiment identity, recorded UTC run time, aim, evidence and conclusions. In JSON, the observations remain under results.chart and results.tables alongside results.metrics. The offline package includes record.json and rechecks its conclusions. Timestamps belong to run history and never seed a calculation. Model versions still need to match on import.
+
+[Node regression tests](../tests/labs.test.js) cover all five decision rules and exact boundary cases. [Browser checks](../tests/labs/site.spec.js) exercise the expanded protocol with keyboard input, mobile widths, axe, failed controls, history, untrusted imports and offline replay. A comparison against the 1.1.0 checkout across 17 existing cases found identical values for 168 original metrics, all original chart and table data and the original interpretation text. The six added cases bring the benchmark record to 23 cases with 108 independently calculated targets.
+
+For the next revision, prioritize matched measurements on each roadmap and a documented external replay report with the exact study, input, source revision and discrepancies. If a Lab gains multiple standalone experiments, give each its own stable experiment ID while retaining the Lab slug and paper link.

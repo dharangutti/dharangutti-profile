@@ -1,4 +1,5 @@
 import { validate } from "./engine.js";
+import { conclusion } from "./conclusions.js";
 
 export function configuration(study, inputs) {
   return {
@@ -42,12 +43,33 @@ export function parseConfig(study, text) {
 }
 
 export function report(study, run) {
+  const p = study.protocol;
   return {
     ...configuration(study, run.inputs),
+    labId: study.id,
+    laboratory: study.name,
+    experiment: study.title,
+    experimentVersion: p.experimentVersion,
+    protocol: p.standard + " v" + p.version,
+    timestamp: run.timestamp ?? null,
+    objective: p.aim,
+    apparatus: p.apparatus,
+    controlledConditions: p.control,
+    independentVariables: p.vary,
+    dependentVariables: p.observe,
+    procedure: p.steps,
+    analysis: p.analysis,
+    equations: study.equations,
+    referenceConclusion: p.reference,
+    conclusionRule: p.rule,
+    runConclusion: conclusion(study, run),
+    maturityEvidence: p.basis,
     publication: study.publication,
     hypothesis: study.hypothesis,
     maturity: study.maturity,
     evidence: study.modelType,
+    dataset: study.dataset,
+    sourceSha256: study.sourceSha256,
     validation: study.validation,
     physicalValidation: false,
     assumptions: study.assumptions,
@@ -93,6 +115,21 @@ export function csv(study, run) {
     add("Input", 1, field.label, inputs[field.key], field.unit ?? "category");
   for (const field of study.outputs)
     add("Output", 1, field.label, result.metrics[field.key], field.unit);
+  const record = report(study, run);
+  for (const key of [
+    "labId",
+    "experiment",
+    "experimentVersion",
+    "protocol",
+    "timestamp",
+    "objective",
+    "hypothesis",
+    "maturityEvidence",
+    "referenceConclusion",
+    "conclusionRule",
+    "runConclusion",
+  ])
+    add("Protocol", 1, key, record[key], "");
   add("Interpretation", 1, "Outcome", result.interpretation, "");
   add("Evidence", 1, "Research maturity", study.maturity, "");
   add("Evidence", 1, "Calculation check", study.validation, "");
@@ -100,6 +137,10 @@ export function csv(study, run) {
   if (study.manuscriptVersion)
     add("Evidence", 1, "Manuscript version", study.manuscriptVersion, "");
   add("Evidence", 1, "Limitations", study.limitations, "");
+  add("Evidence", 1, "Sensitivity and uncertainty", study.uncertainty, "");
+  for (const [key, value] of Object.entries(study.dataset))
+    add("Public evidence", 1, key, value, "");
+  study.assumptions.forEach((value, i) => add("Assumptions", i + 1, "Assumption", value, ""));
   for (const table of [result.chart, ...result.tables]) {
     table.rows.forEach((row, r) =>
       row.forEach((value, i) => {

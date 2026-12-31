@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { observations } from "../labs/data/unh-rvat.js";
+import { buildPackage, sourceDigest, sourcePaths } from "../labs/core/package.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
@@ -131,7 +134,10 @@ for (const s of labs) {
     const record = { inputs: input, result: run(input) };
     const json = report(s, record);
     assert.equal(json.hypothesis, s.hypothesis);
-    assert.equal(json.maturity, s.id === "flux-logic" ? "L2" : "L1");
+    assert.equal(
+      json.maturity,
+      ["aurora-leo", "flux-logic", "ocean-energy"].includes(s.id) ? "L2" : "L1",
+    );
     assert.equal(json.physicalValidation, false);
     assert.deepEqual(JSON.parse(JSON.stringify(json)).results, record.result);
     json.results.metrics = {}; // Imported files cannot substitute results for computation.
@@ -297,7 +303,13 @@ test("Flux Logic uses inclusive comparisons and strict positive-margin windows",
     assert.equal(metrics.gateErrors === 0, drift > -0.5 && drift <= 0.5);
   }
   const edge = evaluate("flux-logic", { drift: -0.5 });
-  assert.deepEqual(edge.metrics, { passed: 1, failed: 7, gateErrors: 10 });
+  assert.deepEqual(edge.metrics, {
+    passed: 1,
+    failed: 7,
+    gateErrors: 10,
+    worstAdder: 7,
+    worstGates: 10,
+  });
   assert.deepEqual(
     edge.tables[1].rows.map((r) => r[5] + 2 * r[6]),
     Array(8).fill(3),
@@ -412,4 +424,268 @@ test("MANTA preserves full recovery, zero revenue and signed break-even outcomes
     near(m.drag, 4.1);
     near(m.towing, 16.4);
   }
+});
+
+test("the five packages pin their actual source, preserve evidence and reject stale files", async () => {
+  for (const s of labs) {
+    const sources = Object.fromEntries(sourcePaths(s).map((path) => [path, read("labs/" + path)]));
+    assert.equal(await sourceDigest(sources), s.sourceSha256, s.id);
+    const run = { inputs: defaults(s), result: evaluate(s.id) };
+    assert.deepEqual(report(s, run).dataset, s.dataset);
+    for (const key of ["title", "license", "conditions", "use", "limits", "url"]) {
+      assert.ok(s.dataset[key] && csv(s, run).includes(s.dataset[key]));
+    }
+    const build = async () =>
+      new Uint8Array(await (await buildPackage(s, run, (path) => sources[path])).arrayBuffer());
+    assert.deepEqual(await build(), await build());
+    await assert.rejects(
+      buildPackage(s, run, () => "stale"),
+      /Source revision/,
+    );
+  }
+});
+
+test("AURORA conserves every arrival during congestion, blackout and recovery", () => {
+  for (const route of ["shared", "split"])
+    for (const capacity of [10, 40, 60, 140]) {
+      const { tables, metrics } = evaluate("aurora-leo", { capacity, route });
+      let previous = 0;
+      for (const [t, service, sent, dropped, q] of tables[1].rows) {
+        assert.equal(service, t === 3 || t === 4 ? 0 : metrics.goodput);
+        assert.ok(q >= 0 && q <= 60 && dropped >= 0 && sent >= 0 && sent <= service);
+        near(previous + 40, sent + dropped + q);
+        if (dropped > 0) assert.equal(q, 60);
+        previous = q;
+      }
+      for (const [, sent, dropped, q] of tables[2].rows) near(sent + dropped + q, 320);
+    }
+  const cases = evaluate("aurora-leo").tables[2].rows;
+  assert.deepEqual(cases[0], [0, 320, 0, 0]);
+  near(cases[3][1], 80 + 3 * 57.6);
+  near(cases[3][2], 60);
+  near(cases[3][3], 60 - 3 * 17.6);
+  assert.deepEqual(evaluate("aurora-leo", { common: 100 }).tables[2].rows, cases);
+});
+
+test("Flux bounds cover threshold equality, the adjacent float, faults and clipped endpoints", () => {
+  const at = evaluate("flux-logic", { drift: 0.5 }).metrics;
+  assert.equal(at.gateErrors, 0);
+  assert.equal(at.worstGates, 10);
+  assert.equal(evaluate("flux-logic", { drift: 0.5 + Number.EPSILON / 2 }).metrics.gateErrors, 10);
+  for (const fault of ["none", "flip"])
+    for (const drift of [-1, -0.625, -0.375, 0.375, 0.5, 1]) {
+      const { tables, metrics } = evaluate("flux-logic", { fault, drift });
+      const points = tables[2].rows;
+      const low = Math.max(-1, drift - 0.125),
+        high = Math.min(1, drift + 0.125);
+      assert.equal(points[0][0], low);
+      assert.equal(points.at(-1)[0], high);
+      const counts = [];
+      for (let d = low; d <= high; d += 1 / 64)
+        counts.push(evaluate("flux-logic", { fault, drift: d }).metrics);
+      assert.equal(metrics.worstGates, Math.max(...counts.map((x) => x.gateErrors)));
+      assert.equal(metrics.worstAdder, Math.max(...counts.map((x) => x.failed)));
+    }
+});
+
+test("CAMEL bounds preserve the reference and expose reversals and work parity", () => {
+  for (const it of [1, 800, 1000, 2000]) {
+    const { metrics: m, tables } = evaluate("camel", { it, pue: 1.5 });
+    near(m.workParity, it / 10);
+    near(m.minSaving, 36 * (1000 - Math.min(2000, it * 1.1)));
+    near(m.maxSaving, 36 * (1000 - Math.max(1, it * 0.9)));
+    for (const [load, facility, saving, parity] of tables[2].rows) {
+      assert.ok(load >= 1 && load <= 2000);
+      near(facility + saving, m.reference);
+      near((facility * 100) / parity, m.reference);
+    }
+    if (it === 1000) assert.ok(m.minSaving < 0 && m.maxSaving > 0);
+  }
+});
+
+test("Ocean integrates net imports and enforces restart delay even after successive trips", () => {
+  const { tables, metrics } = evaluate("ocean-energy", { auxiliary: 1 });
+  const history = tables[1].rows;
+  assert.deepEqual(
+    history.map((row) => row[2]),
+    ["Active", "Active", "Trip", "Restart delay", "Active", "Parked"],
+  );
+  near(metrics.energy, 13.12 * 2 + 1.64 - 6);
+  near(metrics.control - metrics.energy, 13.12);
+  for (const speed of [0, 0.5, 2, 3.99, 4, 5]) {
+    const { metrics: m, tables } = evaluate("ocean-energy", { speed, auxiliary: 5 });
+    let sum = 0,
+      previous = 0;
+    for (const [, v, , instant, net, total] of tables[1].rows) {
+      near(net, previous >= 4 ? -5 : instant);
+      if (v >= 4 || v < 0.5) near(net, -5);
+      sum += net;
+      near(total, sum);
+      previous = v;
+    }
+    near(m.energy, sum);
+    assert.ok(m.energy <= m.control);
+  }
+  near(evaluate("ocean-energy", { speed: 5, cutOut: 1, auxiliary: 4 }).metrics.energy, -24);
+});
+
+test("UNH-RVAT keeps the complete pinned tow series and missing uncertainties", () => {
+  assert.equal(observations.length, 31);
+  assert.equal(
+    createHash("sha256").update(JSON.stringify(observations)).digest("hex"),
+    "e45a85bd7375b766229684a7afcb80f627c080fdcfb7f5eda21818f71a3433a2",
+  );
+  const { tables, metrics } = evaluate("ocean-energy", { capture: 0.15 });
+  const rows = tables.at(-1).rows;
+  assert.deepEqual(
+    rows.map((row) => row.slice(0, 5)),
+    observations,
+  );
+  assert.deepEqual(
+    rows.filter((row) => row[4] === null).map((row) => row[0]),
+    [27, 28, 29, 30],
+  );
+  assert.ok(rows[0][3] < 0 && rows.some((row) => row.at(-1) < 0));
+  for (const [i, row] of rows.entries()) {
+    assert.equal(row[0], i);
+    near(row[5], 0.15);
+    near(row[6], 0.15 - row[3]);
+  }
+  // Decimal arithmetic on the original CSV, including the negative run.
+  near(metrics.bias, 0.023062371813209795);
+  near(metrics.mae, 0.08584245366534203);
+  near(metrics.rmse, 0.09693117649621577);
+  const parked = evaluate("ocean-energy", { speed: 0, efficiency: 0, capture: 0.15 });
+  assert.deepEqual(parked.tables.at(-1).rows, rows);
+  const zero = evaluate("ocean-energy", { capture: 0 }).metrics;
+  near(zero.bias, -0.1269376281867902);
+  near(zero.mae, 0.12860442779324176);
+  near(zero.rmse, 0.15804094859553834);
+});
+
+test("MANTA energy-only corners bound all interior cases without lifting physical limits", () => {
+  for (const pressure of [0, 50, 200])
+    for (const recovery of [0, 10, 36, 100]) {
+      const { metrics: m, tables } = evaluate("manta", { pressure, recovery });
+      assert.ok(m.minMargin <= m.margin && m.margin <= m.maxMargin);
+      const values = [];
+      for (let p = Math.max(0, pressure - 10); p <= Math.min(200, pressure + 10); p++) {
+        for (let r = Math.max(0, recovery - 5); r <= Math.min(100, recovery + 5); r++) {
+          const pumpJoules = (p * 1000 * 20000) / 0.7;
+          values.push(r * 1.81944 - 25 - pumpJoules / 36000000);
+        }
+      }
+      for (const [r, p] of tables[1].rows) assert.ok(r >= 0 && r <= 100 && p >= 0 && p <= 200);
+      near(m.minMargin, Math.min(...values));
+      near(m.maxMargin, Math.max(...values));
+    }
+  const { minMargin, maxMargin } = evaluate("manta", { recovery: 36 }).metrics;
+  assert.ok(minMargin < 0 && maxMargin > 0);
+  assert.ok(evaluate("manta").metrics.maxMargin < 0);
+});
+
+test("DSEP covers every executable study with linked variables, provenance and replay metadata", () => {
+  for (const s of labs) {
+    const p = s.protocol;
+    for (const key of ["basis", "aim", "apparatus", "analysis", "rule", "reference", "control"])
+      assert.ok(p[key].length > 20);
+    for (const key of ["background", "objective", "finding", "roadmap"])
+      assert.ok(p.laboratory[key].length > 20);
+    assert.ok(p.steps.length >= 3);
+    assert.ok(p.vary.length && p.vary.every((key) => s.inputs.some((i) => i.key === key)));
+    assert.ok(p.observe.length && p.observe.every((key) => s.outputs.some((o) => o.key === key)));
+    const run = {
+      inputs: defaults(s),
+      result: evaluate(s.id),
+      timestamp: "2026-12-31T01:00:00.000Z",
+    };
+    const record = report(s, run);
+    assert.equal(record.labId, s.id);
+    assert.equal(record.experimentId, s.id);
+    assert.equal(record.experimentVersion, "1.0.0");
+    assert.equal(record.protocol, "DSEP v1.0");
+    assert.equal(record.objective, p.aim);
+    assert.equal(record.timestamp, run.timestamp);
+    assert.equal(record.referenceConclusion, p.reference);
+    assert.equal(record.doi, s.doi);
+    assert.equal(record.maturityEvidence, p.basis);
+    assert.ok(record.runConclusion.length > 20);
+    const previous = {
+      ...record,
+      timestamp: "2030-01-01T00:00:00Z",
+      runConclusion: "Imported claim",
+      results: {},
+    };
+    const input = parseConfig(s, JSON.stringify(previous));
+    assert.deepEqual(input, run.inputs);
+    assert.equal(
+      report(s, { inputs: input, result: evaluate(s.id, input) }).runConclusion,
+      record.runConclusion,
+    );
+    const text = csv(s, run);
+    assert.ok(text.includes(record.runConclusion) && text.includes(run.timestamp));
+  }
+});
+
+function outcome(id, overrides = {}) {
+  const s = labs.find((s) => s.id === id);
+  const inputs = { ...defaults(s), ...overrides };
+  return report(s, { inputs, result: evaluate(id, inputs) }).runConclusion;
+}
+
+test("DSEP AURORA distinguishes saturated rates, scores, forced losses and zero availability", () => {
+  assert.match(outcome("aurora-leo"), /57.6 Mbps.*exceeds.*55.2 Mbps.*drops 20 Mbit/);
+  assert.match(outcome("aurora-leo", { capacity: 115 }), /falls below/);
+  assert.match(outcome("aurora-leo", { capacity: 1800 / 23 }), /equals/);
+  assert.match(outcome("aurora-leo", { capacity: 78.26087 }), /72.0000004/);
+  assert.match(outcome("aurora-leo", { common: 100 }), /rules out delivery/);
+  assert.match(outcome("aurora-leo", { penalty: 6 }), /exceeds/);
+});
+
+test("DSEP Flux checks decimal equality, guard margins and fault propagation separately", () => {
+  for (const [andThreshold, orThreshold, drift, errors] of [
+    [3.1, 2.1, -0.1, 10],
+    [3.7, 2.7, 0.3, 0],
+    [3.7, 2.7, 0.30000000000000004, 10],
+    [3.5, 2.5, 5e-324, 0],
+    [3.075, 2.075, -0.075, 10],
+  ]) {
+    const result = evaluate("flux-logic", { andThreshold, orThreshold, drift });
+    assert.equal(result.metrics.gateErrors, errors);
+    assert.equal(result.chart.rows.find((row) => row[0] === drift)[2], errors);
+  }
+  assert.equal(evaluate("flux-logic", { drift: 0.37500000000000006 }).metrics.worstGates, 10);
+  assert.match(
+    outcome("flux-logic", { fault: "flip" }),
+    /All 24 gate outputs match.*8 of 8 additions fail/,
+  );
+  assert.match(outcome("flux-logic", { drift: 0.5 }), /All eight additions match.*10 gate errors/);
+  assert.match(outcome("flux-logic", { drift: -0.5 }), /10 of 24 gate outputs fail.*7 of 8/);
+});
+
+test("DSEP CAMEL separates equality, savings and demand interval reversals", () => {
+  assert.match(outcome("camel"), /falls by 36%.*64%/);
+  assert.match(outcome("camel", { it: 1000, pue: 1.5 }), /unchanged.*both gains and losses/);
+  assert.match(outcome("camel", { it: 2000, pue: 2 }), /rises.*remain negative/);
+});
+
+test("DSEP Ocean handles trips, zero output, active imports and invalid controls", () => {
+  assert.match(outcome("ocean-energy"), /Inside.*generates 13.12 kW.*27.88 kWh.*41 kWh/);
+  assert.match(outcome("ocean-energy", { speed: 4 }), /Outside.*net power is zero/);
+  assert.match(outcome("ocean-energy", { speed: 4, auxiliary: 1 }), /Outside.*imports 1 kW/);
+  assert.match(outcome("ocean-energy", { auxiliary: 15 }), /Inside.*imports 1.88 kW/);
+  assert.throws(() => outcome("ocean-energy", { cutIn: 4, cutOut: 4 }), /Cut-in/);
+});
+
+test("DSEP MANTA preserves negative margins, uncertain signs and undefined thresholds", () => {
+  assert.match(outcome("manta"), /fall short.*remain negative.*unresolved/);
+  assert.match(outcome("manta", { recovery: 50 }), /exceed.*remain positive.*unresolved/);
+  assert.match(outcome("manta", { recovery: 36 }), /both gains and losses/);
+  assert.match(outcome("manta", { price: 1 }), /full recovery is insufficient/);
+  assert.match(outcome("manta", { price: 0 }), /Zero potential sales/);
+  assert.match(outcome("manta", { price: 0, tariff: 0 }), /balance.*no unique threshold/);
+  assert.match(
+    outcome("manta", { recovery: evaluate("manta").metrics.threshold }),
+    /Sales balance/,
+  );
 });

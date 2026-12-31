@@ -1,12 +1,21 @@
 // F is an abstract unit. Each threshold decision regenerates a canonical 0 or 1.
 import { samples } from "../core/numeric.js";
 
-export const version = "1.1.0";
+export const version = "1.2.0";
 const not = (a) => 1 - a;
 
-function evaluate({ andThreshold, orThreshold, fault }, drift) {
-  const and = (a, b) => Number(2 + a + b >= andThreshold + drift);
-  const or = (a, b) => Number(2 + a + b >= orThreshold + drift);
+// The inputs are decimal quantities. Use the shortest decimal form of
+// each parsed value so 3.7 + 0.3 is exactly 4, but a larger drift still trips.
+// Keep ticks internal. The interface and saved records use ordinary numbers.
+function decimal(value) {
+  const [mantissa, exponent = 0] = String(value).split("e");
+  const [whole, fraction = ""] = mantissa.split(".");
+  return { digits: BigInt(whole + fraction), places: fraction.length - Number(exponent) };
+}
+
+function evaluate({ andSwitch, orSwitch, fault }, drift) {
+  const and = (a, b) => Number(drift <= andSwitch[a + b]);
+  const or = (a, b) => Number(drift <= orSwitch[a + b]);
   const xor = (a, b) => and(or(a, b), not(and(a, b)));
   const gates = [],
     adder = [];
@@ -51,17 +60,49 @@ function evaluate({ andThreshold, orThreshold, fault }, drift) {
 }
 
 export function run(input) {
-  const { gateErrors, failed, gates, adder } = evaluate(input, input.drift);
-  // A decision changes immediately after the threshold crosses 2F, 3F or 4F.
-  const crossings = [input.andThreshold, input.orThreshold]
-    .flatMap((t) => [2 - t, 3 - t, 4 - t])
-    .filter((d) => d >= -1 && d <= 1);
-  const rows = samples(-1, 1, 20, input.drift, ...crossings).map((offset) => {
-    const result = evaluate(input, offset);
-    return [offset, result.failed, result.gateErrors];
-  });
+  const places = Math.max(
+    3,
+    ...[input.andThreshold, input.orThreshold, input.drift].map((v) => decimal(v).places),
+  );
+  const ticks = (value) => {
+    const { digits, places: scale } = decimal(value);
+    return digits * 10n ** BigInt(places - scale);
+  };
+  const unit = ticks(1);
+  const switches = (threshold) => [2n, 3n, 4n].map((level) => level * unit - ticks(threshold));
+  const circuit = {
+    andSwitch: switches(input.andThreshold),
+    orSwitch: switches(input.orThreshold),
+    fault: input.fault,
+  };
+  const drift = ticks(input.drift);
+  const { gateErrors, failed, gates, adder } = evaluate(circuit, drift);
+  const crossings = [...circuit.andSwitch, ...circuit.orSwitch].filter(
+    (d) => d >= -unit && d <= unit,
+  );
+  function decisions(points) {
+    return [...new Set(points)]
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      .map((d) => {
+        const result = evaluate(circuit, d);
+        return [Number(d + "e-" + places), result.failed, result.gateErrors];
+      });
+  }
+  const rows = decisions([...samples(-1, 1, 20).map(ticks), drift, ...crossings]);
+  // Decisions are constant on (previous crossing, crossing]. Testing the
+  // lower bound and every right endpoint covers every state in the interval.
+  const radius = unit / 8n;
+  const low = drift - radius < -unit ? -unit : drift - radius;
+  const high = drift + radius > unit ? unit : drift + radius;
+  const cases = decisions([low, ...crossings.filter((d) => d > low && d < high), high]);
   return {
-    metrics: { passed: 8 - failed, failed, gateErrors },
+    metrics: {
+      passed: 8 - failed,
+      failed,
+      gateErrors,
+      worstAdder: Math.max(...cases.map((row) => row[1])),
+      worstGates: Math.max(...cases.map((row) => row[2])),
+    },
     interpretation:
       failed || gateErrors
         ? "The configured circuit violates at least one Boolean reference. Inspect the mismatches below."
@@ -93,6 +134,11 @@ export function run(input) {
           "Check",
         ],
         rows: adder,
+      },
+      {
+        title: "Bounded drift ±0.125 F · lower limit and each interval’s right endpoint",
+        columns: ["Drift (F)", "Adder errors of 8", "Gate errors of 24"],
+        rows: cases,
       },
     ],
   };

@@ -1,7 +1,7 @@
 // AURORA-LEO v1.1, equations 5–7. Rates in Mbps, power in W.
 import { samples } from "../core/numeric.js";
 
-export const version = "1.1.0";
+export const version = "1.2.0";
 const rates = [40, 35, 25, 15];
 
 function policies({ capacity, penalty, failure, common, route }) {
@@ -48,6 +48,26 @@ function policies({ capacity, penalty, failure, common, route }) {
   return { best, selected };
 }
 
+// One-second fluid balance. Prescribe the outage independently of p and q.
+function queue(rate, duration) {
+  const rows = [];
+  let backlog = 0,
+    delivered = 0,
+    discarded = 0;
+  for (let second = 1; second <= 8; second++) {
+    const service = second >= 3 && second < 3 + duration ? 0 : rate;
+    const available = backlog + 40;
+    const sent = Math.min(available, service);
+    const remaining = available - sent;
+    backlog = Math.min(60, remaining);
+    const dropped = remaining - backlog;
+    delivered += sent;
+    discarded += dropped;
+    rows.push([second, service, sent, dropped, backlog]);
+  }
+  return { rows, delivered, discarded, backlog };
+}
+
 export function run(input) {
   const { best, selected: s } = policies(input);
   const rows = samples(10, 140, 1, input.capacity).map((capacity) => {
@@ -55,6 +75,8 @@ export function run(input) {
     return [capacity, fixed[0].goodput, fixed[3].goodput, selected.goodput];
   });
   const gain = s.goodput - best[0].goodput;
+  const cases = [0, 1, 2, 3].map((seconds) => queue(s.goodput, seconds));
+  const interrupted = cases[2];
   return {
     metrics: {
       links: s.k,
@@ -71,6 +93,9 @@ export function run(input) {
       four: best[3].goodput,
       outage2: best[1].outage,
       outage4: best[3].outage,
+      delivered: interrupted.delivered,
+      discarded: interrupted.discarded,
+      backlog: interrupted.backlog,
     },
     interpretation:
       (s.k === 1
@@ -109,6 +134,22 @@ export function run(input) {
           p.score,
           p.scheduled,
         ]),
+      },
+      {
+        title: "Simulated queue · 40 Mbit each second, forced outage in seconds 3 and 4",
+        columns: [
+          "Second",
+          "Service limit (Mbit)",
+          "Sent (Mbit)",
+          "Dropped (Mbit)",
+          "Queued (Mbit)",
+        ],
+        rows: interrupted.rows,
+      },
+      {
+        title: "Prescribed outages over 8 s · independent of failure probabilities",
+        columns: ["Outage (s)", "Sent (Mbit)", "Dropped (Mbit)", "Still queued (Mbit)"],
+        rows: cases.map((c, duration) => [duration, c.delivered, c.discarded, c.backlog]),
       },
     ],
   };

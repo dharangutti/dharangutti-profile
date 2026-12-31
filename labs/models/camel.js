@@ -1,7 +1,7 @@
 // The facility, test conductor and conversion module have separate boundaries.
 import { difference, samples } from "../core/numeric.js";
 
-export const version = "1.1.0";
+export const version = "1.2.0";
 export function run({
   referencePue,
   it,
@@ -22,6 +22,11 @@ export function run({
   const residual = 12.2 - electric;
   const saving = difference(reference, facility);
   const change = (100 * saving) / reference;
+  const loads = [Math.max(1, it * 0.9), it, Math.min(2000, (it * 11) / 10)];
+  const demand = loads.map((kw) => {
+    const energy = kw * pue * 24;
+    return [kw, energy, difference(reference, energy), (100 * energy) / reference];
+  });
   const rows = samples(1, 3, 20, referencePue).map((ref) => {
     const energy = 1000 * ref * 24;
     return [ref, (100 * difference(energy, facility)) / energy];
@@ -39,6 +44,9 @@ export function run({
       electric,
       residual,
       target: (12 * 10 * 24) / 1000,
+      minSaving: demand[2][2],
+      maxSaving: demand[0][2],
+      workParity: demand[1][3],
     },
     interpretation:
       (change > 0
@@ -80,6 +88,16 @@ export function run({
           const output = (12.2 * e) / 100;
           return [label, e, output, 12.2 - output];
         }),
+      },
+      {
+        title: "IT demand ±10% · work needed to match reference energy per unit",
+        columns: [
+          "IT (kW)",
+          "Facility (kWh/day)",
+          "Saving (kWh/day)",
+          "Parity work (% of reference)",
+        ],
+        rows: demand,
       },
     ],
   };

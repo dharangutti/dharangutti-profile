@@ -1,0 +1,39 @@
+{% assign protocol = include.study.protocol %}
+{% assign lab = protocol.laboratory %}
+<div class="protocol">
+  <details id="laboratory">
+    <summary>Laboratory overview</summary>
+    <h2>Research background</h2>
+    <p>{{ lab.background | escape }}</p>
+    <h3>Laboratory objective</h3>
+    <p>{{ lab.objective | escape }}</p>
+    <h3>Available experiment</h3>
+    <p><a href="#aim">{{ include.study.title | escape }}</a> · <a href="#method">Foundations and boundaries</a> · <a href="#benchmarks">Verification evidence</a></p>
+    <h3>Findings and evidence</h3>
+    <p>{{ lab.finding | escape }} {{ protocol.basis | escape }}</p>
+    <h3>Proposed validation</h3>
+    <p>{{ lab.roadmap | escape }}</p>
+  </details>
+  <p id="aim"><strong>Experiment aim</strong> — {{ protocol.aim | escape }}</p>
+  <details id="protocol">
+    <summary>Experimental setup and procedure · {{ protocol.standard }} v{{ protocol.version }}</summary>
+    <h2>Digital apparatus</h2>
+    <p>{{ include.study.modelType | escape }} · Experiment v{{ protocol.experimentVersion }} · Model v{{ include.study.modelVersion }}</p>
+    <p>{{ protocol.apparatus | escape }} The browser runs the model locally{% if include.study.worker %} using a worker when available{% endif %}.</p>
+    <dl>
+      <dt>Independent variables to vary</dt>
+      <dd>{% for key in protocol.vary %}{% assign field = include.study.inputs | where: "key", key | first %}{{ field.label | escape }}{% if field.unit %} ({{ field.unit }}){% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</dd>
+      <dt>Dependent variables to record</dt>
+      <dd>{% for key in protocol.observe %}{% assign field = include.study.outputs | where: "key", key | first %}{{ field.label | escape }} ({{ field.unit }}){% unless forloop.last %}, {% endunless %}{% endfor %}</dd>
+      <dt>Controls and boundaries</dt>
+      <dd>{{ protocol.control | escape }}</dd>
+    </dl>
+    <h3>Experimental procedure</h3>
+    <ol>
+      <li>Start at <strong>Baseline</strong> or reset to it. Review the <a href="#method">theory and assumptions</a> and <a href="#benchmarks">reference inputs</a>.</li>
+      {% for step in protocol.steps %}<li>{{ step | escape }}</li>{% endfor %}
+      <li>Use <strong>Compare runs</strong> to inspect the changes. Select the run to keep, read its conclusion and export the record before leaving.</li>
+    </ol>
+    <p><a href="#dataset">Data sources and conditions</a> · <a href="{{ include.root }}methodology/#reproduce">Reproduction instructions</a></p>
+  </details>
+</div>
