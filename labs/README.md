@@ -236,3 +236,34 @@ python3 tests/labs/check-phase2.py /path/to/originals
 ```
 
 This optional offline check verifies SHA-256 for each file, reconstructs all selected columns and aggregates, checks the original workbook against the mirrored Zenodo metadata and independently evaluates the twelve new benchmark cases in decimal arithmetic. It has no website or CI runtime dependency.
+
+## Materials science · scientific change log
+
+The Engineering Metals and Electromagnetic Interrogation assessments now have executable studies. The earlier assessments and the two original paper versions remain available. All four new experiments use DSEP v1.0 and model and experiment v1.0.0. Start from the [Labs catalogue](index.html) or [assessments](assessments/index.html). Each experiment links to the research paper, the other experiment in its Lab, its protocol, results and its own offline package. The publication pages are unchanged.
+
+| Lab | L2 computational simulation | L3 empirical comparison |
+| --- | --- | --- |
+| Engineering Metals | [Survival during heating](experiments/engineering-metals/) carries cumulative hazard through an ordered temperature schedule. | [Alloy hardness](experiments/alloy-hardness/) predicts later unloaded plate means from three early time points. |
+| Electromagnetic Interrogation | [Overlap scan](experiments/electromagnetic-interrogation/) updates the next acquisition after observing each response. | [Carbon sampling](experiments/carbon-sampling/) replays the same selection rule on measured reference spectra. |
+
+### Evidence and feasibility
+
+**Engineering Metals.** Section 4 supplies an illustrative barrier model. The pressure calculation alone has no time evolution. We chose state survival because the paper states a lifetime law, a temperature and a testable threshold. At 300 K a barrier of 1.16 eV gives 88.9351% survival at 1,000 h. Solving for 90% gives approximately 1.16277 eV. The hot pulse is an added scenario. A single irreversible loss mechanism cannot resolve processing sequence effects on the barrier itself.
+
+[Rockenhäuser et al., Zenodo v2.0](https://doi.org/10.5281/zenodo.10396823) provide plate conditions, lot IDs, exposure times and five indent readings for each plate. The experiment uses only unloaded W5794.00 observations made at BAM. The “Individual values” sheet resolves the ambiguous 500 h ID in “Average”. The shared T61 plate and the 250 and 500 h plates set a temperature-specific exponential decay towards a fitted floor. Every available later plate in that series is held out. This is a retrospective comparison of a related property model. Hardness cannot directly measure the state survival probability, establish a microscopic barrier, or validate the paper’s proposed copper processing route. A separate campaign with independently processed specimens and prespecified service conditions is needed.
+
+**Electromagnetic Interrogation.** Sections 7–8 motivate a synthetic two-module scan. A gain reference leaves an energy offset unresolved. The diagnostic assumes equal uncorrelated uncertainties and a known background. It never classifies features as discoveries. Tabulated Al and Si landmark positions cannot test the stitching algorithm. No compatible pair of independently calibrated spectra spanning the proposed demonstration was established.
+
+[Toner and Fakra, Zenodo v1.0.0](https://doi.org/10.5281/zenodo.14834149) supply measured energy and normalized absorbance at a single instrument. Calcite and oxalic acid permit the narrower sampling test in §8.2. The scan uses the measured energy coordinates, starting with every eighth sample and the final sample. Only even indices can be acquired. All odd indices are reserved for scoring. Equal numbers of acquisitions allow a direct comparison of interval priorities. The carbon K-edge series lie outside 70–200 eV. Testing the proposed boundary requires paired measurements of the same sample with line shapes, energy references, repeat scans and correlated uncertainty estimates.
+
+### Source audit and reproduction
+
+The Zenodo deposits use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each comparison record in [the registry](../_data/labs.json) lists the original files, SHA-256 digests, measurement conditions and transformations. The offline packages contain the attributed extracts and scoring code. To check the original workbooks, save the three files under their original names from the two **Source files and SHA-256 checksums** sections. Use Python 3 with openpyxl and Node 24 from the repository root.
+
+```sh
+python3 tests/labs/check-materials.py /path/to/downloads
+```
+
+This optional audit checks the source digests, workbook cells, plate grouping and all 23 numerical cases using separate decimal arithmetic. It requires no changes to the site runtime. The existing Phase II audit remains scoped to its original five comparisons. For the end-user replay, extract the TAR from the selected experiment and run `node core/replay.mjs` offline. The shared conclusion dispatcher now accepts decisions from the two new simulations. Earlier models retain their original scientific code, inputs, outputs, evidence and conclusions. Package source digests reflect the dispatcher change.
+
+The benchmark records test numerical reproducibility. L3 applies only to the two comparisons with actual held-out observations. A separate independent reproduction report and physical measurements of the proposed systems remain outstanding.

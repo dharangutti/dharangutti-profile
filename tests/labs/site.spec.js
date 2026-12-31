@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 
 const registry = JSON.parse(readFileSync(new URL("../../_data/labs.json", import.meta.url)));
-const studies = registry.studies.filter((s) => s.url && s.availability === "Operational");
+const models = registry.studies.filter((s) => s.url);
+const studies = models.filter((s) => s.availability === "Operational");
+const paperButtons = ["aurora-leo", "flux-logic", "camel", "ocean-energy", "manta"];
 
 async function responsive(page, widths = [1280, 970, 768, 390, 320]) {
   for (const width of widths) {
@@ -15,6 +17,27 @@ async function responsive(page, widths = [1280, 970, 768, 390, 320]) {
     );
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, "horizontal overflow at " + width).toBeLessThanOrEqual(1);
+    const clipped = await page.locator("figure svg").evaluateAll((figures) => {
+      const problems = [];
+      for (const svg of figures) {
+        const bounds = svg.getBoundingClientRect();
+        const labels = [];
+        for (const text of svg.querySelectorAll("text")) {
+          const t = text.getBoundingClientRect();
+          if (
+            t.left < bounds.left - 1 ||
+            t.right > bounds.right + 1 ||
+            labels.some(
+              (b) => b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top,
+            )
+          )
+            problems.push(text.textContent);
+          labels.push(t);
+        }
+      }
+      return problems;
+    });
+    expect(clipped, "chart label clipping or overlap at " + width).toEqual([]);
   }
 }
 
@@ -35,12 +58,18 @@ test("built registry and paper navigation preserve version and analytics", async
   expect(await built.json()).toEqual(registry);
   await page.route("https://zenodo.org/**", (route) => route.abort());
   await page.goto("/white-papers.html");
-  await expect(page.locator(".open-lab")).toHaveCount(studies.length);
+  await expect(page.locator(".open-lab")).toHaveCount(paperButtons.length);
   await expect(page.locator(".paper-stats[data-zenodo-record]")).toHaveCount(10);
   for (const s of studies) {
     const paper = page.locator("#" + s.id);
     const record = await paper.locator(".zenodo-record").getAttribute("href");
-    await paper.getByRole("link", { name: "Explore in Dharangutti Labs" }).click();
+    if (paperButtons.includes(s.id)) {
+      await paper.getByRole("link", { name: "Explore in Dharangutti Labs" }).click();
+    } else {
+      await expect(paper.locator(".open-lab")).toHaveCount(0);
+      await page.goto("/labs/");
+      await page.getByRole("link", { name: "Open Lab for " + s.name }).click();
+    }
     await expect(page).toHaveURL("/labs/" + s.url);
     // The worker can reveal the entire workbench above the return link after load.
     await expect(page.locator("#feedback")).toHaveText("Baseline displayed.");
@@ -63,7 +92,7 @@ test("built registry and paper navigation preserve version and analytics", async
   await page.locator('.library-nav a[href="#research-analytics"]').click();
   await expect(page.locator("#research-analytics")).toBeVisible();
   await page.locator('.site-nav a[href="/labs/"]').click();
-  await expect(page.locator(".entry")).toHaveCount(5);
+  await expect(page.locator(".entry")).toHaveCount(studies.length);
 });
 
 test("featured papers inherit only their own operational Lab links", async ({ page }) => {
@@ -75,7 +104,8 @@ test("featured papers inherit only their own operational Lab links", async ({ pa
     const record = await card.locator("h3 a").getAttribute("href");
     const study = studies.find((s) => record === "https://doi.org/" + s.doi);
     const link = card.locator(".open-lab");
-    if (study) await expect(link).toHaveJSProperty("pathname", "/labs/" + study.url);
+    if (study && paperButtons.includes(study.id))
+      await expect(link).toHaveJSProperty("pathname", "/labs/" + study.url);
     else await expect(link).toHaveCount(0);
   }
   await responsive(page);
@@ -97,7 +127,7 @@ test("search, filter, clear, assessment routes and keyboard", async ({ page }) =
   await search.fill("");
   await expect(page.locator(".candidate:visible")).toHaveCount(2);
   await page.getByText("Clear filters").click();
-  await expect(page.locator(".entry:visible")).toHaveCount(5);
+  await expect(page.locator(".entry:visible")).toHaveCount(studies.length);
   await page.getByText("Review all publication assessments").click();
   await expect(page.locator("main section")).toHaveCount(13);
   await accessible(page);
@@ -112,7 +142,7 @@ test("static reading and links survive without scripting", async ({ browser, bas
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto("/labs/");
-  await expect(page.locator(".entry")).toHaveCount(5);
+  await expect(page.locator(".entry")).toHaveCount(studies.length);
   await page.locator(".entry-action a").first().click();
   await expect(page.locator("#method")).toBeVisible();
   await expect(page.locator("#benchmarks article")).toHaveCount(studies[0].benchmarks.length);
@@ -129,7 +159,7 @@ async function download(page, id) {
 }
 
 // Exercise candidate models at their direct URLs before their catalogue links go live.
-for (const study of [...registry.studies.filter((s) => s.url), ...registry.comparisons]) {
+for (const study of [...models, ...registry.comparisons]) {
   test(
     study.id + " baseline, scientific results, comparison, exports and replay",
     async ({ page }, testInfo) => {
@@ -153,7 +183,7 @@ for (const study of [...registry.studies.filter((s) => s.url), ...registry.compa
         await responsive(page, [320, 1280]);
       }
       if (study.labId) {
-        const parent = studies.find((s) => s.id === study.labId);
+        const parent = models.find((s) => s.id === study.labId);
         await expect(page.locator(".scope a")).toHaveAttribute("href", "../../" + parent.url);
         await expect(page.locator("#method")).toContainText(parent.doi);
         await expect(page.locator(".evidence")).toContainText("L3");
@@ -205,7 +235,7 @@ for (const study of [...registry.studies.filter((s) => s.url), ...registry.compa
         expect(report.labId).toBe(study.labId);
         expect(report.experimentId).toBe(study.id);
         expect(report.sources).toEqual(study.sources);
-        expect(report.doi).toBe(studies.find((s) => s.id === study.labId).doi);
+        expect(report.doi).toBe(models.find((s) => s.id === study.labId).doi);
         await expect(page.locator("#residuals tbody tr")).toHaveCount(report.results.metrics.count);
       }
       expect(report.protocol).toBe("DSEP v1.0");
@@ -332,7 +362,7 @@ test("independent comparisons share a Lab overview without changing the parent e
 }) => {
   const comparisons = registry.comparisons.filter((s) => s.availability === "Operational");
   await page.goto("/labs/");
-  await expect(page.locator(".entry")).toHaveCount(5);
+  await expect(page.locator(".entry")).toHaveCount(studies.length);
   const search = page.getByRole("searchbox");
   for (const c of comparisons) {
     await search.fill(c.title);

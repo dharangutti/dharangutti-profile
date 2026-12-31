@@ -16,7 +16,10 @@ import sys
 import openpyxl
 
 folder = Path(sys.argv[1])
-studies = json.loads(Path("_data/labs.json").read_text())["comparisons"]
+phase2 = {"rvat-transfer", "leo-rtt", "leo-loss", "leo-download", "sofc-voltage"}
+studies = [s for s in json.loads(Path("_data/labs.json").read_text())["comparisons"]
+           if s["id"] in phase2]
+assert {s["id"] for s in studies} == phase2
 for study in studies:
     for source in study["sources"]:
         path = folder / source["name"]
