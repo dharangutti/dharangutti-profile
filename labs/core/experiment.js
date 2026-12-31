@@ -1,6 +1,7 @@
 import { calculate, defaults, verify } from "./engine.js";
 import { configuration, csv, parseConfig, report } from "./files.js";
 import { buildPackage } from "./package.js";
+import { conclusion } from "./conclusions.js";
 import { element, format, plot, table } from "./presentation.js";
 
 const get = (id) => document.getElementById(id);
@@ -31,6 +32,8 @@ function display(run) {
   get("result-type").textContent = study.modelType + " · scenario results";
   get("run-title").textContent = run.name;
   get("interpretation").textContent = result.interpretation;
+  get("conclusion-run").textContent = run.name;
+  get("run-conclusion").textContent = conclusion(study, run);
   const summary = element("dl");
   summary.className = "metrics";
   for (const { key, label, unit } of study.outputs.slice(0, 3)) {
@@ -78,7 +81,12 @@ async function execute(values, reset = false) {
     const result = reset ? runs[0].result : await compute(values);
     const run = reset
       ? runs[0]
-      : { name: runs.length ? "Run " + runs.length : "Baseline", inputs: values, result };
+      : {
+          name: runs.length ? "Run " + runs.length : "Baseline",
+          inputs: values,
+          result,
+          timestamp: new Date().toISOString(),
+        };
     if (!reset) runs.push(run);
     document.querySelector(".workbench").hidden = false;
     get("startup").hidden = true;
@@ -114,6 +122,14 @@ form.addEventListener("submit", (event) => {
 form.addEventListener("input", () => {
   get("feedback").textContent = "Inputs changed. Run to update the displayed results.";
 });
+form.addEventListener(
+  "invalid",
+  () => {
+    get("feedback").textContent =
+      "Invalid input. Results and conclusion still refer to " + current.name + ".";
+  },
+  true,
+);
 form.addEventListener("reset", () => execute(defaults(study), true).catch(errorMessage));
 get("clear").onclick = () => {
   runs.splice(1);

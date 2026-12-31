@@ -1,4 +1,4 @@
-import { configuration } from "./files.js";
+import { configuration, report } from "./files.js";
 
 const utf8 = new TextEncoder();
 
@@ -6,6 +6,7 @@ const utf8 = new TextEncoder();
 export function sourcePaths(study) {
   return [
     "core/engine.js",
+    "core/conclusions.js",
     "core/files.js",
     "core/numeric.js",
     "core/replay.mjs",
@@ -66,6 +67,7 @@ export async function buildPackage(study, run, read = readSource) {
     "package.json": json({ private: true, type: "module" }),
     "study.json": json(study),
     "config.json": json(configuration(study, run.inputs)),
+    "record.json": json(report(study, run)),
     "expected.json": json(run.result),
     "README.txt":
       [
@@ -75,6 +77,7 @@ export async function buildPackage(study, run, read = readSource) {
         "From that directory use Node.js 24, with no network or packages required.",
         "node core/replay.mjs",
         "This checks the benchmarks, replays config.json and compares all outputs with expected.json.",
+        "record.json includes the experimental protocol and dated conclusion. Time is metadata only.",
         "See study.json for assumptions, sources, units, numerical tolerances and evidence limits.",
         "Replay checks numerical reproducibility only. No independent or physical validation is implied.",
         "Site source © Anup Dharangutti. All rights reserved. Paper licenses are unchanged.",

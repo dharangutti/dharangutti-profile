@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { calculate, verify } from "./engine.js";
-import { parseConfig } from "./files.js";
+import { parseConfig, report } from "./files.js";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const study = JSON.parse(read("study.json"));
@@ -28,4 +28,6 @@ function check(actual, expected, path) {
 }
 
 check(result, JSON.parse(read("expected.json")), "result");
+const record = JSON.parse(read("record.json"));
+check(report(study, { inputs, result, timestamp: record.timestamp }), record, "record");
 console.log(study.id, model.version, "benchmarks and replay passed");

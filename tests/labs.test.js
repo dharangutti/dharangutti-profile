@@ -583,3 +583,109 @@ test("MANTA energy-only corners bound all interior cases without lifting physica
   assert.ok(minMargin < 0 && maxMargin > 0);
   assert.ok(evaluate("manta").metrics.maxMargin < 0);
 });
+
+test("DSEP covers every executable study with linked variables, provenance and replay metadata", () => {
+  for (const s of labs) {
+    const p = s.protocol;
+    for (const key of ["basis", "aim", "apparatus", "analysis", "rule", "reference", "control"])
+      assert.ok(p[key].length > 20);
+    for (const key of ["background", "objective", "finding", "roadmap"])
+      assert.ok(p.laboratory[key].length > 20);
+    assert.ok(p.steps.length >= 3);
+    assert.ok(p.vary.length && p.vary.every((key) => s.inputs.some((i) => i.key === key)));
+    assert.ok(p.observe.length && p.observe.every((key) => s.outputs.some((o) => o.key === key)));
+    const run = {
+      inputs: defaults(s),
+      result: evaluate(s.id),
+      timestamp: "2026-12-31T01:00:00.000Z",
+    };
+    const record = report(s, run);
+    assert.equal(record.labId, s.id);
+    assert.equal(record.experimentId, s.id);
+    assert.equal(record.experimentVersion, "1.0.0");
+    assert.equal(record.protocol, "DSEP v1.0");
+    assert.equal(record.objective, p.aim);
+    assert.equal(record.timestamp, run.timestamp);
+    assert.equal(record.referenceConclusion, p.reference);
+    assert.equal(record.doi, s.doi);
+    assert.equal(record.maturityEvidence, p.basis);
+    assert.ok(record.runConclusion.length > 20);
+    const previous = {
+      ...record,
+      timestamp: "2030-01-01T00:00:00Z",
+      runConclusion: "Imported claim",
+      results: {},
+    };
+    const input = parseConfig(s, JSON.stringify(previous));
+    assert.deepEqual(input, run.inputs);
+    assert.equal(
+      report(s, { inputs: input, result: evaluate(s.id, input) }).runConclusion,
+      record.runConclusion,
+    );
+    const text = csv(s, run);
+    assert.ok(text.includes(record.runConclusion) && text.includes(run.timestamp));
+  }
+});
+
+function outcome(id, overrides = {}) {
+  const s = labs.find((s) => s.id === id);
+  const inputs = { ...defaults(s), ...overrides };
+  return report(s, { inputs, result: evaluate(id, inputs) }).runConclusion;
+}
+
+test("DSEP AURORA distinguishes saturated rates, scores, forced losses and zero availability", () => {
+  assert.match(outcome("aurora-leo"), /57.6 Mbps.*exceeds.*55.2 Mbps.*drops 20 Mbit/);
+  assert.match(outcome("aurora-leo", { capacity: 115 }), /falls below/);
+  assert.match(outcome("aurora-leo", { capacity: 1800 / 23 }), /equals/);
+  assert.match(outcome("aurora-leo", { capacity: 78.26087 }), /72.0000004/);
+  assert.match(outcome("aurora-leo", { common: 100 }), /rules out delivery/);
+  assert.match(outcome("aurora-leo", { penalty: 6 }), /exceeds/);
+});
+
+test("DSEP Flux checks decimal equality, guard margins and fault propagation separately", () => {
+  for (const [andThreshold, orThreshold, drift, errors] of [
+    [3.1, 2.1, -0.1, 10],
+    [3.7, 2.7, 0.3, 0],
+    [3.7, 2.7, 0.30000000000000004, 10],
+    [3.5, 2.5, 5e-324, 0],
+    [3.075, 2.075, -0.075, 10],
+  ]) {
+    const result = evaluate("flux-logic", { andThreshold, orThreshold, drift });
+    assert.equal(result.metrics.gateErrors, errors);
+    assert.equal(result.chart.rows.find((row) => row[0] === drift)[2], errors);
+  }
+  assert.equal(evaluate("flux-logic", { drift: 0.37500000000000006 }).metrics.worstGates, 10);
+  assert.match(
+    outcome("flux-logic", { fault: "flip" }),
+    /All 24 gate outputs match.*8 of 8 additions fail/,
+  );
+  assert.match(outcome("flux-logic", { drift: 0.5 }), /All eight additions match.*10 gate errors/);
+  assert.match(outcome("flux-logic", { drift: -0.5 }), /10 of 24 gate outputs fail.*7 of 8/);
+});
+
+test("DSEP CAMEL separates equality, savings and demand interval reversals", () => {
+  assert.match(outcome("camel"), /falls by 36%.*64%/);
+  assert.match(outcome("camel", { it: 1000, pue: 1.5 }), /unchanged.*both gains and losses/);
+  assert.match(outcome("camel", { it: 2000, pue: 2 }), /rises.*remain negative/);
+});
+
+test("DSEP Ocean handles trips, zero output, active imports and invalid controls", () => {
+  assert.match(outcome("ocean-energy"), /Inside.*generates 13.12 kW.*27.88 kWh.*41 kWh/);
+  assert.match(outcome("ocean-energy", { speed: 4 }), /Outside.*net power is zero/);
+  assert.match(outcome("ocean-energy", { speed: 4, auxiliary: 1 }), /Outside.*imports 1 kW/);
+  assert.match(outcome("ocean-energy", { auxiliary: 15 }), /Inside.*imports 1.88 kW/);
+  assert.throws(() => outcome("ocean-energy", { cutIn: 4, cutOut: 4 }), /Cut-in/);
+});
+
+test("DSEP MANTA preserves negative margins, uncertain signs and undefined thresholds", () => {
+  assert.match(outcome("manta"), /fall short.*remain negative.*unresolved/);
+  assert.match(outcome("manta", { recovery: 50 }), /exceed.*remain positive.*unresolved/);
+  assert.match(outcome("manta", { recovery: 36 }), /both gains and losses/);
+  assert.match(outcome("manta", { price: 1 }), /full recovery is insufficient/);
+  assert.match(outcome("manta", { price: 0 }), /Zero potential sales/);
+  assert.match(outcome("manta", { price: 0, tariff: 0 }), /balance.*no unique threshold/);
+  assert.match(
+    outcome("manta", { recovery: evaluate("manta").metrics.threshold }),
+    /Sales balance/,
+  );
+});

@@ -60,6 +60,7 @@
       "hypothesis": "At a shared bottleneck, increasing coordination overhead can make a smaller link set preferable even at saturated demand.",
       "procedure": "Compare the single link with the selected route. Scheduled throughput is the traffic admitted by the gateway before overhead. Goodput is the useful payload rate after overhead, conditional on all selected links being up. Change capacity, the power penalty or gateway assignment.",
       "equations": [
+        "For k active links, aᵢ is each access rate and C is the downstream limit, both in Mbps. The power penalty λ has units Mbps/W. The branch and common failure probabilities are p and q.",
         "Scheduled throughput Sₖ = min(C, Σ aᵢ) Mbps over the selected links. Goodput Rₖ = (1 − 0.02k) Sₖ Mbps. Terminal power Pₖ = 8 + 4k W. Pₖ / Rₖ gives µJ per delivered bit.",
         "Score Jₖ = Rₖ − λ(Pₖ − 12) Mbps. Enumerate the 15 nonempty subsets. Scores within 10⁻¹² Mbps tie, favouring fewer links, then the lower subset mask.",
         "Outage = q + (1 − q)pᵏ. Any-link availability = (1 − q)(1 − pᵏ). Convert both probabilities from percent to fractions. Gateway usage = 100 Sₖ / C percent.",
@@ -300,7 +301,44 @@
         "conditions": "End-to-end Starlink ping and IRTT measurements capture path conditions.",
         "limits": "Path delay and loss do not identify the four simultaneous link capacities, gateway scheduling or joint terminal outages. No matched payload and power series is available here."
       },
-      "sourceSha256": "9b9709ef22f1a6321cb1c957aa3cb0be701f0651608d0c88c286dc1d7c58b862"
+      "sourceSha256": "a553a97aa3976b82a643378a9fee8283bb48c58b273aa6775ce67d85c2437830",
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "Several satellite paths can share the same downstream bottleneck. Coordinating more paths can consume part of the available payload rate.",
+          "objective": "Identify when additional links help a constrained terminal and what happens to queued traffic during a service interruption.",
+          "finding": "The reference bottleneck limits both routes to the same scheduled rate. Overhead changes the payload delivered when links work.",
+          "roadmap": "Measure synchronized per-link rates, packet arrivals, failures and terminal power. Replay held-out traces under matched gateway capacity."
+        },
+        "aim": "Compare conditional payload on two and four links at the same capacity, then track losses during a forced interruption.",
+        "apparatus": "The subset search evaluates 15 nonempty link sets. A separate fluid queue accounts for arrivals, departures, overflow and backlog at one-second intervals.",
+        "basis": "The queue carries traffic between time steps. The link allocation and probability calculation alone are static.",
+        "vary": [
+          "capacity",
+          "route",
+          "penalty"
+        ],
+        "control": "Keep failure assumptions and access rates fixed for the capacity comparison. The forced schedule replaces the probabilities in the queue.",
+        "observe": [
+          "dual",
+          "four",
+          "links",
+          "availability",
+          "delivered",
+          "discarded",
+          "backlog"
+        ],
+        "steps": [
+          "Record scheduled throughput and the two- and four-link rates at 60 Mbps. Check the selected link count against the score table.",
+          "Set capacity to 115 Mbps. Run the experiment with shared routing, then switch only the gateway assignment and run again.",
+          "Compare the rate differences and inspect the eight queue steps. Reconcile 320 Mbit of arrivals with sent, dropped and remaining payload."
+        ],
+        "analysis": "A shared cap can remove the benefit of extra access capacity. The score also penalizes power, so its winner may differ from the highest-rate route. Any-link availability does not give mean delivered throughput.",
+        "rule": "Compare two-link and four-link goodput at the displayed capacity, irrespective of the score winner. Report the two-second blackout loss separately. Zero availability rules out delivery under the probability model.",
+        "reference": "With the 60 Mbps shared cap, two links deliver 57.6 Mbps versus 55.2 Mbps on four when all selected links work. This supports the overhead hypothesis at the reference capacity. The separate interruption drops 20 Mbit."
+      }
     },
     {
       "id": "flux-logic",
@@ -337,10 +375,11 @@
       "hypothesis": "Canonical regeneration preserves Boolean addition inside both threshold windows. A flipped intermediate XOR bit can corrupt the sum despite correct individual gates.",
       "procedure": "Check every binary input combination at nominal settings, then inject a fault or vary drift. Compare the regenerated output with ordinary integer addition.",
       "equations": [
+        "A, B and carry-in (Cin) are bits. F is an abstract flux unit, T is the gate threshold in F and AB denotes Boolean AND. Compare sums as integers.",
         "Encode bit b as (1 + b)F. A threshold gate emits 1 if (2 + A + B)F ≥ T + drift, otherwise 0. Regenerate after every stage.",
         "NOT A = 1 − A. Invert AND and OR to obtain NAND and NOR. XOR = (A OR B) AND NOT(A AND B). Invert XOR for XNOR.",
         "Sum = (A XOR B) XOR Cin. Carry = (AB OR ACin) OR BCin. Verify sum + 2 × carry = A + B + Cin.",
-        "Compare drift ≤ (2 + A + B) − T in F to preserve small steps above a switch."
+        "Compare drift ≤ (2 + A + B) − T in F. Convert the shortest decimal forms of the parsed inputs to common integer units for comparisons, including the drift bounds. This preserves equality at decimal switches."
       ],
       "assumptions": [
         "F is an abstract unit. The paper's strict design windows are 3F < T AND < 4F and 2F < T OR < 3F. The ≥ comparator still gives correct bits at the upper limits, but the guard margin is zero. At the lower limits it fires on an extra input level.",
@@ -485,7 +524,40 @@
         "conditions": "Voltage and current waveforms under different excitations characterize material response and core loss.",
         "limits": "There is no calibrated mapping from these measurements to abstract F, regenerated bits or full adder errors. Boolean truth tables are mathematical references."
       },
-      "sourceSha256": "fba0dc958a2dbc867f386dfb248a7c4a76f9658d208f2623a0728f9f07a0cd40"
+      "sourceSha256": "6d40eda34b05cad22874ee793b9ca1460d05d5e882387a25ca2966532ab010a5",
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "The proposal represents bits by two canonical flux levels. A threshold decision regenerates the output before the next gate.",
+          "objective": "Test whether the proposed abstract logic implements binary arithmetic and determine which faults break it.",
+          "finding": "Regenerated bits reproduce the reference truth tables inside the nominal windows. Threshold drift and intermediate faults can disrupt addition.",
+          "roadmap": "Calibrate a physical signal against F, measure switching and regeneration over temperature and load, then repeat all eight additions."
+        },
+        "aim": "Check six gate truth tables and a one-bit full adder under drift and an injected fault.",
+        "apparatus": "A deterministic circuit evaluator enumerates four input pairs and eight input triples. It checks six outputs per pair and the summed integer per triple.",
+        "basis": "The adder propagates regenerated gate states and the injected fault through successive logic stages. No device timing or energy is simulated.",
+        "vary": [
+          "drift",
+          "fault"
+        ],
+        "control": "Keep the two nominal thresholds fixed during the drift sweep. Restore zero drift before testing the intermediate fault.",
+        "observe": [
+          "gateErrors",
+          "failed",
+          "worstAdder",
+          "worstGates"
+        ],
+        "steps": [
+          "Check the 24 gate outputs and eight totals against Boolean arithmetic at zero drift.",
+          "Run once at −0.5 F and once at +0.5 F with no fault. Compare the equality cases and the worst counts inside each bounded interval.",
+          "Restore the baseline. Flip the intermediate XOR, run again and trace the sum and carry separately."
+        ],
+        "analysis": "A correct truth table at one point can coexist with zero guard margin. A fault in the sum path can leave each isolated gate correct. Error counts are exhaustive for this circuit, with no inferred error probability.",
+        "rule": "Test the two mismatch counts independently against zero. Check the worst counts separately for the bounded drift interval. Any nonzero count identifies a failure of that check.",
+        "reference": "At 3.5 F and 2.5 F with zero drift and no fault, all 24 gate outputs and eight additions match. The injected XOR fault breaks all eight additions in the separate benchmark. Magnetic feasibility remains unknown."
+      }
     },
     {
       "id": "camel",
@@ -522,6 +594,7 @@
       "hypothesis": "For the assumed AI load pair, lowering reference PUE reduces the estimated saving. Reversal would require the scenario to draw more facility power than the reference.",
       "procedure": "Assume the same useful work in 24 hours. For the AI example, match inference count, accuracy and latency or training quality. For the separate proof-of-work example, match accepted work at fixed algorithm and difficulty. Compare only within each pair. Vary reference PUE while holding the workload fixed.",
       "equations": [
+        "PUE is dimensionless. For the separate DC loop, P is load power in watts, V is voltage in volts, I is current in amperes and R is loop resistance in milliohms.",
         "Facility energy = IT power × PUE × 24 h. Overhead = facility − IT energy. Assumed cooling electricity = overhead × cooling share. Reduction = 100 × (1 − scenario / reference) percent.",
         "Conductor current I = P / V. Loop loss = I² × (R in mΩ / 1000). Required supply = load + loss.",
         "Net DC energy per kg = 12.2 kWh/kg × assumed net efficiency. Remaining energy = input − net DC. The separate 12 V × 10 A continuous target gives 120 W.",
@@ -753,7 +826,44 @@
         "conditions": "Power utilization traces for 57 data-center power domains, including two on a medium-voltage design.",
         "limits": "Domain power alone cannot establish matched useful work, whole-facility PUE, metered cooling and equal thermal conditions for the two architectures."
       },
-      "sourceSha256": "0ddcc54349bb68c987ce4c65ab8fa1a6ba61f95ff630d3bff3a9ebe9a2b1ffb2"
+      "sourceSha256": "fdb43759deacbaaf8f440a242c0051508c26389acece99eef3f37223426af2f4",
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "Facility electricity includes both IT demand and overhead. Power usage effectiveness (PUE) is the ratio of total facility power to IT power.",
+          "objective": "Separate facility accounting from the proposed cooling and energy-conversion mechanisms.",
+          "finding": "The reference savings depend on assumed IT efficiency and the facility used for comparison. Splitting overhead cannot establish a cooling benefit.",
+          "roadmap": "Meter paired workloads at equal quality and thermal state. Record completed work, IT power, cooling, auxiliaries and total electricity. Test conductor losses and feedstock conversion separately."
+        },
+        "aim": "Measure the sensitivity of calculated daily electricity savings to reference PUE at assumed equal service.",
+        "apparatus": "A 24-hour energy balance uses a 1,000 kW reference IT load. Separate calculations model a resistive DC loop and conversion of one kilogram of illustrative feedstock.",
+        "basis": "These are steady-state balances. The demand interval is a sensitivity calculation. There is no measured thermal response model.",
+        "vary": [
+          "referencePue",
+          "coolingShare"
+        ],
+        "control": "For the AI pair, hold scenario IT at 800 kW and PUE at 1.2. Keep workload and quality equivalent by assumption. Use the proof-of-work benchmark only within its own pair.",
+        "observe": [
+          "reference",
+          "facility",
+          "change",
+          "cooling",
+          "workParity",
+          "loss",
+          "electric"
+        ],
+        "steps": [
+          "Record the IT and overhead terms at reference PUE 1.5. Reconcile their sum with facility energy.",
+          "Change only reference PUE to 1.09 and run again. Compare the daily reduction and the work needed for equal energy per unit.",
+          "Change cooling share from 0% to 100% in separate runs. Check whether the facility total changes.",
+          "For the independent examples, vary loop resistance and then conversion efficiency. Check supply against load plus loss and net DC against the 12.2 kWh/kg input."
+        ],
+        "analysis": "A more efficient reference leaves less overhead to remove. The work threshold shows how under-delivery could erase an apparent saving. No pair establishes equal service by measurement.",
+        "rule": "Use the sign of reference minus scenario energy for savings, equality or increased demand. Check both endpoints of the IT interval for reversal. Compare useful output to the parity percentage before inferring energy per unit.",
+        "reference": "At assumed equal service, 36,000 versus 23,040 kWh/day gives a 36% reduction. Lowering reference PUE to 1.09 leaves 3,120 kWh/day of savings. This supports sensitivity to the reference, with no demonstrated cooling or mesh benefit."
+      }
     },
     {
       "id": "ocean-energy",
@@ -790,6 +900,7 @@
       "hypothesis": "The cubic rise in available flow power does not guarantee increasing net output when cut-out and auxiliary demand apply.",
       "procedure": "Compare constant current at several speeds with the same swept area. Change operating limits and losses, checking for shutdown or a net import.",
       "equations": [
+        "A is swept area (m²), v is current speed (m/s) and ρ is water density (kg/m³). Cₚ is the dimensionless shaft-to-flow power ratio when active. Tip speed ratio is blade-tip speed divided by flow speed.",
         "Available flow power = ½ρAv³ / 1000 kW with ρ = 1,025 kg/m³. Speed is the undisturbed current at a stationary reference rotor.",
         "Inside [cut-in, cut-out), shaft power = flow × Cₚ. Outside, shaft power is zero. Cₚ ≤ 16/27 for an ideal unconfined actuator disc.",
         "Gross power = shaft power × efficiency. Net = gross − continuous auxiliaries. Daily net energy = 24 h × net power.",
@@ -1013,9 +1124,48 @@
         "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
         "conditions": "UNH, spring 2014. A 1 m × 1 m cross-flow rotor was towed at nominal 1 m/s with varying tip speed ratio. Reported mean Cₚ averages tare-corrected torque × angular speed divided by kinetic flux using 1,000 kg/m³. The observations are derived from measurements.",
         "limits": "Only the assumed active Cₚ is compared, independent of operating limits, seawater density and generator losses. The default 0.4 exceeds every observed value. No fitting was performed. Different geometry and tank conditions preclude validation of the proposed collector, controller or electrical yield.",
-        "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e"
+        "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e",
+        "comparison": "Only the active shaft coefficient is compared with measurements from a different rotor."
       },
-      "sourceSha256": "ec2d035bb44f03bf9a85b8bb2d2a34326cf1ffcf0c6fe0063c928c532023a08c"
+      "sourceSha256": "83d813c7d3e7a1a1517e54edf4247bf70a85095350630405613f65795fe05d8b",
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "The white paper proposes a moving ocean collector. A stationary reference rotor isolates the kinetic flux available over a fixed area.",
+          "objective": "Examine conversion limits before inferring anything about a moving collector or site yield.",
+          "finding": "The reference rotor can generate within its operating window. Shutdown and monitoring loads can reverse the net balance.",
+          "roadmap": "Record calibrated currents, rotor torque, speed, controller state, auxiliary demand and net electricity together. Test the tethered collector separately in water."
+        },
+        "aim": "Locate the speed limits on net power and compare immediate restart with a one-hour delay.",
+        "apparatus": "A fixed-area power balance feeds a six-step controller. A separate comparison pairs a constant active shaft coefficient with 31 measured tow runs on a different rotor.",
+        "basis": "The trip state persists into the next hour. The external comparison concerns one coefficient on a different rotor and cannot establish L3 for this system.",
+        "vary": [
+          "speed",
+          "auxiliary",
+          "capture"
+        ],
+        "control": "Hold area, generator efficiency and operating limits fixed while sweeping speed. Keep the tow runs fixed when varying the coefficient.",
+        "observe": [
+          "flow",
+          "gross",
+          "net",
+          "energy",
+          "control",
+          "bias",
+          "mae",
+          "rmse"
+        ],
+        "steps": [
+          "At 2 m/s record available, shaft, gross and net power. Compare the two restart totals.",
+          "Set auxiliaries to 1 kW and run. Repeat at 4 m/s, the reference cut-out. Check net imports and the trip sequence.",
+          "Restore the baseline. Inspect the tow-run residuals, including run 0. Change only the power coefficient and compare the signed and absolute errors."
+        ],
+        "analysis": "Available power scales with the cube of speed. The controller can interrupt conversion despite higher flux. Bias can cancel opposite residuals. MAE and RMSE retain error magnitude, with RMSE giving greater weight to large errors.",
+        "rule": "Apply inclusive cut-in and exclusive cut-out. Classify signed steady net power as generation, balance or import. Compare six-hour net totals separately. Coefficient residuals describe only the external rotor comparison.",
+        "reference": "The steady reference gives 41 kW of flow power and 13.12 kW gross. At cut-out gross power vanishes, so auxiliaries require imports when powered. This supports the operating-limit hypothesis. The default coefficient overpredicts all 31 external observations."
+      }
     },
     {
       "id": "manta",
@@ -1052,6 +1202,7 @@
       "hypothesis": "With the paper’s assumed 10% net recovery, gross sales fall short of incremental energy expenditure.",
       "procedure": "Compare the cleanup-only vessel with the mineral circuit active. Vary net recovery and price. Check the energy threshold before interpreting the whole-vessel stress case.",
       "equations": [
+        "C is lithium concentration, Q is circuit flow, t is daily pump time and Δp is pressure loss. In the separate towing case, ρ is water density, Cᴅ is the dimensionless drag coefficient, A is panel area and v is towing speed in m/s.",
         "Feed (kg Li/day) = C (g/m³) × Q (m³/h) × t (h/day) / 1,000. Recovered Li = feed × net recovery fraction. Equivalent Li₂CO₃ = 5.32 × recovered Li by mass.",
         "Pump energy (kWh) = Δp (kPa) × Q (m³/h) × t (h) / (3,600 × pump efficiency fraction). Add 250 kWh per operating day for controls, handling, purification and regeneration.",
         "Cleanup = (80 kW × 12 h + 10 kW × 24 h + 80 kWh) per day. Incremental margin = carbonate sales − additional energy cost. Required recovery (%) = 100 × additional energy cost / sales at full recovery.",
@@ -1312,7 +1463,46 @@
         "conditions": "The Duba Red Sea composition table gives a local mean. The USGS 2025 battery-grade carbonate price is an annual estimate. Neither is a vessel measurement.",
         "limits": "There are no matched feed assays, measured product quality, pressure, flow and metered energy for this operating cycle. The mean and price cannot establish recovery or sales."
       },
-      "sourceSha256": "7a85c1aedcdf15d85e00895ee23ee4f2b35a5a83e1ecb03524622723881baa86"
+      "sourceSha256": "2c927fd0a1a04e1dc77eec009dacc514f8a34307a16158fc2c231ee2f98f961a",
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "laboratory": {
+          "background": "The proposed cleanup vessel could add a mineral circuit. Recoverable mass is bounded by dissolved lithium entering the circuit.",
+          "objective": "Test the incremental recovery energy budget while keeping cleanup, towing and full commercial feasibility separate.",
+          "finding": "At reference recovery the added energy costs more than the assumed sales. The sign can change at higher recovery.",
+          "roadmap": "Assay feed and product over matched duty cycles. Meter pump and auxiliary loads, verify saleable purity and record bycatch, debris yield and operating costs."
+        },
+        "aim": "Determine whether assumed carbonate sales cover added electricity and how the result responds to pressure and recovery.",
+        "apparatus": "A daily material balance and pump-work calculation feed an incremental cost ledger. A separate drag estimate assumes deployed panels.",
+        "basis": "The daily balance and four uncertainty corners use static accounting. No time-resolved recovery kinetics or vessel trials are available.",
+        "vary": [
+          "recovery",
+          "pressure",
+          "price"
+        ],
+        "control": "Hold concentration, flow, pump time, efficiency and electricity rate fixed for recovery comparisons. Keep panel towing outside the daily budget.",
+        "observe": [
+          "feed",
+          "lithium",
+          "pump",
+          "sales",
+          "addedCost",
+          "margin",
+          "threshold",
+          "minMargin",
+          "maxMargin"
+        ],
+        "steps": [
+          "At 10% recovery, reconcile lithium entering and recovered. Compare sales with added energy cost and record the break-even recovery.",
+          "Run at 50% recovery and compare the signed margin. Then set 36% and inspect all four pressure and recovery corners.",
+          "Set the carbonate price to zero. Check whether a recovery threshold can be defined. Treat towing power as an independent stress case."
+        ],
+        "analysis": "Higher recovery increases potential sales while more pressure raises pump demand at fixed flow. The sign of the interval shows whether that conclusion depends on the assumed inputs. Product grade, environmental safety and operating costs remain unresolved.",
+        "rule": "Classify the signed incremental margin and both corner extremes. A threshold above 100% is infeasible. With zero potential sales there is no unique threshold, even if added electricity is free.",
+        "reference": "At 10% recovery the assumed 18.19 USD/day in sales falls short of 64.68 USD/day in added energy. The 46.49 USD/day deficit supports the reference hypothesis. The separate 50% case has a positive energy-only margin."
+      }
     },
     {
       "id": "engineering-metals",

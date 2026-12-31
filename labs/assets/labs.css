@@ -10,7 +10,7 @@ main, footer { overflow-wrap:anywhere }
 .wrap { width:min(100% - 5rem,70rem); margin-inline:auto }
 a,.text-button { color:var(--blue); text-underline-offset:.22em }
 a { text-decoration:none }
-a:hover,.text-button:hover,.reading a,main p a,main small a,#method a,#benchmarks a { text-decoration:underline }
+a:hover,.text-button:hover,.reading a,main p a,main small a,.protocol li a,#method a,#benchmarks a { text-decoration:underline }
 :focus-visible { outline:3px solid #1877d6; outline-offset:3px; border-radius:.28rem }
 .skip { position:absolute; z-index:4; top:-5rem; left:1rem; padding:.7rem; background:white }
 .skip:focus { top:.5rem }
@@ -173,3 +173,16 @@ tbody tr:hover td { background:#f7fafc }
   .wrap { width:calc(100% - 2rem) }
   .banner svg { display:none }
 }
+
+/* Protocol and interpretation use the existing reading and control styles. */
+.protocol { max-width:52rem }
+.protocol details { margin:.45rem 0 }
+.protocol h2 { font-size:1.2rem; margin:.65rem 0 .35rem }
+.protocol dt { margin-top:.65rem; font-weight:620 }
+.protocol ol { padding-left:1.4rem }
+#aim { margin-top:.7rem }
+.results h3 { font-size:1.05rem; margin:1rem 0 .35rem }
+.conclusion { background:var(--tint); border-left:3px solid var(--blue); padding:1rem }
+.conclusion h3,.conclusion details { margin:0 }
+.conclusion summary { padding-bottom:0 }
+.conclusion details p { margin-top:.65rem }

@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 
 const registry = JSON.parse(readFileSync(new URL("../../_data/labs.json", import.meta.url)));
 const studies = registry.studies.filter((s) => s.url && s.availability === "Operational");
@@ -117,6 +117,9 @@ test("static reading and links survive without scripting", async ({ browser, bas
   await expect(page.locator("#method")).toBeVisible();
   await expect(page.locator("#benchmarks article")).toHaveCount(studies[0].benchmarks.length);
   await expect(page.locator(".workbench")).toBeHidden();
+  await expect(page.locator("#reference + p")).toHaveText(studies[0].protocol.reference);
+  await page.locator("#protocol summary").press("Enter");
+  await expect(page.locator("#protocol ol")).toBeVisible();
   await context.close();
 });
 
@@ -149,6 +152,18 @@ for (const study of registry.studies.filter((s) => s.url)) {
         await expect(page.locator("#tables details tbody tr").last()).toContainText("Undefined");
         await responsive(page, [320, 1280]);
       }
+      await expect(page.locator("#aim")).toContainText(study.protocol.aim);
+      await expect(page.locator("#reference + p")).toHaveText(study.protocol.reference);
+      for (const id of ["laboratory", "protocol", "conclusion"])
+        await page.locator("#" + id + " summary").press("Enter");
+      await expect(page.locator("#protocol li")).toHaveCount(study.protocol.steps.length + 2);
+      await expect(page.locator("#protocol dl")).toContainText(
+        study.inputs.find((i) => i.key === study.protocol.vary[0]).label,
+      );
+      await expect(page.locator("#conclusion details")).toContainText(study.protocol.rule);
+      const baseline = await page.locator("#run-conclusion").innerText();
+      expect(baseline.length).toBeGreaterThan(20);
+      await responsive(page, [320, 1280]);
       await expect(page.locator(".metrics dd")).toHaveCount(3);
       await page.locator("#plot summary").click();
       await expect(page.locator("#plot table")).toBeVisible();
@@ -159,6 +174,8 @@ for (const study of registry.studies.filter((s) => s.url)) {
       await input.fill(String(field.max + 1));
       await page.getByText("Run experiment").click();
       expect(await input.evaluate((el) => el.validity.rangeOverflow)).toBeTruthy();
+      await expect(page.locator("#feedback")).toContainText("still refer to Baseline");
+      await expect(page.locator("#run-conclusion")).toHaveText(baseline);
       await input.fill(String(field.min));
       await page.getByText("Run experiment").click();
       await expect(page.locator("#run-title")).toHaveText("Run 1");
@@ -166,6 +183,10 @@ for (const study of registry.studies.filter((s) => s.url)) {
       expect(JSON.parse(config).inputs[field.key]).toBe(field.min);
       const report = JSON.parse(await download(page, "json"));
       expect(report.dataset).toEqual(study.dataset);
+      expect(report.protocol).toBe("DSEP v1.0");
+      expect(new Date(report.timestamp).toISOString()).toBe(report.timestamp);
+      await expect(page.locator("#conclusion-run")).toHaveText("Run 1");
+      await expect(page.locator("#run-conclusion")).toHaveText(report.runConclusion);
       const [archive] = await Promise.all([
         page.waitForEvent("download", { timeout: 15000 }),
         page.getByRole("button", { name: "Reproducibility package" }).press("Enter"),
@@ -176,9 +197,19 @@ for (const study of registry.studies.filter((s) => s.url)) {
       execFileSync("tar", ["-xf", await archive.path()], { cwd });
       expect(JSON.parse(readFileSync(join(cwd, "config.json")))).toEqual(JSON.parse(config));
       expect(JSON.parse(readFileSync(join(cwd, "expected.json")))).toEqual(report.results);
+      expect(JSON.parse(readFileSync(join(cwd, "record.json")))).toEqual(report);
       expect(
         execFileSync(process.execPath, ["core/replay.mjs"], { cwd, encoding: "utf8" }),
       ).toContain("replay passed");
+      if (study.id === "camel") {
+        writeFileSync(
+          join(cwd, "record.json"),
+          JSON.stringify({ ...report, runConclusion: "Unverified" }),
+        );
+        const altered = spawnSync(process.execPath, ["core/replay.mjs"], { cwd, encoding: "utf8" });
+        expect(altered.status).toBe(1);
+        expect(altered.stderr).toContain("record.runConclusion");
+      }
       await expect(page.locator("#package-status")).toContainText("prepared for Run 1");
       expect(report.physicalValidation).toBe(false);
       const chart = report.results.chart;
@@ -189,7 +220,9 @@ for (const study of registry.studies.filter((s) => s.url)) {
       for (const line of await graphic.locator("polyline").all()) {
         expect(await line.getAttribute("points")).not.toMatch(/NaN|Infinity/);
       }
-      expect(await download(page, "csv")).toContain(study.modelVersion);
+      const csv = await download(page, "csv");
+      expect(csv).toContain(study.modelVersion);
+      expect(csv).toContain(report.runConclusion);
       await page.getByText("Reset to baseline").click();
       await expect(input).toHaveValue(String(field.default));
       await page.locator("#file").setInputFiles({
@@ -202,10 +235,13 @@ for (const study of registry.studies.filter((s) => s.url)) {
       await page.locator("#file").setInputFiles({
         name: "report.json",
         mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify({ ...report, results: {} })),
+        buffer: Buffer.from(
+          JSON.stringify({ ...report, results: {}, runConclusion: "Unverified" }),
+        ),
       });
       await expect(page.locator("#run-title")).toHaveText("Run 3");
       expect(JSON.parse(await download(page, "json")).results).toEqual(report.results);
+      await expect(page.locator("#run-conclusion")).toHaveText(report.runConclusion);
       await expect(page.locator("#comparison thead th")).toHaveCount(5);
       await page.locator("#file").setInputFiles({
         name: "wrong.json",
@@ -215,6 +251,7 @@ for (const study of registry.studies.filter((s) => s.url)) {
       await expect(page.locator("#feedback")).toContainText("Incompatible");
       await expect(page.locator("#run-title")).toHaveText("Run 3");
       await page.locator("#select-run").selectOption("Baseline");
+      await expect(page.locator("#run-conclusion")).toHaveText(baseline);
       await expect(input).toHaveValue(String(field.default));
       await page.locator("#select-run").selectOption("Run 1");
       await expect(input).toHaveValue(String(field.min));

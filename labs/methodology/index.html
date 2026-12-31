@@ -18,6 +18,12 @@ description: "How Dharangutti Labs chooses models, verifies numerical results, c
     <p><strong>Availability</strong> describes whether the lab has passed release checks. Under-development models may be inspected during testing. A paper with only an assessment has no executable model here.</p>
     <p>At L2 the simulation tracks a changing state or propagates decisions through a circuit. A sweep alone stays at L1. L3 requires comparable observed outputs for the stated system and conditions. Ocean Energy compares one assumption against a different rotor, so its restart simulation stays at L2. L4 requires documented reproduction by an independent team. L5 requires documented physical validation.</p>
   </section>
+  <section id="protocol">
+    <h2>Dharangutti Labs — Scientific Experiment Protocol (DSEP) v1.0</h2>
+    <p>Open <strong>Laboratory overview</strong> for the research background, scope and proposed validation work. Each published Lab currently has one interactive experiment. Its setup identifies which inputs to vary, what to hold constant and which outputs to record.</p>
+    <p>Compare the <strong>Reference conclusion</strong> with the conclusion for the displayed run. Decision rules use calculated values before display rounding. Editing a field leaves the previous result in place until a run succeeds. An imported result is recalculated from its inputs.</p>
+    <p>The experiment version tracks the protocol for that study. The model version tracks the calculation. Neither changes the paper version or awards evidence maturity. Saved results include a UTC timestamp from the browser clock. That timestamp records execution and never enters the calculation.</p>
+  </section>
   <section id="reproduce">
     <h2>Reproduce an experiment</h2>
     <ol>

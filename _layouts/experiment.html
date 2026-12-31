@@ -23,7 +23,7 @@ layout: labs
       <strong>No experimental validation of the proposed system.</strong>
     </div>
   </div>
-  <p>{{ study.procedure }}</p>
+  {% include lab-protocol.html study=study root=page.root %}
   <p id="startup" role="status">Enable JavaScript to run the model. Methodology and reference cases are available below.</p>
   <div class="workbench" hidden>
     <form id="parameters">
@@ -56,10 +56,24 @@ layout: labs
         <h2 id="run-title" tabindex="-1">Baseline</h2>
         <label id="switcher" hidden>Display run <select id="select-run"></select></label>
       </div>
+      <nav class="links" aria-label="Experiment sections">
+        <a href="#parameters">Parameters</a><a href="#conclusion">Conclusion</a><a href="#history">Compare runs</a><a href="#reference">Reference conclusion</a>
+      </nav>
+      <h3>Computational observations</h3>
       <p id="interpretation"></p>
       <div id="plot"></div>
+      <section class="conclusion" id="conclusion" aria-labelledby="conclusion-heading">
+        <h3 id="conclusion-heading">Conclusion · <span id="conclusion-run"></span></h3>
+        <p id="run-conclusion"></p>
+        <details>
+          <summary>Analysis and interpretation rule</summary>
+          <p>{{ study.protocol.analysis | escape }}</p>
+          <p>{{ study.protocol.rule | escape }}</p>
+          <p><a href="{{ page.root }}core/conclusions.js">Decision source</a> · <a href="#reference">Reference conclusion and limitations</a></p>
+        </details>
+      </section>
       <div id="tables"></div>
-      {% if study.dataset.doi %}<p>Only the active shaft coefficient is compared with measurements from a different rotor. <a href="#dataset">See measurement conditions and limits</a>.</p>{% endif %}
+      {% if study.dataset.comparison %}<p>{{ study.dataset.comparison | escape }} <a href="#dataset">See measurement conditions and limits</a>.</p>{% endif %}
       <div class="actions">
         <button id="config">Save configuration</button>
         <button id="json">Results JSON</button>
@@ -82,7 +96,8 @@ layout: labs
       {% include lab-paper.html paper=study %}
       {% for file in study.documents offset:1 %}<a href="{{ file }}">Read {% if study.id == "camel" %}supplement{% else %}v1 concept note{% endif %} (PDF)</a>{% endfor %}
     </div>
-    <h3>Equations and decision rules</h3>
+    <h3>Theory and decision rules</h3>
+    <p>{{ study.procedure | escape }}</p>
     <ul>{% for equation in study.equations %}<li>{{ equation | escape }}</li>{% endfor %}</ul>
     <h3>Assumptions and evidence</h3>
     <ul>{% for assumption in study.assumptions %}<li>{{ assumption | escape }}</li>{% endfor %}</ul>
@@ -93,6 +108,9 @@ layout: labs
     <p><a href="{{ data.url | escape }}">{{ data.title | escape }}</a>{% if data.doi %} · <a href="https://doi.org/{{ data.doi }}">DOI {{ data.doi }}</a>{% endif %}</p>
     <p>{{ data.conditions | escape }} {{ data.limits | escape }}</p>
     <p>{{ data.license | escape }}{% if data.licenseUrl %} <a href="{{ data.licenseUrl }}">License terms</a>{% endif %}</p>
+    <h3 id="reference">Reference conclusion</h3>
+    <p>{{ study.protocol.reference | escape }}</p>
+    <p>These are computational reference cases. Independent reproduction and physical validation of the proposed system remain open.</p>
     <h3>Limitations</h3>
     <p>{{ study.limitations }}</p>
     <h3>References</h3>
