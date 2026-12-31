@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 
 const registry = JSON.parse(readFileSync(new URL("../../_data/labs.json", import.meta.url)));
-const studies = registry.studies.filter((s) => s.url);
+const studies = registry.studies.filter((s) => s.url && s.availability === "Operational");
 
 async function responsive(page, widths = [1280, 970, 768, 390, 320]) {
   for (const width of widths) {
@@ -36,13 +36,42 @@ test("built registry and paper navigation preserve version and analytics", async
   await expect(page.locator(".open-lab")).toHaveCount(studies.length);
   await expect(page.locator(".paper-stats[data-zenodo-record]")).toHaveCount(10);
   for (const s of studies) {
-    await expect(page.locator("#" + s.id + " .open-lab")).toHaveAttribute("href", "/labs/" + s.url);
+    const paper = page.locator("#" + s.id);
+    const record = await paper.locator(".zenodo-record").getAttribute("href");
+    await paper.getByRole("link", { name: "Explore in Dharangutti Labs" }).click();
+    await expect(page).toHaveURL("/labs/" + s.url);
+    await expect(page.getByRole("link", { name: "View on Zenodo" })).toHaveAttribute("href", record);
+    const read = page.getByRole("link", { name: "Read Research Paper" });
+    await expect(read).toHaveAttribute("href", s.documents[0]);
+    for (const file of s.documents) {
+      await expect(page.locator(`main a[href="${file}"]`)).toHaveCount(1);
+      const pdf = await request.get(file);
+      expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    }
+    await page.locator('#method a[href^="/white-papers.html#"]').click();
+    await expect(page).toHaveURL("/white-papers.html#" + s.id);
+    await expect(paper).toBeVisible();
   }
   await responsive(page);
   await page.locator('.library-nav a[href="#research-analytics"]').click();
   await expect(page.locator("#research-analytics")).toBeVisible();
   await page.locator('.site-nav a[href="/labs/"]').click();
   await expect(page.locator(".entry")).toHaveCount(5);
+});
+
+test("featured papers inherit only their own operational Lab links", async ({ page }) => {
+  await page.route("https://zenodo.org/**", (route) => route.abort());
+  await page.goto("/");
+  const cards = page.locator("#home-paper-list .paper");
+  await expect(cards).toHaveCount(4);
+  for (const card of await cards.all()) {
+    const record = await card.locator("h3 a").getAttribute("href");
+    const study = studies.find((s) => record === "https://doi.org/" + s.doi);
+    const link = card.locator(".open-lab");
+    if (study) await expect(link).toHaveJSProperty("pathname", "/labs/" + study.url);
+    else await expect(link).toHaveCount(0);
+  }
+  await responsive(page);
 });
 
 test("search, filter, clear, assessment routes and keyboard", async ({ page }) => {

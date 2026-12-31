@@ -32,7 +32,7 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
     </form>
   </div>
   <div class="filter-status" hidden><span role="status"></span><button class="text-button" type="button">Clear filters</button></div>
-  {% for item in labs.studies %}{% if item.url %}
+  {% for item in labs.studies %}{% if item.url and item.availability == "Operational" %}
   <article class="entry" data-discipline="{{ item.discipline }}" data-search="{{ item.publication | escape }} {{ item.hypothesis | escape }}">
     <svg class="cover" viewBox="0 0 240 176" aria-hidden="true"><use href="/assets/images/paper-covers.svg#cover-{{ item.cover }}"/></svg>
     <div>
@@ -50,8 +50,8 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
   {% endif %}{% endfor %}
   <section class="pending">
     <h2>Further research</h2>
-    <p>These publications have a feasibility assessment only. <a href="assessments/">Review all publication assessments</a></p>
-    {% for item in labs.studies %}{% unless item.url %}
+    <p>These publications have no operational Lab yet. <a href="assessments/">Review all publication assessments</a></p>
+    {% for item in labs.studies %}{% unless item.url and item.availability == "Operational" %}
     <article class="candidate" data-discipline="{{ item.discipline }}" data-search="{{ item.publication | escape }} {{ item.assessment | escape }}">
       <div>
         <p class="topic">{{ item.discipline }}</p>

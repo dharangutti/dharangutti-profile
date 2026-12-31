@@ -1,2 +1,4 @@
 {% assign entry = site.data.labs.studies | where: "id", include.id | first %}
-{% if entry.url %}<a class="open-lab" href="/labs/{{ entry.url }}" aria-label="Open Lab for {{ entry.name | escape }}">Open Lab <span aria-hidden="true">→</span></a>{% endif %}
+{% if entry.url and entry.availability == "Operational" %}
+<a class="open-lab" href="/labs/{{ entry.url }}" aria-label="Explore in Dharangutti Labs — {{ entry.name | escape }}">Explore in Dharangutti Labs <span aria-hidden="true">→</span></a>
+{% endif %}
