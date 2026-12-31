@@ -337,7 +337,9 @@ test("independent comparisons share a Lab overview without changing the parent e
   for (const c of comparisons) {
     await search.fill(c.title);
     await expect(page.locator(".entry:visible")).toHaveCount(1);
-    await expect(page.locator(".entry:visible a[href='" + c.url + "']")).toHaveCount(1);
+    await expect(
+      page.locator(".entry:visible").getByRole("link", { name: c.title }),
+    ).toHaveJSProperty("pathname", "/labs/" + c.url);
   }
   await page.goto("/labs/assessments/");
   for (const c of comparisons)
@@ -347,6 +349,7 @@ test("independent comparisons share a Lab overview without changing the parent e
     await page.goto("/labs/" + parent.url);
     await expect(page.locator(".evidence")).toContainText(parent.maturity);
     await expect(page.locator(".experiments [aria-current]")).toContainText(parent.title);
+    await expect(page.locator("#feedback")).toHaveText("Baseline displayed.");
     await page.locator(".experiments a[href='../../" + c.url + "']").click();
     await expect(page).toHaveURL("/labs/" + c.url);
     await expect(page.locator(".experiments [aria-current]")).toContainText(c.title);
