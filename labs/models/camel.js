@@ -1,5 +1,7 @@
 // The facility, test conductor and conversion module have separate boundaries.
-export const version = "1.0.0";
+import { difference, samples } from "../core/numeric.js";
+
+export const version = "1.1.0";
 export function run({
   referencePue,
   it,
@@ -18,10 +20,11 @@ export function run({
   const loss = (current ** 2 * resistance) / 1000;
   const electric = (12.2 * efficiency) / 100;
   const residual = 12.2 - electric;
-  const change = (100 * (reference - facility)) / reference;
-  const rows = Array.from({ length: 41 }, (_, i) => {
-    const ref = 1 + i / 20;
-    return [ref, 100 * (1 - (it * pue) / (1000 * ref))];
+  const saving = difference(reference, facility);
+  const change = (100 * saving) / reference;
+  const rows = samples(1, 3, 20, referencePue).map((ref) => {
+    const energy = 1000 * ref * 24;
+    return [ref, (100 * difference(energy, facility)) / energy];
   });
   return {
     metrics: {
@@ -43,7 +46,8 @@ export function run({
         : change < 0
           ? "Facility electricity rises"
           : "Facility electricity is unchanged") +
-      " at assumed equal work. The assigned cooling share partitions overhead. It cannot establish a cooling improvement.",
+      " under the equal-work assumption. The model does not verify service equivalence. " +
+      "Allocating overhead to cooling leaves total energy unchanged.",
     chart: {
       title: "Electricity reduction vs reference PUE",
       columns: ["Reference PUE", "Reduction"],
@@ -57,6 +61,12 @@ export function run({
         rows: [
           ["Reference", 24000, reference - 24000, reference],
           ["Scenario", it * 24, overhead, facility],
+          [
+            "Reference − scenario",
+            (1000 - it) * 24,
+            difference(reference - 24000, overhead),
+            saving,
+          ],
         ],
       },
       {

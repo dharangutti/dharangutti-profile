@@ -38,6 +38,8 @@ test("registry covers every library record, release DOI, edition and local PDF",
     if (s.doi) {
       const article = articles.find((a) => a.identifier.endsWith("/" + s.doi));
       assert.equal(s.paperVersion, article.version);
+      assert.equal(article.sameAs, item.querySelector(".zenodo-record").href);
+      assert.equal(article.sameAs, "https://zenodo.org/records/" + s.doi.split(".").at(-1));
     }
     assert.deepEqual(
       [...item.querySelectorAll(".read")].map((a) => a.getAttribute("href")),
@@ -103,6 +105,8 @@ for (const s of labs) {
     const invalid = structuredClone(s);
     invalid.benchmarks[0].expected[s.outputs[0].key] = -999;
     assert.throws(() => verify(invalid, model), /Benchmark failed/);
+    invalid.benchmarks[0].expected = {};
+    assert.throws(() => verify(invalid, model), /Empty benchmark/);
     assert.throws(() => calculate(s, { ...model, version: "other" }, input), /version/);
   });
   test(s.id + " boundaries, input domains and exact deterministic replay", () => {
@@ -126,6 +130,9 @@ for (const s of labs) {
   test(s.id + " full-precision JSON replay and CSV tables with units", () => {
     const record = { inputs: input, result: run(input) };
     const json = report(s, record);
+    assert.equal(json.hypothesis, s.hypothesis);
+    assert.equal(json.maturity, s.id === "flux-logic" ? "L2" : "L1");
+    assert.equal(json.physicalValidation, false);
     assert.deepEqual(JSON.parse(JSON.stringify(json)).results, record.result);
     json.results.metrics = {}; // Imported files cannot substitute results for computation.
     for (const exportFile of [configuration(s, input), json])
@@ -141,8 +148,15 @@ for (const s of labs) {
     ])
       assert.throws(() => parseConfig(s, JSON.stringify({ ...json, [key]: null })));
     assert.throws(() => parseConfig(s, "bad JSON"));
+    const units = { ...json.units, extraneous: "W" };
+    assert.throws(() => parseConfig(s, JSON.stringify({ ...json, units })), /units/);
+    assert.throws(
+      () => parseConfig(s, JSON.stringify({ ...json, modelVersion: "1.0.0" })),
+      /modelVersion/,
+    );
     const content = csv(s, { inputs: input, result: run(input) });
     assert.ok(content.includes(s.modelVersion) && content.includes(s.doi));
+    assert.ok(content.includes('"Physically validated","false"'));
     const rows = content.trim().split("\r\n");
     for (const row of rows) assert.match(row, /^"(?:[^"]|"")*"(?:,"(?:[^"]|"")*"){9}$/);
     for (const o of s.outputs)
@@ -160,6 +174,41 @@ function evaluate(id, overrides = {}) {
 function near(actual, expected) {
   assert.ok(Math.abs(actual - expected) <= 1e-9, actual + " vs " + expected);
 }
+
+test("combined input extremes respect resource bounds or fail before plotting", () => {
+  for (const s of labs) {
+    const extremes = s.inputs.map((f) => (f.options ? Object.keys(f.options) : [f.min, f.max]));
+    let cases = [{}];
+    s.inputs.forEach((field, i) => {
+      cases = cases.flatMap((c) => extremes[i].map((v) => ({ ...c, [field.key]: v })));
+    });
+    for (const values of cases) {
+      if (s.id === "ocean-energy" && values.cutIn >= values.cutOut) {
+        assert.throws(() => evaluate(s.id, values), /Cut-in/);
+        continue;
+      }
+      const m = evaluate(s.id, values).metrics;
+      if (s.id === "aurora-leo") {
+        assert.ok(m.goodput <= m.scheduled && m.scheduled <= values.capacity);
+        assert.ok(m.availability >= 0 && m.availability <= 100 - values.common);
+      } else if (s.id === "flux-logic") {
+        assert.equal(m.passed + m.failed, 8);
+        assert.ok(m.gateErrors >= 0 && m.gateErrors <= 24);
+      } else if (s.id === "camel") {
+        assert.ok(m.cooling >= 0 && m.cooling <= m.overhead);
+        near(m.electric + m.residual, 12.2);
+        near(m.facility, m.overhead + 24 * values.it);
+      } else if (s.id === "ocean-energy") {
+        assert.ok(m.net <= m.gross && m.gross <= m.shaft && m.shaft <= m.flow);
+        near(m.gross + m.loss, m.shaft);
+      } else if (s.id === "manta") {
+        assert.ok(m.lithium >= 0 && m.lithium <= m.feed);
+        near(m.total, m.cleanup + m.pump + 250);
+        near(m.margin, m.sales - m.addedCost);
+      }
+    }
+  }
+});
 
 test("AURORA fixed policies, crossover and constrained gateway conservation", () => {
   for (const [capacity, count] of [
@@ -187,6 +236,7 @@ test("AURORA fixed policies, crossover and constrained gateway conservation", ()
         const cap = route === "shared" ? Math.min(capacity, [40, 75, 100, 115][i]) : split[i];
         near(row[1], cap * [0.98, 0.96, 0.94, 0.92][i]);
         near(row[2], (cap / capacity) * 100);
+        near(row[7], cap);
         assert.ok(row[1] <= capacity && row[2] <= 100);
         near(row[1] * row[4], row[3]);
       }
@@ -200,6 +250,23 @@ test("AURORA fixed policies, crossover and constrained gateway conservation", ()
     [0, 5, 95],
   ])
     near(evaluate("aurora-leo", { failure, common }).metrics.availability, availability);
+});
+
+test("AURORA separates gateway allocation and payload from availability", () => {
+  const baseline = evaluate("aurora-leo");
+  const down = evaluate("aurora-leo", { common: 100 });
+  for (const [i, energy] of [0.306, 0.278, 0.355, 0.435].entries()) {
+    assert.equal(+baseline.tables[0].rows[i][4].toFixed(3), energy);
+  }
+  assert.equal(down.metrics.scheduled, 60);
+  assert.equal(down.metrics.goodput, 57.6);
+  assert.equal(down.metrics.availability, 0);
+  assert.match(down.interpretation, /zero availability/);
+  const rare = evaluate("aurora-leo", { common: 85, failure: 99.99999999999999 }).metrics;
+  assert.ok(rare.availability > 0 && rare.availability < 1e-13);
+  const split = evaluate("aurora-leo", { capacity: 90.5, route: "split" });
+  const row = split.chart.rows.find(([capacity]) => capacity === 90.5);
+  assert.equal(row[3], split.metrics.goodput);
 });
 
 test("Flux gates and propagated arithmetic match independent truth tables", () => {
@@ -216,6 +283,25 @@ test("Flux gates and propagated arithmetic match independent truth tables", () =
   }
   assert.equal(evaluate("flux-logic", { drift: 0.5 }).metrics.failed, 0);
   assert.ok(evaluate("flux-logic", { drift: -0.5 }).metrics.gateErrors > 0);
+});
+
+test("Flux Logic uses inclusive comparisons and strict positive-margin windows", () => {
+  for (const drift of [-1, -0.5, -0.499, 0, 0.5, 0.501, 1]) {
+    const { tables, metrics } = evaluate("flux-logic", { drift });
+    for (const [a, b, and, nand, or, nor, xor, xnor] of tables[0].rows) {
+      const sum = (a ? 2 : 1) + (b ? 2 : 1);
+      assert.equal(and, +(sum >= 3.5 + drift));
+      assert.equal(or, +(sum >= 2.5 + drift));
+      assert.deepEqual([nand, nor, xnor], [1 - and, 1 - or, 1 - xor]);
+    }
+    assert.equal(metrics.gateErrors === 0, drift > -0.5 && drift <= 0.5);
+  }
+  const edge = evaluate("flux-logic", { drift: -0.5 });
+  assert.deepEqual(edge.metrics, { passed: 1, failed: 7, gateErrors: 10 });
+  assert.deepEqual(
+    edge.tables[1].rows.map((r) => r[5] + 2 * r[6]),
+    Array(8).fill(3),
+  );
 });
 
 test("CAMEL power, heat allocation and fuel budgets remain separate", () => {
@@ -236,6 +322,26 @@ test("CAMEL power, heat allocation and fuel budgets remain separate", () => {
   near(m.facility - m.overhead, 28800);
 });
 
+test("CAMEL Table 5 separates IT and overhead changes within each workload", () => {
+  for (const [params, savings] of [
+    [{}, [4800, 8160, 12960]],
+    [{ referencePue: 1.15, it: 900, pue: 1.08 }, [2400, 1872, 4272]],
+    [{ referencePue: 1.09 }, [4800, -1680, 3120]],
+    [{ referencePue: 1.02, it: 750, pue: 1.36 }, [6000, -6000, 0]],
+  ]) {
+    const run = evaluate("camel", params);
+    run.tables[0].rows[2].slice(1).forEach((x, i) => near(x, savings[i]));
+    const { change, facility, reference } = run.metrics;
+    near(change, (100 * savings[2]) / reference);
+    if (!savings[2]) assert.equal(change, 0);
+    for (const coolingShare of [0, 100]) {
+      const m = evaluate("camel", { ...params, coolingShare }).metrics;
+      assert.equal(m.facility, facility);
+      near(m.cooling, coolingShare ? m.overhead : 0);
+    }
+  }
+});
+
 test("Ocean kinetic flux scales cubically and never overdraws the rotor resource", () => {
   for (const speed of [0, 0.45, 0.5, 1, 2, 3.99, 4, 5]) {
     const m = evaluate("ocean-energy", { speed, auxiliary: 5 }).metrics;
@@ -247,6 +353,26 @@ test("Ocean kinetic flux scales cubically and never overdraws the rotor resource
   }
   assert.throws(() => evaluate("ocean-energy", { cutIn: 2, cutOut: 2 }), /Cut-in/);
   assert.throws(() => evaluate("ocean-energy", { capture: 0.6 }));
+});
+
+test("Ocean sweep includes sub-grid operating limits and exact shutdown", () => {
+  const { chart, metrics } = evaluate("ocean-energy", {
+    speed: 2.017,
+    cutIn: 2.012,
+    cutOut: 2.022,
+    auxiliary: 1,
+  });
+  const at = (v) => chart.rows.find(([x]) => x === v);
+  assert.equal(at(2)[3], -1);
+  assert.ok(at(2.012)[3] > 0);
+  near(at(2.017)[3], 1.64 * 2.017 ** 3 - 1);
+  assert.equal(at(2.017)[3], metrics.net);
+  assert.equal(at(2.022)[3], -1);
+  assert.equal(chart.leftLimits[0][3], -1);
+  near(chart.leftLimits[1][3], 1.64 * 2.022 ** 3 - 1);
+  const ideal = evaluate("ocean-energy", { capture: 16 / 27, efficiency: 100, area: 27 }).metrics;
+  near(ideal.gross, 65.6);
+  assert.equal(ideal.loss, 0);
 });
 
 test("MANTA pressure work, material limits and losses remain visible", () => {
@@ -262,4 +388,28 @@ test("MANTA pressure work, material limits and losses remain visible", () => {
   }
   assert.ok(evaluate("manta", { price: 1 }).metrics.threshold > 100);
   assert.equal(evaluate("manta", { price: 0 }).metrics.threshold, null);
+});
+
+test("MANTA preserves full recovery, zero revenue and signed break-even outcomes", () => {
+  const full = evaluate("manta", { flow: 43, recovery: 100 }).metrics;
+  assert.equal(full.lithium, full.feed);
+  const zero = evaluate("manta", { price: 0, tariff: 0 }).metrics;
+  assert.equal(zero.threshold, null);
+  assert.equal(zero.margin, 0);
+  const { threshold } = evaluate("manta").metrics;
+  const balanced = evaluate("manta", { recovery: threshold });
+  assert.equal(balanced.metrics.margin, 0);
+  assert.equal(balanced.chart.rows.find(([x]) => x === threshold)[3], 0);
+  for (const [recovery, sales] of [
+    [1, 1.81944],
+    [10, 18.1944],
+    [50, 90.972],
+  ]) {
+    const m = evaluate("manta", { recovery }).metrics;
+    near(m.sales, sales);
+    near(m.pump / 20, 19.84126984126984);
+    near(m.margin, sales - 64.68253968253968);
+    near(m.drag, 4.1);
+    near(m.towing, 16.4);
+  }
 });

@@ -1,5 +1,7 @@
 // F is an abstract unit. Each threshold decision regenerates a canonical 0 or 1.
-export const version = "1.0.0";
+import { samples } from "../core/numeric.js";
+
+export const version = "1.1.0";
 const not = (a) => 1 - a;
 
 function evaluate({ andThreshold, orThreshold, fault }, drift) {
@@ -50,8 +52,11 @@ function evaluate({ andThreshold, orThreshold, fault }, drift) {
 
 export function run(input) {
   const { gateErrors, failed, gates, adder } = evaluate(input, input.drift);
-  const rows = Array.from({ length: 41 }, (_, i) => {
-    const offset = (i - 20) / 20;
+  // A decision changes immediately after the threshold crosses 2F, 3F or 4F.
+  const crossings = [input.andThreshold, input.orThreshold]
+    .flatMap((t) => [2 - t, 3 - t, 4 - t])
+    .filter((d) => d >= -1 && d <= 1);
+  const rows = samples(-1, 1, 20, input.drift, ...crossings).map((offset) => {
     const result = evaluate(input, offset);
     return [offset, result.failed, result.gateErrors];
   });
@@ -65,6 +70,7 @@ export function run(input) {
       title: "Sensitivity to threshold drift",
       columns: ["Drift (F)", "Adder errors", "Gate errors"],
       unit: "count",
+      stepAfter: true,
       rows,
     },
     tables: [
