@@ -137,6 +137,16 @@
       copy.appendChild(details);
     }
 
+    var lab = sourcePaper.querySelector('.open-lab');
+    var labUrl = safeUrl(lab && lab.getAttribute('href'));
+    if (labUrl && new URL(labUrl).origin === location.origin) {
+      var explore = document.createElement('a');
+      explore.className = 'paper-action open-lab';
+      explore.href = labUrl;
+      explore.textContent = collapseWhitespace(lab.textContent);
+      explore.setAttribute('aria-label', lab.getAttribute('aria-label'));
+      copy.appendChild(explore);
+    }
     card.appendChild(copy);
     if (sourcePaper.hasAttribute('data-zenodo-access')) {
       var actions = createRecordActions(sourcePaper, title);

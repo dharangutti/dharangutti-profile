@@ -10,14 +10,17 @@ layout: labs
     <p class="question">{{ study.question }}</p>
     <p><strong>Hypothesis</strong> — {{ study.hypothesis }}</p>
     <div class="links">
-      {% include lab-paper.html paper=study %}
+      <a href="{{ study.documents.first }}" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Read Research Paper (PDF, opens in a new tab)">Read Research Paper</a>
+      {% if study.doi contains "10.5281/zenodo." %}
+      <a href="https://zenodo.org/records/{{ study.doi | split: '.' | last }}" target="_blank" rel="noopener noreferrer" aria-label="View on Zenodo (opens in a new tab)">View on Zenodo</a>
+      {% endif %}
       <a href="#method">Method &amp; sources</a><a href="#benchmarks">Benchmarks</a>
       <a href="{{ page.root }}models/{{ study.id }}.js">Model source</a>
     </div>
     <div class="evidence">
       <span>{{ study.maturity }} · {{ labs.maturity[study.maturity] }}</span>
       <span>{{ study.validation }}</span><span>{{ study.availability }}</span>
-      <strong>No physical validation</strong>
+      <strong>Model outputs only. No experimental validation.</strong>
     </div>
   </div>
   <p>{{ study.procedure }}</p>
@@ -71,7 +74,11 @@ layout: labs
   </section>
   <section id="method">
     <h2>Method &amp; sources</h2>
-    <p><a href="/white-papers.html#{{ study.id }}">{{ study.publication }}</a> · {{ study.modelType }}</p>
+    <p>{{ study.publication | escape }} · {{ study.modelType }}</p>
+    <div class="links">
+      {% include lab-paper.html paper=study %}
+      {% for file in study.documents offset:1 %}<a href="{{ file }}">Read {% if study.id == "camel" %}supplement{% else %}v1 concept note{% endif %} (PDF)</a>{% endfor %}
+    </div>
     <h3>Equations and decision rules</h3>
     <ul>{% for equation in study.equations %}<li>{{ equation | escape }}</li>{% endfor %}</ul>
     <h3>Assumptions and evidence</h3>
@@ -82,7 +89,6 @@ layout: labs
     <p>{{ study.limitations }}</p>
     <h3>References</h3>
     <ol>{% for reference in study.references %}<li>{{ reference | escape }}</li>{% endfor %}</ol>
-    <div class="links">{% for file in study.documents %}<a href="{{ file }}">Read {% if forloop.first %}paper{% elsif study.id == "camel" %}supplement{% else %}v1 concept note{% endif %} (PDF)</a>{% endfor %}</div>
   </section>
   <section id="benchmarks">
     <h2>Benchmark record</h2>

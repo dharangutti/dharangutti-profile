@@ -469,7 +469,14 @@ textarea { width: 100%; height: 12rem; margin-block: 1rem; padding: .75rem; bord
   .cover:hover svg { transform: scale(1.045); }
 }
 
-.paper-actions .open-lab { color: var(--blue); font-weight: 650; }
+.paper-actions .open-lab {
+  color: var(--blue);
+  border: 1px solid currentColor;
+  border-radius: .55rem;
+  padding: .45rem .8rem;
+  justify-content: center;
+}
+.paper-actions .open-lab:hover { background: var(--tint); text-decoration: none; }
 @media (max-width: 36rem) {
   .paper-actions .open-lab { grid-row: 3; grid-column: 1 / -1; }
 }

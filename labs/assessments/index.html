@@ -23,7 +23,7 @@ description: "Scientific feasibility, modelling opportunities and missing eviden
     <p><strong>Supported approaches</strong> — {{ item.feasibility | join: ", " }}.</p>
     <div class="links">
       {% include lab-paper.html paper=item %}
-      {% if item.url %}<a href="../{{ item.url }}">Open Lab →</a>{% endif %}
+      {% if item.url and item.availability == "Operational" %}<a href="../{{ item.url }}">Open Lab →</a>{% endif %}
     </div>
   </section>
   {% endfor %}
