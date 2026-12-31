@@ -13,7 +13,7 @@ test("every page template includes the shared navigation and its styles", () => 
   for (const file of [...pages, "_layouts/notebook.html", "_layouts/labs.html"]) {
     const page = read(file);
     if (!file.startsWith("_layouts/")) {
-      assert.match(page, /^---\n/, file);
+      assert.match(page, /^---\r?\n/, file);
     }
     assert.equal(page.match(/{% include header\.html/g)?.length, 1, file);
     assert.match(page, /href="\/styles\.css"/, file);
