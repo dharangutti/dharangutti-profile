@@ -1,5 +1,5 @@
 {% assign protocol = include.study.protocol %}
-{% assign lab = protocol.laboratory %}
+{% assign lab = include.paper.protocol.laboratory %}
 <div class="protocol">
   <details id="laboratory">
     <summary>Laboratory overview</summary>
@@ -7,12 +7,13 @@
     <p>{{ lab.background | escape }}</p>
     <h3>Laboratory objective</h3>
     <p>{{ lab.objective | escape }}</p>
-    <h3>Available experiment</h3>
+    <h3>Current experiment</h3>
     <p><a href="#aim">{{ include.study.title | escape }}</a> · <a href="#method">Foundations and boundaries</a> · <a href="#benchmarks">Verification evidence</a></p>
     <h3>Findings and evidence</h3>
-    <p>{{ lab.finding | escape }} {{ protocol.basis | escape }}</p>
+    <p>{{ lab.finding | escape }}</p>
+    <p><strong>{{ include.study.maturity }} · This experiment</strong> — {{ protocol.basis | escape }}</p>
     <h3>Proposed validation</h3>
-    <p>{{ lab.roadmap | escape }}</p>
+    <p>{{ lab.roadmap | escape }} {{ protocol.next | escape }}</p>
   </details>
   <p id="aim"><strong>Experiment aim</strong> — {{ protocol.aim | escape }}</p>
   <details id="protocol">

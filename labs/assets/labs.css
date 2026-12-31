@@ -186,3 +186,7 @@ tbody tr:hover td { background:#f7fafc }
 .conclusion h3,.conclusion details { margin:0 }
 .conclusion summary { padding-bottom:0 }
 .conclusion details p { margin-top:.65rem }
+
+.experiments { margin-block:1rem }
+.experiments [aria-current] { color:var(--ink); text-decoration:underline }
+.scope { max-width:52rem; margin-block:.85rem }

@@ -11,6 +11,7 @@ export function sourcePaths(study) {
     "core/numeric.js",
     "core/replay.mjs",
     "models/" + study.id + ".js",
+    ...(study.modules ?? []),
     ...(study.id === "ocean-energy" ? ["data/unh-rvat.js"] : []),
   ];
 }

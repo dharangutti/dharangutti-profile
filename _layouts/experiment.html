@@ -2,17 +2,19 @@
 layout: labs
 ---
 {% assign labs = site.data.labs %}
-{% assign study = labs.studies | where: "id", page.study | first %}
+{% assign paper = labs.studies | where: "id", page.study | first %}
+{% assign study = paper %}
+{% if page.comparison %}{% assign study = labs.comparisons | where: "id", page.comparison | first %}{% endif %}
 <div class="wrap experiment">
   <div class="heading">
-    <p class="topic">{{ study.discipline }} · Model v{{ study.modelVersion }}</p>
-    <h1>{{ study.name }} <span>· {{ study.title }}</span></h1>
+    <p class="topic">{{ paper.discipline }} · Model v{{ study.modelVersion }}</p>
+    <h1>{{ paper.name }} <span>· {{ study.title }}</span></h1>
     <p class="question">{{ study.question }}</p>
     <p><strong>Hypothesis</strong> — {{ study.hypothesis }}</p>
     <div class="links">
-      <a href="{{ study.documents.first }}" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Read Research Paper (PDF, opens in a new tab)">Read Research Paper</a>
-      {% if study.doi contains "10.5281/zenodo." %}
-      <a href="https://zenodo.org/records/{{ study.doi | split: '.' | last }}" target="_blank" rel="noopener noreferrer" aria-label="View on Zenodo (opens in a new tab)">View on Zenodo</a>
+      <a href="{{ paper.documents.first }}" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Read Research Paper (PDF, opens in a new tab)">Read Research Paper</a>
+      {% if paper.doi contains "10.5281/zenodo." %}
+      <a href="https://zenodo.org/records/{{ paper.doi | split: '.' | last }}" target="_blank" rel="noopener noreferrer" aria-label="View on Zenodo (opens in a new tab)">View on Zenodo</a>
       {% endif %}
       <a href="#method">Method &amp; sources</a><a href="#benchmarks">Benchmarks</a>
       <a href="{{ page.root }}models/{{ study.id }}.js">Model source</a>
@@ -23,7 +25,11 @@ layout: labs
       <strong>No experimental validation of the proposed system.</strong>
     </div>
   </div>
-  {% include lab-protocol.html study=study root=page.root %}
+  {% include lab-experiments.html lab=paper current=study root=page.root %}
+  {% if study.labId %}
+    <p class="scope">{{ study.trace | escape }} <a href="{{ page.root }}{{ paper.url }}">Parent model v{{ paper.modelVersion }} · {{ paper.maturity }}</a></p>
+  {% endif %}
+  {% include lab-protocol.html study=study paper=paper root=page.root %}
   <p id="startup" role="status">Enable JavaScript to run the model. Methodology and reference cases are available below.</p>
   <div class="workbench" hidden>
     <form id="parameters">
@@ -59,9 +65,10 @@ layout: labs
       <nav class="links" aria-label="Experiment sections">
         <a href="#parameters">Parameters</a><a href="#conclusion">Conclusion</a><a href="#history">Compare runs</a><a href="#reference">Reference conclusion</a>
       </nav>
-      <h3>Computational observations</h3>
+      <h3>{% if study.labId %}Predictions and observations{% else %}Computational observations{% endif %}</h3>
       <p id="interpretation"></p>
       <div id="plot"></div>
+      {% if study.labId %}<div id="residuals"></div>{% endif %}
       <section class="conclusion" id="conclusion" aria-labelledby="conclusion-heading">
         <h3 id="conclusion-heading">Conclusion · <span id="conclusion-run"></span></h3>
         <p id="run-conclusion"></p>
@@ -91,10 +98,10 @@ layout: labs
   </section>
   <section id="method">
     <h2>Method &amp; sources</h2>
-    <p>{{ study.publication | escape }} · {{ study.modelType }}</p>
+    <p>{{ paper.publication | escape }} · {{ study.modelType }}</p>
     <div class="links">
-      {% include lab-paper.html paper=study %}
-      {% for file in study.documents offset:1 %}<a href="{{ file }}">Read {% if study.id == "camel" %}supplement{% else %}v1 concept note{% endif %} (PDF)</a>{% endfor %}
+      {% include lab-paper.html paper=paper %}
+      {% for file in paper.documents offset:1 %}<a href="{{ file }}">Read {% if paper.id == "camel" %}supplement{% else %}v1 concept note{% endif %} (PDF)</a>{% endfor %}
     </div>
     <h3>Theory and decision rules</h3>
     <p>{{ study.procedure | escape }}</p>
@@ -108,6 +115,12 @@ layout: labs
     <p><a href="{{ data.url | escape }}">{{ data.title | escape }}</a>{% if data.doi %} · <a href="https://doi.org/{{ data.doi }}">DOI {{ data.doi }}</a>{% endif %}</p>
     <p>{{ data.conditions | escape }} {{ data.limits | escape }}</p>
     <p>{{ data.license | escape }}{% if data.licenseUrl %} <a href="{{ data.licenseUrl }}">License terms</a>{% endif %}</p>
+    {% if study.labId %}
+    <p>{{ data.version | escape }} · {{ data.transformation | escape }}</p>
+    <details><summary>Source files and SHA-256 checksums</summary>
+      <ul>{% for file in study.sources %}<li><a href="{{ file.url | escape }}">{{ file.name | escape }}</a> · <code>{{ file.sha256 }}</code></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
     <h3 id="reference">Reference conclusion</h3>
     <p>{{ study.protocol.reference | escape }}</p>
     <p>These are computational reference cases. Independent reproduction and physical validation of the proposed system remain open.</p>
@@ -132,5 +145,12 @@ layout: labs
     <p><a href="{{ page.root }}methodology/#reproduce">How to reproduce a run</a> · <a href="{{ page.root }}core/engine.js">Verification source</a></p>
   </section>
 </div>
+{% if study.labId %}
+<script type="application/json" id="paper-identity">{
+  "publication": {{ paper.publication | jsonify }}, "paperVersion": {{ paper.paperVersion | jsonify }},
+  "doi": {{ paper.doi | jsonify }}, "manuscriptVersion": {{ paper.manuscriptVersion | jsonify }},
+  "name": {{ paper.name | jsonify }}
+}</script>
+{% endif %}
 <script type="application/json" id="study">{{ study | jsonify }}</script>
 <script type="module" src="{{ page.root }}core/experiment.js"></script>

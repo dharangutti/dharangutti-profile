@@ -49,6 +49,32 @@ export function calculate(study, model, values) {
     if (row.length !== chart.columns.length || !row.every(Number.isFinite))
       throw new Error("Invalid sweep data.");
   }
+  if (study.labId) {
+    const residuals = result.residuals;
+    if (
+      !result.conclusion ||
+      residuals?.rows.length !== chart.rows.length ||
+      residuals.unit !== chart.unit ||
+      metrics.count !== chart.rows.length ||
+      chart.rows.some(([x, predicted, observed], i) => {
+        const row = residuals.rows[i];
+        return (
+          !row ||
+          row.length !== 2 ||
+          row[0] !== x ||
+          !Number.isFinite(row[1]) ||
+          row[1] !== predicted - observed
+        );
+      })
+    )
+      throw new Error("Inconsistent empirical comparison.");
+    if (
+      chart.uncertainty &&
+      (chart.uncertainty.length !== metrics.count ||
+        chart.uncertainty.some((u) => u !== null && (!Number.isFinite(u) || u < 0)))
+    )
+      throw new Error("Invalid measurement uncertainties.");
+  }
   for (const { columns, rows } of tables) {
     if (
       !rows.length ||

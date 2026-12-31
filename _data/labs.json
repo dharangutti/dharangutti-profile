@@ -312,7 +312,7 @@
         "conditions": "End-to-end Starlink ping and IRTT measurements capture path conditions.",
         "limits": "Path delay and loss do not identify the four simultaneous link capacities, gateway scheduling or joint terminal outages. No matched payload and power series is available here."
       },
-      "sourceSha256": "a553a97aa3976b82a643378a9fee8283bb48c58b273aa6775ce67d85c2437830",
+      "sourceSha256": "e63819110d0165749da937266a71b121ddd091a1d0d3dc36cfa729312f681813",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -546,7 +546,7 @@
         "conditions": "Voltage and current waveforms under different excitations characterize material response and core loss.",
         "limits": "There is no calibrated mapping from these measurements to abstract F, regenerated bits or full adder errors. Boolean truth tables are mathematical references."
       },
-      "sourceSha256": "6d40eda34b05cad22874ee793b9ca1460d05d5e882387a25ca2966532ab010a5",
+      "sourceSha256": "66b879460faaf9d9c75ce810d168fc49fc650679764e43ed3ba8345bc0cbd978",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -859,7 +859,7 @@
         "conditions": "Power utilization traces for 57 data-center power domains, including two on a medium-voltage design.",
         "limits": "Domain power alone cannot establish matched useful work, whole-facility PUE, metered cooling and equal thermal conditions for the two architectures."
       },
-      "sourceSha256": "fdb43759deacbaaf8f440a242c0051508c26389acece99eef3f37223426af2f4",
+      "sourceSha256": "226e311aa449367dae809f60e572356f570c09ba5020cfb2e1e0b6b8757e608a",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -916,7 +916,7 @@
         "Public dataset analysis",
         "Architecture visualization"
       ],
-      "assessment": "The L2 simulation tracks a stationary rotor through shutdown and restart. A different rotor tests only the assumed shaft coefficient. Comparable controller and electrical records are missing. Tether trajectories, fatigue and survival need coupled models and water trials.",
+      "assessment": "The L2 simulation tracks a stationary rotor through shutdown and restart. A different rotor tests only the assumed shaft coefficient. Comparable controller and electrical records are missing. Tether trajectories, fatigue and survival need coupled models and water trials. A separate experiment compares shaft coefficient predictions at matched UNH-RVAT operating points.",
       "maturity": "L2",
       "validation": "Benchmark verified",
       "availability": "Operational",
@@ -1171,7 +1171,7 @@
         "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e",
         "comparison": "Only the active shaft coefficient is compared with measurements from a different rotor."
       },
-      "sourceSha256": "83d813c7d3e7a1a1517e54edf4247bf70a85095350630405613f65795fe05d8b",
+      "sourceSha256": "1d53dfa13083c99ec678e8dea308cdbb6f771dc6b7b2d630b60f1c3eb78fa6ec",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1518,7 +1518,7 @@
         "conditions": "The Duba Red Sea composition table gives a local mean. The USGS 2025 battery-grade carbonate price is an annual estimate. Neither is a vessel measurement.",
         "limits": "There are no matched feed assays, measured product quality, pressure, flow and metered energy for this operating cycle. The mean and price cannot establish recovery or sales."
       },
-      "sourceSha256": "2c927fd0a1a04e1dc77eec009dacc514f8a34307a16158fc2c231ee2f98f961a",
+      "sourceSha256": "b7f1baeeb00ae3153c421cb6733299cfae20ffcffe7a4e26ce8be95f6594692e",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1745,6 +1745,209 @@
       "availability": "Specialist review required",
       "url": null,
       "modelVersion": null
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "rvat-transfer",
+      "labId": "ocean-energy",
+      "title": "Rotor performance across tow speeds",
+      "url": "experiments/rvat-transfer/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "data/unh-rvat.js",
+        "data/rvat-transfer.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Under development",
+      "validation": "Unverified",
+      "verification": null,
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "ratio"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "ratio"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "ratio"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Held-out rotor comparison",
+      "question": "How well does a measured shaft coefficient curve transfer to another tow speed?",
+      "hypothesis": "At matched tip speed ratio, the 1.0 m/s curve predicts the same rotor’s mean coefficient more closely than the parent Lab’s constant 0.4 assumption, judged by MAE.",
+      "trace": "This comparison tests the parent rotor’s constant-coefficient simplification on UNH-RVAT. The proposed moving collector and its restart controller remain outside this test.",
+      "procedure": "Use the nominal 1.0 m/s performance series as a fixed lookup curve. Test it separately at 0.8 and 1.2 m/s, keeping the original run order in the source extract and plotting by increasing planned ratio.",
+      "equations": [
+        "Tip speed ratio = angular speed (rad/s) × radius (m) / tow speed (m/s). Cₚ is the dimensionless ratio of shaft power to kinetic flux. The published means use instantaneous torque and angular speed with tare correction.",
+        "At each scheduled ratio, predict the reference mean Cₚ or the fixed 0.4. Nominal equivalent power (W) = ½ × 1,000 kg/m³ × 1 m² × nominal speed³ × Cₚ. This rescaling does not recover time-averaged shaft watts.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The 1 m × 1 m cross-flow rotor and nominal TSR schedule are shared across series. Run i has planned ratio (31 − i)/10. Actual mean ratios differ slightly and are shown in the conditions table.",
+        "Only the 1.0 m/s series calibrates the lookup. No test observations are fitted. The constant alternative is an assumption from the parent model."
+      ],
+      "uncertainty": "Whiskers use exp_unc_cp for the test observations. Reference uncertainties are tabulated separately. Runs 27–30 have no expanded uncertainty and only zero or one complete revolution in each series. Keep their reported means. Missing bounds are undefined. Shared apparatus, speed-dependent Reynolds number and ratio mismatch preclude independent error bars on residuals.",
+      "limitations": "Changing tow speed can change the rotor response. A low error here cannot establish electrical yield, shutdown, restart, site economics or the proposed architecture’s energy multiplication.",
+      "references": [
+        "Bachant and Wosnik (2016), Energies 9, 73, DOI 10.3390/en9020073. UNH-RVAT reduced data, DOI 10.6084/m9.figshare.1286960.v5.",
+        "Ocean Energy paper §4.2 and Appendix A supply context for the stationary reference calculation. The tow test uses freshwater density."
+      ],
+      "dataset": {
+        "title": "Bachant & Wosnik · UNH-RVAT Reynolds number dependence experiment",
+        "use": "Same-rotor measurements",
+        "url": "https://github.com/UNH-CORE/RVAT-Re-dep/tree/bd4d31b80b1e18671aeda37a9a1297efee487e66",
+        "doi": "10.6084/m9.figshare.1286960.v5",
+        "version": "Reduced dataset v5 citation, Git revision bd4d31b80b1e18671aeda37a9a1297efee487e66",
+        "license": "CC BY 4.0. Selected columns and matched run plans, retaining the original attribution.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "UNH, spring 2014. Freshwater tow tests on the same cross-flow rotor, 31 scheduled points per speed.",
+        "limits": "Power coefficients are derived measurements. No matched generator or restart telemetry is used.",
+        "transformation": "Select run, mean_tow_speed, mean_tsr, mean_cp and exp_unc_cp. Match by verified test-plan run number without fitting, interpolating or dropping rows. Convert missing uncertainty to null."
+      },
+      "sources": [
+        {
+          "name": "Perf-0.8.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-0.8.csv",
+          "sha256": "ec40a355077bf83f9636bad80b7c859e93dd4ca5e9bca1734ba1ba3477107af7"
+        },
+        {
+          "name": "Plan-0.8.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Config/Test%20plan/Perf-0.8.csv",
+          "sha256": "04d8660397f7dd6aec2b4cae268e2735584fe844b75e8bda2712a050acdb2f48"
+        },
+        {
+          "name": "Perf-1.0.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.0.csv",
+          "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e"
+        },
+        {
+          "name": "Plan-1.0.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Config/Test%20plan/Perf-1.0.csv",
+          "sha256": "0565b61654b960f8fc57bf0cca2a1bf05608474ada7d385087fb81f93309eb25"
+        },
+        {
+          "name": "Perf-1.2.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.2.csv",
+          "sha256": "9034cdf80dd8721ae2e16d29f0723ee3c64f3727f318c9ee9a125c854e1bd252"
+        },
+        {
+          "name": "Plan-1.2.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Config/Test%20plan/Perf-1.2.csv",
+          "sha256": "160254431a61dc92bc8030f88d1798b454a3bdf35c19ad04208595e8257843a6"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "speed",
+          "label": "Held-out nominal speed",
+          "options": {
+            "0.8": "0.8 m/s",
+            "1.2": "1.2 m/s"
+          },
+          "default": "0.8",
+          "note": "The 1.0 m/s reference cannot be scored against itself."
+        },
+        {
+          "key": "predictor",
+          "label": "Prediction method",
+          "options": {
+            "curve": "Calibrated TSR curve",
+            "constant": "Assumed constant 0.4"
+          },
+          "default": "curve",
+          "note": "Each prediction uses the same 31 target conditions."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Lower tow speed",
+          "inputs": {},
+          "source": "Pinned UNH-RVAT plans and processed files",
+          "derivation": "Pair all 31 run IDs. Independently sum the signed, absolute and squared coefficient differences in decimal arithmetic. Divide each sum by 31 and take the square root of the last quotient.",
+          "expected": {
+            "count": 31,
+            "bias": 0.00897694011130778,
+            "mae": 0.00897694011130778,
+            "rmse": 0.010275309630596864
+          }
+        },
+        {
+          "name": "Faster tow",
+          "inputs": {
+            "speed": "1.2"
+          },
+          "source": "Pinned UNH-RVAT plans and processed files",
+          "derivation": "Pair all 31 run IDs. Independently sum the signed, absolute and squared coefficient differences in decimal arithmetic. Divide each sum by 31 and take the square root of the last quotient.",
+          "expected": {
+            "count": 31,
+            "bias": -0.006506045547975303,
+            "mae": 0.006506045547975303,
+            "rmse": 0.007755113507523769
+          }
+        },
+        {
+          "name": "Fixed coefficient",
+          "inputs": {
+            "predictor": "constant"
+          },
+          "source": "Pinned UNH-RVAT plans and processed files",
+          "derivation": "Pair all 31 run IDs. Independently sum the signed, absolute and squared coefficient differences in decimal arithmetic. Divide each sum by 31 and take the square root of the last quotient.",
+          "expected": {
+            "count": 31,
+            "bias": 0.2820393119245176,
+            "mae": 0.2820393119245176,
+            "rmse": 0.2969257767288241
+          }
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare two shaft coefficient predictors on separate tow runs with the same rotor geometry.",
+        "apparatus": "A lookup table indexed by planned tip speed ratio (TSR) links three independent sets of runs in the same facility.",
+        "vary": [
+          "speed",
+          "predictor"
+        ],
+        "control": "Hold geometry and planned ratio fixed. Vary the series and predictor separately.",
+        "steps": [
+          "Read the errors for the slower test series. Check run 0 and the four missing uncertainties.",
+          "Switch to constant 0.4, execute and compare MAE. Restore the curve and repeat both methods at 1.2 m/s.",
+          "Inspect signed residuals and nominal equivalent power alongside the measured tow speeds."
+        ],
+        "analysis": "The residual sign indicates the direction of transfer error. The test can reveal a speed effect without isolating its cause.",
+        "rule": "The sign of mean predicted minus observed Cₚ indicates overprediction or underprediction. Compare MAE only within a fixed target series.",
+        "reference": "At 0.8 m/s the calibrated curve overpredicts on average. MAE is 0.00898 versus 0.28204 for the fixed assumption. At 1.2 m/s the curve underpredicts on average. Lower errors support the scoped hypothesis, with residual speed dependence.",
+        "basis": "L3 applies to transfer between measured runs of the same rotor with matching dimensionless outputs. There is no independent replication.",
+        "next": "Repeat the speed sweeps in another facility with torque and synchronized electrical telemetry."
+      },
+      "sourceSha256": "ce3d58cdf4684345b69a4b0f0ad675d9f096fa9f6d6171f4893bb3b66421605a"
     }
   ]
 }

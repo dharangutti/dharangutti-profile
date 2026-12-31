@@ -46,7 +46,8 @@ export function report(study, run) {
   const p = study.protocol;
   return {
     ...configuration(study, run.inputs),
-    labId: study.id,
+    labId: study.labId ?? study.id,
+    ...(study.labId ? { sources: study.sources, trace: study.trace } : {}),
     laboratory: study.name,
     experiment: study.title,
     experimentVersion: p.experimentVersion,
@@ -140,6 +141,8 @@ export function csv(study, run) {
   add("Evidence", 1, "Sensitivity and uncertainty", study.uncertainty, "");
   for (const [key, value] of Object.entries(study.dataset))
     add("Public evidence", 1, key, value, "");
+  for (const file of study.sources ?? [])
+    add("Sources", 1, file.name + " · " + file.sha256, file.url, "");
   study.assumptions.forEach((value, i) => add("Assumptions", i + 1, "Assumption", value, ""));
   for (const table of [result.chart, ...result.tables]) {
     table.rows.forEach((row, r) =>

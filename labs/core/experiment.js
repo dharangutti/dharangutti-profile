@@ -7,6 +7,7 @@ import { element, format, plot, table } from "./presentation.js";
 const get = (id) => document.getElementById(id);
 const form = get("parameters");
 const study = JSON.parse(get("study").textContent);
+if (study.labId) Object.assign(study, JSON.parse(get("paper-identity").textContent));
 const runs = [];
 let current;
 let worker;
@@ -29,7 +30,8 @@ function display(run) {
   get("select-run").replaceChildren(...runs.map((r) => element("option", r.name)));
   get("select-run").selectedIndex = runs.indexOf(run);
   const { result } = run;
-  get("result-type").textContent = study.modelType + " · scenario results";
+  get("result-type").textContent =
+    study.modelType + (study.labId ? " · empirical comparison" : " · scenario results");
   get("run-title").textContent = run.name;
   get("interpretation").textContent = result.interpretation;
   get("conclusion-run").textContent = run.name;
@@ -44,6 +46,7 @@ function display(run) {
     summary.append(metric);
   }
   get("plot").replaceChildren(summary, plot(result.chart));
+  if (result.residuals) get("residuals").replaceChildren(plot(result.residuals));
   get("tables").replaceChildren(
     ...result.tables.map((data) => {
       if (data.rows.length <= 10) return table(data);
@@ -215,8 +218,12 @@ try {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       width = get("plot").clientWidth;
-      const next = plot(current.result.chart);
-      get("plot").querySelector("svg").replaceWith(next.querySelector("svg"));
+      for (const [id, chart] of [
+        ["plot", current.result.chart],
+        ["residuals", current.result.residuals],
+      ]) {
+        if (chart) get(id).querySelector("svg").replaceWith(plot(chart).querySelector("svg"));
+      }
     });
   }).observe(get("plot"));
 } catch (error) {
