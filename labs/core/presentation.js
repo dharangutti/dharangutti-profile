@@ -110,6 +110,18 @@ export function plot(chart) {
       }),
     );
   });
+  if (columns[2] === "Observed" || columns[1] === "Residual") {
+    const field = columns.length - 1;
+    for (const row of rows)
+      graphic.append(
+        svg("circle", {
+          cx: x(row[0]),
+          cy: y(row[field]),
+          r: 3,
+          fill: field === 2 ? "#a04e05" : "#1263bc",
+        }),
+      );
+  }
   if (chart.uncertainty) {
     const key = element("span", "Observed ± expanded uncertainty");
     key.style.color = "#654287";

@@ -20,9 +20,20 @@ description: "How Dharangutti Labs chooses models, verifies numerical results, c
   </section>
   <section id="protocol">
     <h2>Dharangutti Labs — Scientific Experiment Protocol (DSEP) v1.0</h2>
-    <p>Open <strong>Laboratory overview</strong> for the research background, scope and proposed validation work. Each published Lab currently has one interactive experiment. Its setup identifies which inputs to vary, what to hold constant and which outputs to record.</p>
+    <p>Open <strong>Laboratory overview</strong> for the research background, scope and proposed validation work. Each experiment has a separate address, model, configuration and evidence level. Its setup identifies which inputs to vary, what to hold constant and which outputs to record.</p>
     <p>Compare the <strong>Reference conclusion</strong> with the conclusion for the displayed run. Decision rules use calculated values before display rounding. Editing a field leaves the previous result in place until a run succeeds. An imported result is recalculated from its inputs.</p>
     <p>The experiment version tracks the protocol for that study. The model version tracks the calculation. Neither changes the paper version or awards evidence maturity. Saved results include a UTC timestamp from the browser clock. That timestamp records execution and never enters the calculation.</p>
+  </section>
+  <section id="comparisons">
+    <h2>Empirical comparisons</h2>
+    <p>Choose a separate comparison from the catalogue or the experiment navigation. L3 means a named prediction has been checked against a comparable measured quantity under stated conditions. It says nothing about the size or acceptability of the error. The linked parent model keeps its original rating.</p>
+    <ul>
+      <li><strong>Ocean Energy</strong> uses a measured curve from one tow speed to predict coefficients at two other speeds on the same experimental rotor. The separate L2 operating simulation has no matched restart record.</li>
+      <li><strong>AURORA-LEO</strong> compares forecasts with later Starlink measurement dates. The three error scales are milliseconds, percentage points and Mbps. Neither a latency spike nor a missing sample identifies a gateway failure.</li>
+      <li><strong>CAMEL</strong> withholds alternate measured currents within a conventional fuel-cell sweep. Estimated voltages are predictions. Only published readings appear as observations.</li>
+    </ul>
+    <p>Compare methods on identical test points. A positive residual means overprediction. Signed bias can hide errors of opposite sign, so compare mean absolute error (MAE) and root mean square error (RMSE) too. Relative errors are omitted because some observations are zero or near zero. Lines between measured points do not supply missing observations. Whiskers represent reported expanded uncertainty when available.</p>
+    <p>Calibration and test observations are distinguished on each page. Observations from one campaign can share systematic errors. These comparisons do not constitute independent replication. Each package includes the permitted extracts, attribution, source checksums, model and scoring code. Retain dataset-specific license terms when reusing or adapting the extracts.</p>
   </section>
   <section id="reproduce">
     <h2>Reproduce an experiment</h2>

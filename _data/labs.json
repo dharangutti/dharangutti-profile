@@ -1930,7 +1930,7 @@
           "count"
         ],
         "aim": "Compare two shaft coefficient predictors on separate tow runs with the same rotor geometry.",
-        "apparatus": "A lookup table indexed by planned tip speed ratio (TSR) links three independent sets of runs in the same facility.",
+        "apparatus": "A lookup table indexed by planned tip speed ratio (TSR) links three sets of runs in the same facility.",
         "vary": [
           "speed",
           "predictor"
@@ -2020,8 +2020,8 @@
         "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "conditions": "January–March 2024. Retain all 1,190 IPv4 ping windows of 250 probes across 14 dates.",
-        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The source README count includes the CSV header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
-        "limits": "Counts describe data rows excluding headers. Daily means characterize sampled windows only."
+        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The README lists 1,191 samples. The CSV has 1,190 data rows and one header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "The counts here exclude headers. Daily means characterize sampled windows only."
       },
       "sources": [
         {
@@ -2181,8 +2181,8 @@
         "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "conditions": "January–March 2024. Retain all 1,190 IPv4 ping windows of 250 probes across 14 dates.",
-        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The source README count includes the CSV header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
-        "limits": "Counts describe data rows excluding headers. Daily means characterize sampled windows only."
+        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The README lists 1,191 samples. The CSV has 1,190 data rows and one header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "The counts here exclude headers. Daily means characterize sampled windows only."
       },
       "sources": [
         {
@@ -2343,7 +2343,7 @@
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "conditions": "January–March 2024. Retain 11,754 one-second iperf3 download measurements across 12 dates.",
         "transformation": "Of 17,478 data rows exclude, in order, 5,640 other-priority rows, seven durations other than one second and 77 missing download values. Retain 75 zeros. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
-        "limits": "Counts describe data rows excluding headers. Daily means characterize sampled windows only."
+        "limits": "The counts here exclude headers. Daily means characterize sampled windows only."
       },
       "sources": [
         {
@@ -2496,6 +2496,7 @@
         "CAMEL integrated paper Table 5 and Distributed Reactive Mesh Power Chip §§5–6 describe the separate facility and conversion boundaries."
       ],
       "dataset": {
+        "use": "Measured SOFC polarization",
         "title": "Del Zotto et al. · Resistance, utilization factor curve and polarization curve of test campaign",
         "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/meta.json",
         "doi": "10.5281/zenodo.5763484",

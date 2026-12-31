@@ -208,3 +208,31 @@ The integrated paper’s Table 5 assumes matched useful work. The chip paper §�
 [Del Zotto et al. v1](https://doi.org/10.5281/zenodo.5763484) supply conventional solid oxide fuel cell (SOFC) polarization curves at controlled gas flow and temperature. The Zenodo landing page refused automated retrieval. The [public mirror](https://github.com/yunhyuk-mun/sofc-stack-test-analytics/tree/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484) includes archived metadata naming the CC BY 4.0 license, original filenames and checksums. The workbook matches the archived digest. Use only the original DATA 2 workbook, excluding the mirror's simulations. The published campaign describes a stability trial, but the available voltage sweeps are not a time series of load response.
 
 Before scoring, restrict the three standard-fuel curves to their common 0–2.2 A grid. Predict corrected cell voltage at odd tenths of an ampere from even tenths, comparing a local line with the chord across both endpoints. All estimates are predictions. Only the workbook provides observations. This tests reconstruction of measured polarization within each sweep. The voltage slope combines losses and cannot identify a cable resistance, net fuel efficiency, performance of the reactive mesh or a facility saving. No time-dependent CAMEL model is justified.
+
+## Phase II scientific change log
+
+The inventory and DSEP v1.0 report above describe the preceding five-experiment release. This revision adds five separate v1.0.0 models and protocols to the three eligible Labs. All five parent experiments retain their URLs, model v1.2.0, configuration contracts, numeric methods, benchmarks and maturity. No paper, Lab as a whole or proposed architecture acquires L3. The other eight publication assessments remain unchanged.
+
+| Priority | Lab and original scope | New L3 comparison | Finding and next study |
+| --- | --- | --- | --- |
+| 1 | Ocean Energy · L2 restart simulation | [Rotor performance across tow speeds](experiments/rvat-transfer/) | Same rotor and matched TSR yield the strongest transfer comparison. Average coefficient error is positive at 0.8 m/s and negative at 1.2 m/s. Replicate on another rig with synchronized electrical measurements. |
+| 2 | AURORA-LEO · L2 allocation and queue | [Latency](experiments/leo-rtt/), [loss](experiments/leo-loss/) and [UDP download](experiments/leo-download/) | Previous-date prediction is worse for latency. The other two improvements are small. Test on independent dates and multiple synchronized terminals before studying routing. |
+| 3 | CAMEL · L1 energy accounting | [Conventional SOFC voltage](experiments/sofc-voltage/) | Local estimates are closer within each sweep but use ten more calibration readings. Repeat on separate cells before testing conversion efficiency. Facility comparisons require measured service equivalence. |
+| 4 | MANTA · L1 mass and energy | No eligible comparator in the reviewed evidence | Measure simultaneous inlet and product assays, pressure, flow and pump energy. Prices and ambient concentration alone cannot test net recovery. |
+| 5 | Flux Logic · L2 abstract logic | No eligible comparator in the reviewed evidence | Calibrate F on a real gate and record repeated input-to-output transitions and errors. Boolean identities and core-loss curves cannot substitute for those measurements. |
+
+### Protocol, evidence and audit
+
+The single registry stores additional presentations in comparisons. Each points to a parent study through labId. Its own id selects the page, model, benchmark fixtures and imports. Jekyll uses the parent’s paper and Lab overview. The navigation lists operational siblings by level without assuming a fixed number or promoting a parent. A future independent reproduction or physical experiment needs its own record, dated external evidence and review of methods, boundaries and discrepancies.
+
+The new models use published measurements or explicitly derived aggregates. The original source links, revisions, checksums, selection rules, assumptions and rights are in each study. UNH-RVAT and the Del Zotto dataset are CC BY 4.0. The adapted Starlink daily data retain CC BY-SA 4.0. Source data terms apply separately from the site code and paper terms. Author attribution is retained in the extracts. Runtime calculations use bundled data without an external request.
+
+The downloadable package includes the permitted extract, scoring code, source manifest inside study.json, original configuration, expected outputs and dated record. Run the same offline replay command described above. Do not compare MAE across units or change the test subset when ranking predictors. A held-out subset of one campaign is internal evidence. An independent group must document a reproduction before L4. L5 requires a physical experiment on the specified system.
+
+Node tests pin the reviewed extracts, execute every supported option and check prediction signs, units, arithmetic, split boundaries, imports and source integrity. To audit from upstream originals, save each file linked under Source files using the registry name. For the test plans save the three identically named upstream Perf CSVs under their Plan names. Use Python 3 with openpyxl and Node 24 from the repository root.
+
+```sh
+python3 tests/labs/check-phase2.py /path/to/originals
+```
+
+This optional offline check verifies SHA-256 for each file, reconstructs all selected columns and aggregates, checks the original workbook against the mirrored Zenodo metadata and independently evaluates the twelve new benchmark cases in decimal arithmetic. It has no website or CI runtime dependency.

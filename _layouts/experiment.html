@@ -76,7 +76,7 @@ layout: labs
           <summary>Analysis and interpretation rule</summary>
           <p>{{ study.protocol.analysis | escape }}</p>
           <p>{{ study.protocol.rule | escape }}</p>
-          <p><a href="{{ page.root }}core/conclusions.js">Decision source</a> · <a href="#reference">Reference conclusion and limitations</a></p>
+          <p><a href="{{ page.root }}{% if study.labId %}models/{{ study.id }}.js{% else %}core/conclusions.js{% endif %}">Decision source</a> · <a href="#reference">Reference conclusion and limitations</a></p>
         </details>
       </section>
       <div id="tables"></div>
@@ -123,7 +123,7 @@ layout: labs
     {% endif %}
     <h3 id="reference">Reference conclusion</h3>
     <p>{{ study.protocol.reference | escape }}</p>
-    <p>These are computational reference cases. Independent reproduction and physical validation of the proposed system remain open.</p>
+    <p>{% if study.labId %}This result compares predictions with published observations under the conditions above.{% else %}These are computational reference cases.{% endif %} Independent reproduction and physical validation of the proposed system remain open.</p>
     <h3>Limitations</h3>
     <p>{{ study.limitations }}</p>
     <h3>References</h3>

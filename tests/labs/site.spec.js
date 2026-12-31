@@ -129,7 +129,7 @@ async function download(page, id) {
 }
 
 // Exercise candidate models at their direct URLs before their catalogue links go live.
-for (const study of registry.studies.filter((s) => s.url)) {
+for (const study of [...registry.studies.filter((s) => s.url), ...registry.comparisons]) {
   test(
     study.id + " baseline, scientific results, comparison, exports and replay",
     async ({ page }, testInfo) => {
@@ -152,6 +152,20 @@ for (const study of registry.studies.filter((s) => s.url)) {
         await expect(page.locator("#tables details tbody tr").last()).toContainText("Undefined");
         await responsive(page, [320, 1280]);
       }
+      if (study.labId) {
+        const parent = studies.find((s) => s.id === study.labId);
+        await expect(page.locator(".scope a")).toHaveAttribute("href", "../../" + parent.url);
+        await expect(page.locator("#method")).toContainText(parent.doi);
+        await expect(page.locator(".evidence")).toContainText("L3");
+        await expect(page.locator("#residuals svg")).toHaveAccessibleName(
+          /Predicted minus observed/,
+        );
+        await page.locator("#residuals summary").press("Enter");
+        await page.locator("#method summary").press("Enter");
+        await expect(page.locator("#method code")).toHaveCount(study.sources.length);
+        if (study.id === "rvat-transfer")
+          await expect(page.locator("#plot svg path")).toHaveCount(27);
+      }
       await expect(page.locator("#aim")).toContainText(study.protocol.aim);
       await expect(page.locator("#reference + p")).toHaveText(study.protocol.reference);
       for (const id of ["laboratory", "protocol", "conclusion"])
@@ -171,18 +185,29 @@ for (const study of registry.studies.filter((s) => s.url)) {
       await page.locator("#plot summary").click();
       const field = study.inputs[0];
       const input = page.locator("#param-" + field.key);
-      await input.fill(String(field.max + 1));
-      await page.getByText("Run experiment").click();
-      expect(await input.evaluate((el) => el.validity.rangeOverflow)).toBeTruthy();
-      await expect(page.locator("#feedback")).toContainText("still refer to Baseline");
-      await expect(page.locator("#run-conclusion")).toHaveText(baseline);
-      await input.fill(String(field.min));
+      const alternative = field.options ? Object.keys(field.options).at(-1) : field.min;
+      if (field.options) await input.selectOption(alternative);
+      else {
+        await input.fill(String(field.max + 1));
+        await page.getByText("Run experiment").click();
+        expect(await input.evaluate((el) => el.validity.rangeOverflow)).toBeTruthy();
+        await expect(page.locator("#feedback")).toContainText("still refer to Baseline");
+        await expect(page.locator("#run-conclusion")).toHaveText(baseline);
+        await input.fill(String(field.min));
+      }
       await page.getByText("Run experiment").click();
       await expect(page.locator("#run-title")).toHaveText("Run 1");
       const config = await download(page, "config");
-      expect(JSON.parse(config).inputs[field.key]).toBe(field.min);
+      expect(JSON.parse(config).inputs[field.key]).toBe(alternative);
       const report = JSON.parse(await download(page, "json"));
       expect(report.dataset).toEqual(study.dataset);
+      if (study.labId) {
+        expect(report.labId).toBe(study.labId);
+        expect(report.experimentId).toBe(study.id);
+        expect(report.sources).toEqual(study.sources);
+        expect(report.doi).toBe(studies.find((s) => s.id === study.labId).doi);
+        await expect(page.locator("#residuals tbody tr")).toHaveCount(report.results.metrics.count);
+      }
       expect(report.protocol).toBe("DSEP v1.0");
       expect(new Date(report.timestamp).toISOString()).toBe(report.timestamp);
       await expect(page.locator("#conclusion-run")).toHaveText("Run 1");
@@ -254,7 +279,7 @@ for (const study of registry.studies.filter((s) => s.url)) {
       await expect(page.locator("#run-conclusion")).toHaveText(baseline);
       await expect(input).toHaveValue(String(field.default));
       await page.locator("#select-run").selectOption("Run 1");
-      await expect(input).toHaveValue(String(field.min));
+      await expect(input).toHaveValue(String(alternative));
       await responsive(page);
       await page.getByText("Clear runs").click();
       await expect(page.locator("#comparison thead th")).toHaveCount(2);
@@ -300,4 +325,38 @@ test("Ocean Energy plots both exact switches and rejects a reversed window", asy
   await expect(page.locator("#plot table")).toBeVisible();
   await responsive(page, [320, 1280]);
   await expect(page.locator("#plot table")).toBeVisible();
+});
+
+test("independent comparisons share a Lab overview without changing the parent experiment", async ({
+  page,
+}) => {
+  const comparisons = registry.comparisons.filter((s) => s.availability === "Operational");
+  await page.goto("/labs/");
+  await expect(page.locator(".entry")).toHaveCount(5);
+  const search = page.getByRole("searchbox");
+  for (const c of comparisons) {
+    await search.fill(c.title);
+    await expect(page.locator(".entry:visible")).toHaveCount(1);
+    await expect(page.locator(".entry:visible a[href='" + c.url + "']")).toHaveCount(1);
+  }
+  await page.goto("/labs/assessments/");
+  for (const c of comparisons)
+    await expect(page.locator("#" + c.labId + " a[href='../" + c.url + "']")).toHaveCount(1);
+  for (const c of comparisons) {
+    const parent = studies.find((p) => p.id === c.labId);
+    await page.goto("/labs/" + parent.url);
+    await expect(page.locator(".evidence")).toContainText(parent.maturity);
+    await expect(page.locator(".experiments [aria-current]")).toContainText(parent.title);
+    await page.locator(".experiments a[href='../../" + c.url + "']").click();
+    await expect(page).toHaveURL("/labs/" + c.url);
+    await expect(page.locator(".experiments [aria-current]")).toContainText(c.title);
+    await expect(page.locator("#laboratory")).toContainText(parent.protocol.laboratory.background);
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
+      "href",
+      "https://www.dharangutti.in/labs/" + c.url,
+    );
+    await expect(page.locator("#feedback")).toHaveText("Baseline displayed.");
+    await page.locator(".scope a").click();
+    await expect(page).toHaveURL("/labs/" + parent.url);
+  }
 });
