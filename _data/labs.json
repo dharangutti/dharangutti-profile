@@ -42,7 +42,7 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "The selected link set drives an L2 finite queue under prescribed interruptions. Orbital coverage, interference, handover and real congestion need geometry, synchronized traffic and measured terminal characteristics.",
+      "assessment": "The selected link set drives an L2 finite queue under prescribed interruptions. Orbital coverage, interference, handover and real congestion need geometry, synchronized traffic and measured terminal characteristics. Separate Starlink benchmarks compare latency, loss and UDP forecasts with later measurement dates.",
       "maturity": "L2",
       "validation": "Benchmark verified",
       "availability": "Operational",
@@ -312,7 +312,7 @@
         "conditions": "End-to-end Starlink ping and IRTT measurements capture path conditions.",
         "limits": "Path delay and loss do not identify the four simultaneous link capacities, gateway scheduling or joint terminal outages. No matched payload and power series is available here."
       },
-      "sourceSha256": "e63819110d0165749da937266a71b121ddd091a1d0d3dc36cfa729312f681813",
+      "sourceSha256": "c36fc1554edf92c283448f6d2b1e07f09e6300034fe141a3486f8e98ab58a8bb",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -546,7 +546,7 @@
         "conditions": "Voltage and current waveforms under different excitations characterize material response and core loss.",
         "limits": "There is no calibrated mapping from these measurements to abstract F, regenerated bits or full adder errors. Boolean truth tables are mathematical references."
       },
-      "sourceSha256": "66b879460faaf9d9c75ce810d168fc49fc650679764e43ed3ba8345bc0cbd978",
+      "sourceSha256": "01bfcd3d884b6e1039a85b11fc644ce004a1f8dce25f0feb8970c47da2c8c8f2",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -859,7 +859,7 @@
         "conditions": "Power utilization traces for 57 data-center power domains, including two on a medium-voltage design.",
         "limits": "Domain power alone cannot establish matched useful work, whole-facility PUE, metered cooling and equal thermal conditions for the two architectures."
       },
-      "sourceSha256": "226e311aa449367dae809f60e572356f570c09ba5020cfb2e1e0b6b8757e608a",
+      "sourceSha256": "91af9f6276d67f7815f5e1ac910939b1187199e59d70721e4970881467d2d6f9",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1171,7 +1171,7 @@
         "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e",
         "comparison": "Only the active shaft coefficient is compared with measurements from a different rotor."
       },
-      "sourceSha256": "1d53dfa13083c99ec678e8dea308cdbb6f771dc6b7b2d630b60f1c3eb78fa6ec",
+      "sourceSha256": "9b74083a9e6473950787a56650d4faedb3e26bab10d82a7b7f9bba7d8d219526",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1518,7 +1518,7 @@
         "conditions": "The Duba Red Sea composition table gives a local mean. The USGS 2025 battery-grade carbonate price is an annual estimate. Neither is a vessel measurement.",
         "limits": "There are no matched feed assays, measured product quality, pressure, flow and metered energy for this operating cycle. The mean and price cannot establish recovery or sales."
       },
-      "sourceSha256": "b7f1baeeb00ae3153c421cb6733299cfae20ffcffe7a4e26ce8be95f6594692e",
+      "sourceSha256": "3ca44a12253be41cf2ee45ad87c63624390d706131f3d517829d83a7beefa0d9",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1947,7 +1947,490 @@
         "basis": "L3 applies to transfer between measured runs of the same rotor with matching dimensionless outputs. There is no independent replication.",
         "next": "Repeat the speed sweeps in another facility with torque and synchronized electrical telemetry."
       },
-      "sourceSha256": "ce3d58cdf4684345b69a4b0f0ad675d9f096fa9f6d6171f4893bb3b66421605a"
+      "sourceSha256": "d2345319c5435afbcc2d102caf72f6f41e51453021dc2988290c2434598f6e9c"
+    },
+    {
+      "id": "leo-rtt",
+      "labId": "aurora-leo",
+      "title": "Mobile Starlink latency",
+      "url": "experiments/leo-rtt/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "core/path-forecast.js",
+        "data/road.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Under development",
+      "validation": "Unverified",
+      "verification": null,
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "ms"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "ms"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "ms"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Single-path temporal benchmark",
+      "question": "Can the last sampled date predict mean ping round-trip time more accurately than an early-campaign average?",
+      "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for mean ping round-trip time.",
+      "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
+      "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
+      "equations": [
+        "Use ping_avg in milliseconds, the mean RTT of received replies in each window. Equal weight per window differs from pooling all replies if loss varies.",
+        "Daily value = sum of retained window values / window count. The frozen forecast averages the first k daily values. The rolling forecast uses the previous observed daily value, including earlier test dates only after observation.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The sample represents a mobile Starlink campaign in and around Osnabrück, Germany. The measurements use one IPv4 endpoint. Sampled dates have unequal driving conditions, gaps and test durations.",
+        "The two rules predict the same target dates at fixed k. Changing k changes both the training and test dates. Inspecting multiple splits is sensitivity analysis, not a new independent test."
+      ],
+      "uncertainty": "Observed minima and maxima describe within-date variation. Instrument accuracy and independent replicate days are unavailable. Serial dependence, missing dates and unequal window counts preclude a confidence claim.",
+      "limitations": "Round-trip time includes both directions and endpoint processing. It cannot isolate satellite propagation or queue residence. There are no synchronized multi-link, gateway or recovery measurements.",
+      "references": [
+        "D. Laniewski, E. Lanfer, S. Beginn, J. Dunker, M. Dückers and N. Aschenbruck. Starlink on the Road, TMA 2024, arXiv 2403.13497.",
+        "AURORA-LEO §§7–9 define a separate bottleneck and outage scenario."
+      ],
+      "dataset": {
+        "title": "Laniewski et al. · Starlink on the Road",
+        "url": "https://arxiv.org/abs/2403.13497",
+        "use": "Conventional path observations",
+        "version": "TMA 2024 data, revision 6be9959c3e3ae9ee43483e8e4775fe3402771f9b",
+        "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "conditions": "January–March 2024. Retain all 1,190 IPv4 ping windows of 250 probes across 14 dates.",
+        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The source README count includes the CSV header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "Counts describe data rows excluding headers. Daily means characterize sampled windows only."
+      },
+      "sources": [
+        {
+          "name": "ping.csv",
+          "url": "https://github.com/sys-uos/Starlink-on-the-Road/blob/6be9959c3e3ae9ee43483e8e4775fe3402771f9b/data/ping.csv",
+          "sha256": "caceb4f16e9f11a837cedbb152e32c8cc1387561ea767f432e4c976431990bb5"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "training",
+          "label": "Initial calibration",
+          "unit": "dates",
+          "integer": true,
+          "min": 3,
+          "max": 6,
+          "default": 4,
+          "note": "Whole sampled dates, earliest first."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "options": {
+            "frozen": "Frozen calibration mean",
+            "previous": "Previous observed date"
+          },
+          "default": "frozen",
+          "note": "Use the same split for both methods."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Fixed early mean",
+          "inputs": {},
+          "expected": {
+            "count": 10,
+            "bias": 1.04382784464909,
+            "mae": 2.6494160794652855,
+            "rmse": 3.329438366381484
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the mean of the first four daily means. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        },
+        {
+          "name": "Rolling one-step check",
+          "inputs": {
+            "method": "previous"
+          },
+          "expected": {
+            "count": 10,
+            "bias": 0.3672143722943723,
+            "mae": 3.6104577083017304,
+            "rmse": 4.733197984871129
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the previous sampled mean. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare chronological forecasts of mean ping round-trip time against the same later Starlink observations.",
+        "apparatus": "The browser reads daily sums, counts and extrema from the pinned campaign. A chronological split prevents using future values for each prediction.",
+        "vary": [
+          "method",
+          "training"
+        ],
+        "control": "Fix the measurement, endpoint and number of calibration dates for each pair of runs.",
+        "steps": [
+          "Record the frozen mean’s signed errors on the later dates. Inspect the number and range of windows per date.",
+          "Change only the forecast to the previous observed date, run again and compare MAE on the identical test dates.",
+          "Change calibration length and repeat both forecasts. Inspect the effect of gaps and unusually variable days."
+        ],
+        "analysis": "A positive bias indicates overprediction. MAE measures typical absolute misses and RMSE emphasizes large misses. Lower MAE identifies the better sample forecast only at a fixed split.",
+        "rule": "Use the sign of mean forecast minus daily observation. Compare the two MAEs from runs with matching calibration length.",
+        "reference": "The previous-date MAE of 3.61 ms exceeds the frozen mean’s 2.65 ms. Persistence performs worse for latency.",
+        "basis": "L3 applies to prediction of mean ping round-trip time on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
+        "next": "Replicate on a separate campaign and record synchronized path conditions."
+      },
+      "sourceSha256": "e84f8413b7dfc2d25ce407bd42fc40885687cafa129f2bbb29c6e1374224b8c7"
+    },
+    {
+      "id": "leo-loss",
+      "labId": "aurora-leo",
+      "title": "Mobile Starlink packet loss",
+      "url": "experiments/leo-loss/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "core/path-forecast.js",
+        "data/road.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Under development",
+      "validation": "Unverified",
+      "verification": null,
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "percentage points"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "percentage points"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "percentage points"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Single-path temporal benchmark",
+      "question": "Can the last sampled date predict ping packet loss more accurately than an early-campaign average?",
+      "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for ping packet loss.",
+      "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
+      "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
+      "equations": [
+        "Each window reports loss as a percentage of 250 probes. Equal probe counts make an unweighted window mean equivalent to pooling packet counts. Errors are percentage-point differences.",
+        "Daily value = sum of retained window values / window count. The frozen forecast averages the first k daily values. The rolling forecast uses the previous observed daily value, including earlier test dates only after observation.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The sample represents a mobile Starlink campaign in and around Osnabrück, Germany. The measurements use one IPv4 endpoint. Sampled dates have unequal driving conditions, gaps and test durations.",
+        "The two rules predict the same target dates at fixed k. Changing k changes both the training and test dates. Inspecting multiple splits is sensitivity analysis, not a new independent test."
+      ],
+      "uncertainty": "Observed minima and maxima describe within-date variation. Instrument accuracy and independent replicate days are unavailable. Serial dependence, missing dates and unequal window counts preclude a confidence claim.",
+      "limitations": "High loss is retained. A ping-loss percentage is neither a documented service interruption nor a branch failure probability. There are no synchronized multi-link, gateway or recovery measurements.",
+      "references": [
+        "D. Laniewski, E. Lanfer, S. Beginn, J. Dunker, M. Dückers and N. Aschenbruck. Starlink on the Road, TMA 2024, arXiv 2403.13497.",
+        "AURORA-LEO §§7–9 define a separate bottleneck and outage scenario."
+      ],
+      "dataset": {
+        "title": "Laniewski et al. · Starlink on the Road",
+        "url": "https://arxiv.org/abs/2403.13497",
+        "use": "Conventional path observations",
+        "version": "TMA 2024 data, revision 6be9959c3e3ae9ee43483e8e4775fe3402771f9b",
+        "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "conditions": "January–March 2024. Retain all 1,190 IPv4 ping windows of 250 probes across 14 dates.",
+        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The source README count includes the CSV header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "Counts describe data rows excluding headers. Daily means characterize sampled windows only."
+      },
+      "sources": [
+        {
+          "name": "ping.csv",
+          "url": "https://github.com/sys-uos/Starlink-on-the-Road/blob/6be9959c3e3ae9ee43483e8e4775fe3402771f9b/data/ping.csv",
+          "sha256": "caceb4f16e9f11a837cedbb152e32c8cc1387561ea767f432e4c976431990bb5"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "training",
+          "label": "Initial calibration",
+          "unit": "dates",
+          "integer": true,
+          "min": 3,
+          "max": 6,
+          "default": 4,
+          "note": "Whole sampled dates, earliest first."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "options": {
+            "frozen": "Frozen calibration mean",
+            "previous": "Previous observed date"
+          },
+          "default": "frozen",
+          "note": "Use the same split for both methods."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Fixed early mean",
+          "inputs": {},
+          "expected": {
+            "count": 10,
+            "bias": -1.58165387428707,
+            "mae": 1.8339817382160313,
+            "rmse": 2.545405429541199
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the mean of the first four daily means. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        },
+        {
+          "name": "Rolling one-step check",
+          "inputs": {
+            "method": "previous"
+          },
+          "expected": {
+            "count": 10,
+            "bias": -0.10067532467532468,
+            "mae": 1.6785395780689898,
+            "rmse": 2.0971880549458297
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the previous sampled mean. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare chronological forecasts of ping packet loss against the same later Starlink observations.",
+        "apparatus": "The browser reads daily sums, counts and extrema from the pinned campaign. A chronological split prevents using future values for each prediction.",
+        "vary": [
+          "method",
+          "training"
+        ],
+        "control": "Fix the measurement, endpoint and number of calibration dates for each pair of runs.",
+        "steps": [
+          "Record the frozen mean’s signed errors on the later dates. Inspect the number and range of windows per date.",
+          "Change only the forecast to the previous observed date, run again and compare MAE on the identical test dates.",
+          "Change calibration length and repeat both forecasts. Inspect the effect of gaps and unusually variable days."
+        ],
+        "analysis": "A positive bias indicates overprediction. MAE measures typical absolute misses and RMSE emphasizes large misses. Lower MAE identifies the better sample forecast only at a fixed split.",
+        "rule": "Use the sign of mean forecast minus daily observation. Compare the two MAEs from runs with matching calibration length.",
+        "reference": "The previous-date MAE is 1.68 percentage points versus 1.83 for the frozen mean. Persistence gives the smaller sample error. A window with 98% loss remains in the observations.",
+        "basis": "L3 applies to prediction of ping packet loss on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
+        "next": "Replicate on a separate campaign and record synchronized path conditions."
+      },
+      "sourceSha256": "450c1bffccbcdcca37cdef02a63f2220d4f647a3b94ea8cc8f0fed55c2a276f6"
+    },
+    {
+      "id": "leo-download",
+      "labId": "aurora-leo",
+      "title": "Mobile Starlink UDP download",
+      "url": "experiments/leo-download/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "core/path-forecast.js",
+        "data/road.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Under development",
+      "validation": "Unverified",
+      "verification": null,
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "Mbps"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "Mbps"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "Mbps"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Single-path temporal benchmark",
+      "question": "Can the last sampled date predict reported UDP download rate more accurately than an early-campaign average?",
+      "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for reported UDP download rate.",
+      "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
+      "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
+      "equations": [
+        "Use the recorded iperf3 download_mbps field for one-second UDP windows with source priority flag 0. No conversion from raw bit counts is needed.",
+        "Daily value = sum of retained window values / window count. The frozen forecast averages the first k daily values. The rolling forecast uses the previous observed daily value, including earlier test dates only after observation.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The sample represents a mobile Starlink campaign in and around Osnabrück, Germany. The measurements use one IPv4 endpoint. Sampled dates have unequal driving conditions, gaps and test durations.",
+        "The two rules predict the same target dates at fixed k. Changing k changes both the training and test dates. Inspecting multiple splits is sensitivity analysis, not a new independent test."
+      ],
+      "uncertainty": "Observed minima and maxima describe within-date variation. Instrument accuracy and independent replicate days are unavailable. Serial dependence, missing dates and unequal window counts preclude a confidence claim.",
+      "limitations": "Reported UDP test throughput depends on offered load and the end-to-end path. It cannot identify link capacity or application goodput. There are no synchronized multi-link, gateway or recovery measurements.",
+      "references": [
+        "D. Laniewski, E. Lanfer, S. Beginn, J. Dunker, M. Dückers and N. Aschenbruck. Starlink on the Road, TMA 2024, arXiv 2403.13497.",
+        "AURORA-LEO §§7–9 define a separate bottleneck and outage scenario."
+      ],
+      "dataset": {
+        "title": "Laniewski et al. · Starlink on the Road",
+        "url": "https://arxiv.org/abs/2403.13497",
+        "use": "Conventional path observations",
+        "version": "TMA 2024 data, revision 6be9959c3e3ae9ee43483e8e4775fe3402771f9b",
+        "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "conditions": "January–March 2024. Retain 11,754 one-second iperf3 download measurements across 12 dates.",
+        "transformation": "Of 17,478 data rows exclude, in order, 5,640 other-priority rows, seven durations other than one second and 77 missing download values. Retain 75 zeros. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "Counts describe data rows excluding headers. Daily means characterize sampled windows only."
+      },
+      "sources": [
+        {
+          "name": "iperf.csv",
+          "url": "https://github.com/sys-uos/Starlink-on-the-Road/blob/6be9959c3e3ae9ee43483e8e4775fe3402771f9b/data/iperf.csv",
+          "sha256": "0906c0dfcc3bc30fec0b9db05a1951404ce9c7cfbabb3a8f4108546e47026633"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "training",
+          "label": "Initial calibration",
+          "unit": "dates",
+          "integer": true,
+          "min": 3,
+          "max": 6,
+          "default": 4,
+          "note": "Whole sampled dates, earliest first."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "options": {
+            "frozen": "Frozen calibration mean",
+            "previous": "Previous observed date"
+          },
+          "default": "frozen",
+          "note": "Use the same split for both methods."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Fixed early mean",
+          "inputs": {},
+          "expected": {
+            "count": 8,
+            "bias": 52.79587103258594,
+            "mae": 52.79587103258594,
+            "rmse": 67.44564618147491
+          },
+          "source": "Source iperf.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the mean of the first four daily means. Average the signed, absolute and squared differences over the final 8 dates. Take the square root for RMSE."
+        },
+        {
+          "name": "Rolling one-step check",
+          "inputs": {
+            "method": "previous"
+          },
+          "expected": {
+            "count": 8,
+            "bias": 2.085057622289529,
+            "mae": 52.16670730573986,
+            "rmse": 62.552892360562716
+          },
+          "source": "Source iperf.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the previous sampled mean. Average the signed, absolute and squared differences over the final 8 dates. Take the square root for RMSE."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare chronological forecasts of reported UDP download rate against the same later Starlink observations.",
+        "apparatus": "The browser reads daily sums, counts and extrema from the pinned campaign. A chronological split prevents using future values for each prediction.",
+        "vary": [
+          "method",
+          "training"
+        ],
+        "control": "Fix the measurement, endpoint and number of calibration dates for each pair of runs.",
+        "steps": [
+          "Record the frozen mean’s signed errors on the later dates. Inspect the number and range of windows per date.",
+          "Change only the forecast to the previous observed date, run again and compare MAE on the identical test dates.",
+          "Change calibration length and repeat both forecasts. Inspect the effect of gaps and unusually variable days."
+        ],
+        "analysis": "A positive bias indicates overprediction. MAE measures typical absolute misses and RMSE emphasizes large misses. Lower MAE identifies the better sample forecast only at a fixed split.",
+        "rule": "Use the sign of mean forecast minus daily observation. Compare the two MAEs from runs with matching calibration length.",
+        "reference": "The previous-date MAE of 52.17 Mbps is slightly below 52.80 Mbps for the frozen mean. Large misses and just eight target dates make any general advantage inconclusive.",
+        "basis": "L3 applies to prediction of reported UDP download rate on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
+        "next": "Replicate on a separate campaign and record synchronized path conditions."
+      },
+      "sourceSha256": "aceac8c0ce9863cf269c1283964b3bf9fa300f485a46dd79ba25206d84a37a7d"
     }
   ]
 }

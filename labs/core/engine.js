@@ -54,7 +54,7 @@ export function calculate(study, model, values) {
     if (
       !result.conclusion ||
       residuals?.rows.length !== chart.rows.length ||
-      residuals.unit !== chart.unit ||
+      residuals.unit !== (chart.unit === "%" ? "percentage points" : chart.unit) ||
       metrics.count !== chart.rows.length ||
       chart.rows.some(([x, predicted, observed], i) => {
         const row = residuals.rows[i];

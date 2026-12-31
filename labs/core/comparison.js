@@ -31,13 +31,13 @@ export function compare(points, axis, quantity, unit) {
   const residuals = {
     title: "Predicted minus observed",
     columns: [axis, "Residual"],
-    unit,
+    unit: unit === "%" ? "percentage points" : unit,
     rows: errors,
   };
   const tables = [
     {
       title: "Matched observations and signed errors",
-      columns: [axis, `Predicted (${unit})`, `Observed (${unit})`, `Residual (${unit})`],
+      columns: [axis, `Predicted (${unit})`, `Observed (${unit})`, `Residual (${residuals.unit})`],
       rows: pairs,
     },
   ];
