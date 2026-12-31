@@ -184,3 +184,11 @@ The input format remains dharangutti-labs/1. JSON and CSV results add the protoc
 [Node regression tests](../tests/labs.test.js) cover all five decision rules and exact boundary cases. [Browser checks](../tests/labs/site.spec.js) exercise the expanded protocol with keyboard input, mobile widths, axe, failed controls, history, untrusted imports and offline replay. A comparison against the 1.1.0 checkout across 17 existing cases found identical values for 168 original metrics, all original chart and table data and the original interpretation text. The six added cases bring the benchmark record to 23 cases with 108 independently calculated targets.
 
 For the next revision, prioritize matched measurements on each roadmap and a documented external replay report with the exact study, input, source revision and discrepancies. If a Lab gains multiple standalone experiments, give each its own stable experiment ID while retaining the Lab slug and paper link.
+
+## Phase II feasibility and decision record
+
+### Ocean Energy
+
+The parent study assumes a stationary open-flow rotor, idealized capture, conversion efficiency and a prescribed trip schedule. Its L2 controller still lacks matched electrical and restart measurements. The [UNH-RVAT reduced data](https://github.com/UNH-CORE/RVAT-Re-dep/tree/bd4d31b80b1e18671aeda37a9a1297efee487e66) provide repeated tests on one cross-flow rotor with matching tip speed ratio (TSR) schedules. The [UNH RM2 experiment](https://github.com/UNH-CORE/RM2-tow-tank) is a credible second CC BY 4.0 series, but switching rotor designs would confound speed and geometry. Keep it out of this test.
+
+Before scoring, fix the existing nominal 1.0 m/s curve as calibration and both adjacent ±20% operating conditions as held-out tests. Compare all 31 scheduled TSR points per curve, with no fitting to the test runs. Use the constant 0.4 from the original Lab as the alternative. The comparable observable is the mean dimensionless shaft coefficient. Show equivalent power on the same nominal kinetic-flux basis only. Mean coefficient multiplied by nominal flux cannot recover the original mean of instantaneous shaft power. Do not infer electrical output, a restart trajectory, moving-collector performance or energy multiplication.
