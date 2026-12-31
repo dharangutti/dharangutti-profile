@@ -291,7 +291,13 @@ details li::marker { color: var(--accent); }
 .research-counts strong { font-size: 1.8rem; color: var(--ink); line-height: 1.2; letter-spacing: -.035em; }
 .research-counts a:is(:hover, :focus-visible),
 .research-counts a:is(:hover, :focus-visible) strong { color: var(--blue); }
-.analytics-link {
+.research-links { display: flex; }
+.research-link + .research-link {
+  border-left: 1px solid #cbdff4;
+  margin-left: 1.5rem;
+  padding-left: 1.5rem;
+}
+.research-link {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -300,10 +306,10 @@ details li::marker { color: var(--accent); }
   font-weight: 650;
   line-height: 1.4;
 }
-.analytics-link small { display: block; font-weight: 450; color: var(--muted); font-size: .85rem; }
-.analytics-link .icon:first-child { height: 1.75rem; width: 1.75rem; }
-.analytics-link:hover { text-decoration: none; }
-.analytics-link:hover .icon:last-child { transform: translateX(.15rem); }
+.research-link small { display: block; font-weight: 450; color: var(--muted); font-size: .85rem; }
+.research-link .icon:first-child { height: 1.75rem; width: 1.75rem; }
+.research-link:hover { text-decoration: none; }
+.research-link:hover .icon:last-child { transform: translateX(.15rem); }
 .paper-load-status { margin-block: 1.5rem; }
 .paper {
   display: grid;
@@ -325,6 +331,9 @@ details li::marker { color: var(--accent); }
   font-size: .88rem;
   font-weight: 600;
 }
+.paper details:not([open]) { display: inline-block; margin-right: 1.25rem; vertical-align: middle; }
+.paper .open-lab { margin-top: .45rem; vertical-align: middle; }
+.paper details:not([open]) summary { margin-top: .45rem; }
 .paper-download [aria-hidden] { font-size: 1.2em; }
 .document-downloads { display: grid; gap: .45rem; margin-top: .5rem; }
 .document-downloads .paper-action { margin: 0; justify-content: space-between; }
@@ -369,6 +378,10 @@ details li::marker { color: var(--accent); }
   .project-body { padding: 1.15rem 1rem .6rem; }
   .project-links a { font-size: .875rem; }
   .featured-note { padding: 1.6rem; }
+  .research-overview { display: block; }
+  .research-counts:not([hidden]) { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #cbdff4; }
+  .research-links { display: grid; grid-template-columns: 1fr 1fr; }
+  .research-link + .research-link { padding-left: 0; margin-left: 0; }
 }
 
 @media (max-width: 58rem) {
@@ -406,12 +419,11 @@ details li::marker { color: var(--accent); }
   .practice article + article { border-left: none; border-top: 1px solid #d2e1f3; }
   .section-heading { align-items: start; flex-direction: column; gap: .15rem; margin-bottom: .95rem; }
   .research-section .section-heading { margin-bottom: .4rem; }
-  .research-overview { display: block; padding: 1rem .75rem; }
-  .research-counts:not([hidden]) { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #cbdff4; }
+  .research-overview { padding: 1rem .75rem; }
   .research-counts a { font-size: .8rem; text-align: center; }
   .research-counts strong { font-size: 1.5rem; }
-  .analytics-link { gap: .65rem; }
-  .analytics-link small { font-size: .8rem; }
+  .research-link { gap: .65rem; }
+  .research-link small { font-size: .8rem; }
   .writing-layout { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .featured-note, .contact-band { padding: 1.4rem; }
   .resource-list article + article { margin-top: 1rem; padding-top: .75rem; }
@@ -431,9 +443,21 @@ details li::marker { color: var(--accent); }
   .project-links { justify-content: space-between; gap: 0 .75rem; }
 }
 
+@media (max-width: 40rem) {
+  .research-links { grid-template-columns: 1fr; }
+  .research-link { justify-content: start; padding-inline: .5rem; }
+  .research-link .icon:last-child { margin-left: auto; }
+  .research-link + .research-link {
+    border-left: 0;
+    border-top: 1px solid #cbdff4;
+    margin-top: .75rem;
+    padding: .75rem .5rem 0;
+  }
+}
+
 @media (max-width: 23rem) {
   .page-shell { width: calc(100% - 2rem); }
-  .analytics-link .icon:first-child { display: none; }
+  .research-link .icon:first-child { display: none; }
   .hero-actions .button { padding-inline: .65rem; gap: .4rem; }
   .project-links a { font-size: .86rem; gap: .15rem; }
   .profile { margin-right: 5.5rem; }

@@ -56,11 +56,7 @@ test("registry covers every library record, release DOI, edition and local PDF",
     );
     assert.ok(registry.maturity[s.maturity] && s.availability && s.validation);
     const tag = '{% include lab-link.html id="' + s.id + '" %}';
-    // Only the five existing publication cards embed a reciprocal Lab button.
-    const existingLink = ["aurora-leo", "flux-logic", "camel", "ocean-energy", "manta"].includes(
-      s.id,
-    );
-    assert.equal(item.textContent.includes(tag), existingLink);
+    assert.equal(item.textContent.includes(tag), Boolean(s.url && s.availability === "Operational"));
     if (s.url) assert.ok(read("labs/" + s.url + "index.html").includes("study: " + s.id));
     if (s.availability === "Operational") {
       assert.ok(s.url);

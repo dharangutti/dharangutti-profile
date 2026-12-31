@@ -148,6 +148,28 @@
   text-underline-offset: 0.2em;
 }
 
+/* Shared experiment links on Home, White Papers and the Labs catalogue. */
+main a.open-lab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .45rem .9rem;
+  border: 1px solid #b9d6f3;
+  border-radius: .55rem;
+  background: #eaf4ff;
+  color: #0756a6;
+  font-weight: 650;
+  text-decoration: none;
+}
+main a.open-lab:is(:hover, :focus-visible) {
+  background: #d9ecff;
+  border-color: #7eadde;
+  color: #064887;
+  text-decoration: none;
+}
+
 /* PDF availability is shared by the library and the homepage highlights. */
 .pdf-status:not([hidden]) {
   display: flex;
