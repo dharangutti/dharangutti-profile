@@ -184,3 +184,55 @@ The input format remains dharangutti-labs/1. JSON and CSV results add the protoc
 [Node regression tests](../tests/labs.test.js) cover all five decision rules and exact boundary cases. [Browser checks](../tests/labs/site.spec.js) exercise the expanded protocol with keyboard input, mobile widths, axe, failed controls, history, untrusted imports and offline replay. A comparison against the 1.1.0 checkout across 17 existing cases found identical values for 168 original metrics, all original chart and table data and the original interpretation text. The six added cases bring the benchmark record to 23 cases with 108 independently calculated targets.
 
 For the next revision, prioritize matched measurements on each roadmap and a documented external replay report with the exact study, input, source revision and discrepancies. If a Lab gains multiple standalone experiments, give each its own stable experiment ID while retaining the Lab slug and paper link.
+
+## Phase II feasibility and decision record
+
+### Ocean Energy
+
+The parent study assumes a stationary open-flow rotor, idealized capture, conversion efficiency and a prescribed trip schedule. Its L2 controller still lacks matched electrical and restart measurements. The [UNH-RVAT reduced data](https://github.com/UNH-CORE/RVAT-Re-dep/tree/bd4d31b80b1e18671aeda37a9a1297efee487e66) provide repeated tests on one cross-flow rotor with matching tip speed ratio (TSR) schedules. The [UNH RM2 experiment](https://github.com/UNH-CORE/RM2-tow-tank) is a credible second CC BY 4.0 series, but switching rotor designs would confound speed and geometry. Keep it out of this test.
+
+Before scoring, fix the existing nominal 1.0 m/s curve as calibration and both adjacent ±20% operating conditions as held-out tests. Compare all 31 scheduled TSR points per curve, with no fitting to the test runs. Use the constant 0.4 from the original Lab as the alternative. The comparable observable is the mean dimensionless shaft coefficient. Show equivalent power on the same nominal kinetic-flux basis only. Mean coefficient multiplied by nominal flux cannot recover the original mean of instantaneous shaft power. Do not infer electrical output, a restart trajectory, moving-collector performance or energy multiplication.
+
+### AURORA-LEO
+
+[LENS](https://github.com/clarkzjw/LENS) documents IRTT and ping latency with important sentinel conventions. Its example rows and multi-part monthly Zenodo archives are unsuitable as a small, independently pinned series here. The [UK measurements](https://github.com/GuangLun2000/Starlink-UK-Datasets) require a separate access request. [Laniewski et al., TMA 2024](https://github.com/sys-uos/Starlink-on-the-Road/tree/6be9959c3e3ae9ee43483e8e4775fe3402771f9b) provide compact CC BY-SA 4.0 mobile Starlink measurements from the same IPv4 endpoint. Use that campaign only.
+
+Before scoring, separate three observables with fixed units and distinct experiment identities. Average the reported ping RTT means and loss percentages by recorded date, keeping all 250-probe windows and giving windows equal weight. For UDP download use the more frequent priority flag (0), one-second windows and reported download Mbps only. Exclude blanks, never observed zeros. Freeze the first four observed dates as the default calibration window. Compare its mean with the previous observed date as a rolling, one-step forecast. Score each later date once regardless of session length. Vary the calibration boundary only as a sensitivity test.
+
+These are end-to-end path benchmarks. A day is a sampled date, with no continuous coverage implied. The campaign does not supply synchronized alternative links, gateway service, queue states or interruption recovery traces. It cannot identify AURORA-LEO selection gains, outage probabilities or terminal power. The source's separate dish power table cannot establish the proposed multi-link energy boundary.
+
+### CAMEL
+
+The integrated paper’s Table 5 assumes matched useful work. The chip paper §§5–6 treats current delivery and conversion as distinct measurements. Google PowerData 2019 reports electrical domains. The integrated paper’s Google fleet PUE and Uptime survey references provide aggregate context. None pairs metered IT and facility energy with equivalent completed work on the proposed architecture. The [Facebook PUE application](https://github.com/facebookarchive/puewue-backend) provides software and test fixtures, insufficient for a temperature and cooling trial. A time-resolved cooling model needs synchronized power, weather, temperatures, control actions and service records. Calibrating conductor losses needs measured current and four-terminal voltage drop at known resistance and temperature.
+
+[Del Zotto et al. v1](https://doi.org/10.5281/zenodo.5763484) supply conventional solid oxide fuel cell (SOFC) polarization curves at controlled gas flow and temperature. The Zenodo landing page refused automated retrieval. The [public mirror](https://github.com/yunhyuk-mun/sofc-stack-test-analytics/tree/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484) includes archived metadata naming the CC BY 4.0 license, original filenames and checksums. The workbook matches the archived digest. Use only the original DATA 2 workbook, excluding the mirror's simulations. The published campaign describes a stability trial, but the available voltage sweeps are not a time series of load response.
+
+Before scoring, restrict the three standard-fuel curves to their common 0–2.2 A grid. Predict corrected cell voltage at odd tenths of an ampere from even tenths, comparing a local line with the chord across both endpoints. All estimates are predictions. Only the workbook provides observations. This tests reconstruction of measured polarization within each sweep. The voltage slope combines losses and cannot identify a cable resistance, net fuel efficiency, performance of the reactive mesh or a facility saving. No time-dependent CAMEL model is justified.
+
+## Phase II scientific change log
+
+The inventory and DSEP v1.0 report above describe the preceding five-experiment release. This revision adds five separate v1.0.0 models and protocols to the three eligible Labs. All five parent experiments retain their URLs, model v1.2.0, configuration contracts, numeric methods, benchmarks and maturity. No paper, Lab as a whole or proposed architecture acquires L3. The other eight publication assessments remain unchanged.
+
+| Priority | Lab and original scope | New L3 comparison | Finding and next study |
+| --- | --- | --- | --- |
+| 1 | Ocean Energy · L2 restart simulation | [Rotor performance across tow speeds](experiments/rvat-transfer/) | Same rotor and matched TSR yield the strongest transfer comparison. Average coefficient error is positive at 0.8 m/s and negative at 1.2 m/s. Replicate on another rig with synchronized electrical measurements. |
+| 2 | AURORA-LEO · L2 allocation and queue | [Latency](experiments/leo-rtt/), [loss](experiments/leo-loss/) and [UDP download](experiments/leo-download/) | Previous-date prediction is worse for latency. The other two improvements are small. Test on independent dates and multiple synchronized terminals before studying routing. |
+| 3 | CAMEL · L1 energy accounting | [Conventional SOFC voltage](experiments/sofc-voltage/) | Local estimates are closer within each sweep but use ten more calibration readings. Repeat on separate cells before testing conversion efficiency. Facility comparisons require measured service equivalence. |
+| 4 | MANTA · L1 mass and energy | No eligible comparator in the reviewed evidence | Measure simultaneous inlet and product assays, pressure, flow and pump energy. Prices and ambient concentration alone cannot test net recovery. |
+| 5 | Flux Logic · L2 abstract logic | No eligible comparator in the reviewed evidence | Calibrate F on a real gate and record repeated input-to-output transitions and errors. Boolean identities and core-loss curves cannot substitute for those measurements. |
+
+### Protocol, evidence and audit
+
+The single registry stores additional presentations in comparisons. Each points to a parent study through labId. Its own id selects the page, model, benchmark fixtures and imports. Jekyll uses the parent’s paper and Lab overview. The navigation lists operational siblings by level without assuming a fixed number or promoting a parent. A future independent reproduction or physical experiment needs its own record, dated external evidence and review of methods, boundaries and discrepancies.
+
+The new models use published measurements or explicitly derived aggregates. The original source links, revisions, checksums, selection rules, assumptions and rights are in each study. UNH-RVAT and the Del Zotto dataset are CC BY 4.0. The adapted Starlink daily data retain CC BY-SA 4.0. Source data terms apply separately from the site code and paper terms. Author attribution is retained in the extracts. Runtime calculations use bundled data without an external request.
+
+The downloadable package includes the permitted extract, scoring code, source manifest inside study.json, original configuration, expected outputs and dated record. Run the same offline replay command described above. Do not compare MAE across units or change the test subset when ranking predictors. A held-out subset of one campaign is internal evidence. An independent group must document a reproduction before L4. L5 requires a physical experiment on the specified system.
+
+Node tests pin the reviewed extracts, execute every supported option and check prediction signs, units, arithmetic, split boundaries, imports and source integrity. To audit from upstream originals, save each file linked under Source files using the registry name. For the test plans save the three identically named upstream Perf CSVs under their Plan names. Use Python 3 with openpyxl and Node 24 from the repository root.
+
+```sh
+python3 tests/labs/check-phase2.py /path/to/originals
+```
+
+This optional offline check verifies SHA-256 for each file, reconstructs all selected columns and aggregates, checks the original workbook against the mirrored Zenodo metadata and independently evaluates the twelve new benchmark cases in decimal arithmetic. It has no website or CI runtime dependency.

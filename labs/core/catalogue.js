@@ -21,7 +21,7 @@ function filter() {
   feedback.hidden = !query.value && !discipline.value;
   feedback.querySelector("span").textContent =
     models + assessments
-      ? `${models} experiment${models === 1 ? "" : "s"} · ${assessments} further assessment${assessments === 1 ? "" : "s"}`
+      ? `${models} Lab${models === 1 ? "" : "s"} · ${assessments} further assessment${assessments === 1 ? "" : "s"}`
       : "No matching experiments or assessments.";
 }
 form.hidden = false;

@@ -66,6 +66,10 @@ export function plot(chart) {
     return before && index ? [before, row] : [row];
   });
   const values = points.flatMap((row) => row.slice(1));
+  if (chart.uncertainty)
+    chart.uncertainty.forEach((u, i) => {
+      if (u !== null) values.push(rows[i][2] - u, rows[i][2] + u);
+    });
   const min = Math.min(0, ...values),
     max = Math.max(0, ...values);
   const y = (n) => 198 - (179 * (n - min)) / (max - min || 1);
@@ -106,13 +110,48 @@ export function plot(chart) {
       }),
     );
   });
+  if (columns[2] === "Observed" || columns[1] === "Residual") {
+    const field = columns.length - 1;
+    for (const row of rows)
+      graphic.append(
+        svg("circle", {
+          cx: x(row[0]),
+          cy: y(row[field]),
+          r: 3,
+          fill: field === 2 ? "#a04e05" : "#1263bc",
+        }),
+      );
+  }
+  if (chart.uncertainty) {
+    const key = element("span", "Observed ± expanded uncertainty");
+    key.style.color = "#654287";
+    legend.append(key);
+    chart.uncertainty.forEach((u, i) => {
+      if (u === null) return;
+      const [at, , value] = rows[i];
+      const center = x(at),
+        top = y(value + u),
+        bottom = y(value - u);
+      graphic.append(
+        svg("path", {
+          d: `M${center},${top} V${bottom} M${center - 3},${top} h6 M${center - 3},${bottom} h6`,
+          stroke: "#654287",
+          fill: "none",
+          "stroke-width": 1.4,
+        }),
+      );
+    });
+  }
   const details = element("details");
   details.append(
     element("summary", "Sweep data · " + rows.length + " cases"),
     table({
       title,
-      rows,
-      columns: columns.map((c, i) => (i ? c + " (" + unit + ")" : c)),
+      rows: chart.uncertainty ? rows.map((r, i) => [...r, chart.uncertainty[i]]) : rows,
+      columns: [
+        ...columns.map((c, i) => (i ? c + " (" + unit + ")" : c)),
+        ...(chart.uncertainty ? ["Observed ± (" + unit + ")"] : []),
+      ],
     }),
   );
   figure.append(caption, legend, graphic, details);

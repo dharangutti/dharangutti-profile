@@ -42,7 +42,7 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "The selected link set drives an L2 finite queue under prescribed interruptions. Orbital coverage, interference, handover and real congestion need geometry, synchronized traffic and measured terminal characteristics.",
+      "assessment": "The selected link set drives an L2 finite queue under prescribed interruptions. Orbital coverage, interference, handover and real congestion need geometry, synchronized traffic and measured terminal characteristics. Separate Starlink benchmarks compare latency, loss and UDP forecasts with later measurement dates.",
       "maturity": "L2",
       "validation": "Benchmark verified",
       "availability": "Operational",
@@ -312,7 +312,7 @@
         "conditions": "End-to-end Starlink ping and IRTT measurements capture path conditions.",
         "limits": "Path delay and loss do not identify the four simultaneous link capacities, gateway scheduling or joint terminal outages. No matched payload and power series is available here."
       },
-      "sourceSha256": "a553a97aa3976b82a643378a9fee8283bb48c58b273aa6775ce67d85c2437830",
+      "sourceSha256": "c36fc1554edf92c283448f6d2b1e07f09e6300034fe141a3486f8e98ab58a8bb",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -546,7 +546,7 @@
         "conditions": "Voltage and current waveforms under different excitations characterize material response and core loss.",
         "limits": "There is no calibrated mapping from these measurements to abstract F, regenerated bits or full adder errors. Boolean truth tables are mathematical references."
       },
-      "sourceSha256": "6d40eda34b05cad22874ee793b9ca1460d05d5e882387a25ca2966532ab010a5",
+      "sourceSha256": "01bfcd3d884b6e1039a85b11fc644ce004a1f8dce25f0feb8970c47da2c8c8f2",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -599,7 +599,7 @@
         "Comparative analysis",
         "Architecture visualization"
       ],
-      "assessment": "Both documents support electrical and facility accounting. Establishing mesh chemistry or adaptive cooling benefits needs matched workloads, metered auxiliaries, equal thermal states and controlled prototype comparisons. Keep the steady-state balance at L1 until time-resolved thermal loads and response laws are available.",
+      "assessment": "Both documents support electrical and facility accounting. Establishing mesh chemistry or adaptive cooling benefits needs matched workloads, metered auxiliaries, equal thermal states and controlled prototype comparisons. Keep the steady-state balance at L1 until time-resolved thermal loads and response laws are available. A separate SOFC comparison tests voltage predictions on withheld currents. It does not test the mesh or PUE.",
       "maturity": "L1",
       "validation": "Benchmark verified",
       "availability": "Operational",
@@ -859,7 +859,7 @@
         "conditions": "Power utilization traces for 57 data-center power domains, including two on a medium-voltage design.",
         "limits": "Domain power alone cannot establish matched useful work, whole-facility PUE, metered cooling and equal thermal conditions for the two architectures."
       },
-      "sourceSha256": "fdb43759deacbaaf8f440a242c0051508c26389acece99eef3f37223426af2f4",
+      "sourceSha256": "91af9f6276d67f7815f5e1ac910939b1187199e59d70721e4970881467d2d6f9",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -916,7 +916,7 @@
         "Public dataset analysis",
         "Architecture visualization"
       ],
-      "assessment": "The L2 simulation tracks a stationary rotor through shutdown and restart. A different rotor tests only the assumed shaft coefficient. Comparable controller and electrical records are missing. Tether trajectories, fatigue and survival need coupled models and water trials.",
+      "assessment": "The L2 simulation tracks a stationary rotor through shutdown and restart. A different rotor tests only the assumed shaft coefficient. Comparable controller and electrical records are missing. Tether trajectories, fatigue and survival need coupled models and water trials. A separate experiment compares shaft coefficient predictions at matched UNH-RVAT operating points.",
       "maturity": "L2",
       "validation": "Benchmark verified",
       "availability": "Operational",
@@ -1171,7 +1171,7 @@
         "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e",
         "comparison": "Only the active shaft coefficient is compared with measurements from a different rotor."
       },
-      "sourceSha256": "83d813c7d3e7a1a1517e54edf4247bf70a85095350630405613f65795fe05d8b",
+      "sourceSha256": "9b74083a9e6473950787a56650d4faedb3e26bab10d82a7b7f9bba7d8d219526",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1518,7 +1518,7 @@
         "conditions": "The Duba Red Sea composition table gives a local mean. The USGS 2025 battery-grade carbonate price is an annual estimate. Neither is a vessel measurement.",
         "limits": "There are no matched feed assays, measured product quality, pressure, flow and metered energy for this operating cycle. The mean and price cannot establish recovery or sales."
       },
-      "sourceSha256": "2c927fd0a1a04e1dc77eec009dacc514f8a34307a16158fc2c231ee2f98f961a",
+      "sourceSha256": "3ca44a12253be41cf2ee45ad87c63624390d706131f3d517829d83a7beefa0d9",
       "protocol": {
         "standard": "DSEP",
         "version": "1.0",
@@ -1745,6 +1745,929 @@
       "availability": "Specialist review required",
       "url": null,
       "modelVersion": null
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "rvat-transfer",
+      "labId": "ocean-energy",
+      "title": "Rotor performance across tow speeds",
+      "url": "experiments/rvat-transfer/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "data/unh-rvat.js",
+        "data/rvat-transfer.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Operational",
+      "validation": "Benchmark verified",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "3ae29fd104ed21e40276f485fd889671d4fe9a3a",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "ratio"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "ratio"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "ratio"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Held-out rotor comparison",
+      "question": "How well does a measured shaft coefficient curve transfer to another tow speed?",
+      "hypothesis": "At matched tip speed ratio, the 1.0 m/s curve predicts the same rotor’s mean coefficient more closely than the parent Lab’s constant 0.4 assumption, judged by MAE.",
+      "trace": "This comparison tests the parent rotor’s constant-coefficient simplification on UNH-RVAT. The proposed moving collector and its restart controller remain outside this test.",
+      "procedure": "Use the nominal 1.0 m/s performance series as a fixed lookup curve. Test it separately at 0.8 and 1.2 m/s, keeping the original run order in the source extract and plotting by increasing planned ratio.",
+      "equations": [
+        "Tip speed ratio = angular speed (rad/s) × radius (m) / tow speed (m/s). Cₚ is the dimensionless ratio of shaft power to kinetic flux. The published means use instantaneous torque and angular speed with tare correction.",
+        "At each scheduled ratio, predict the reference mean Cₚ or the fixed 0.4. Nominal equivalent power (W) = ½ × 1,000 kg/m³ × 1 m² × nominal speed³ × Cₚ. This rescaling does not recover time-averaged shaft watts.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The 1 m × 1 m cross-flow rotor and nominal TSR schedule are shared across series. Run i has planned ratio (31 − i)/10. Actual mean ratios differ slightly and are shown in the conditions table.",
+        "Only the 1.0 m/s series calibrates the lookup. No test observations are fitted. The constant alternative is an assumption from the parent model."
+      ],
+      "uncertainty": "Whiskers use exp_unc_cp for the test observations. Reference uncertainties are tabulated separately. Runs 27–30 have no expanded uncertainty and only zero or one complete revolution in each series. Keep their reported means. Missing bounds are undefined. Shared apparatus, speed-dependent Reynolds number and ratio mismatch preclude independent error bars on residuals.",
+      "limitations": "Changing tow speed can change the rotor response. A low error here cannot establish electrical yield, shutdown, restart, site economics or the proposed architecture’s energy multiplication.",
+      "references": [
+        "Bachant and Wosnik (2016), Energies 9, 73, DOI 10.3390/en9020073. UNH-RVAT reduced data, DOI 10.6084/m9.figshare.1286960.v5.",
+        "Ocean Energy paper §4.2 and Appendix A supply context for the stationary reference calculation. The tow test uses freshwater density."
+      ],
+      "dataset": {
+        "title": "Bachant & Wosnik · UNH-RVAT Reynolds number dependence experiment",
+        "use": "Same-rotor measurements",
+        "url": "https://github.com/UNH-CORE/RVAT-Re-dep/tree/bd4d31b80b1e18671aeda37a9a1297efee487e66",
+        "doi": "10.6084/m9.figshare.1286960.v5",
+        "version": "Reduced dataset v5 citation, Git revision bd4d31b80b1e18671aeda37a9a1297efee487e66",
+        "license": "CC BY 4.0. Selected columns and matched run plans, retaining the original attribution.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "conditions": "UNH, spring 2014. Freshwater tow tests on the same cross-flow rotor, 31 scheduled points per speed.",
+        "limits": "Power coefficients are derived measurements. No matched generator or restart telemetry is used.",
+        "transformation": "Select run, mean_tow_speed, mean_tsr, mean_cp and exp_unc_cp. Match by verified test-plan run number without fitting, interpolating or dropping rows. Convert missing uncertainty to null."
+      },
+      "sources": [
+        {
+          "name": "Perf-0.8.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-0.8.csv",
+          "sha256": "ec40a355077bf83f9636bad80b7c859e93dd4ca5e9bca1734ba1ba3477107af7"
+        },
+        {
+          "name": "Plan-0.8.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Config/Test%20plan/Perf-0.8.csv",
+          "sha256": "04d8660397f7dd6aec2b4cae268e2735584fe844b75e8bda2712a050acdb2f48"
+        },
+        {
+          "name": "Perf-1.0.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.0.csv",
+          "sha256": "bb4408720e2781e8522a995837695a5bbbc4baa88e2a7f811eb24448b065907e"
+        },
+        {
+          "name": "Plan-1.0.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Config/Test%20plan/Perf-1.0.csv",
+          "sha256": "0565b61654b960f8fc57bf0cca2a1bf05608474ada7d385087fb81f93309eb25"
+        },
+        {
+          "name": "Perf-1.2.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Data/Processed/Perf-1.2.csv",
+          "sha256": "9034cdf80dd8721ae2e16d29f0723ee3c64f3727f318c9ee9a125c854e1bd252"
+        },
+        {
+          "name": "Plan-1.2.csv",
+          "url": "https://github.com/UNH-CORE/RVAT-Re-dep/blob/bd4d31b80b1e18671aeda37a9a1297efee487e66/Config/Test%20plan/Perf-1.2.csv",
+          "sha256": "160254431a61dc92bc8030f88d1798b454a3bdf35c19ad04208595e8257843a6"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "speed",
+          "label": "Held-out nominal speed",
+          "options": {
+            "0.8": "0.8 m/s",
+            "1.2": "1.2 m/s"
+          },
+          "default": "0.8",
+          "note": "The 1.0 m/s reference cannot be scored against itself."
+        },
+        {
+          "key": "predictor",
+          "label": "Prediction method",
+          "options": {
+            "curve": "Calibrated TSR curve",
+            "constant": "Assumed constant 0.4"
+          },
+          "default": "curve",
+          "note": "Each prediction uses the same 31 target conditions."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Lower tow speed",
+          "inputs": {},
+          "source": "Pinned UNH-RVAT plans and processed files",
+          "derivation": "Pair all 31 run IDs. Independently sum the signed, absolute and squared coefficient differences in decimal arithmetic. Divide each sum by 31 and take the square root of the last quotient.",
+          "expected": {
+            "count": 31,
+            "bias": 0.00897694011130778,
+            "mae": 0.00897694011130778,
+            "rmse": 0.010275309630596864
+          }
+        },
+        {
+          "name": "Faster tow",
+          "inputs": {
+            "speed": "1.2"
+          },
+          "source": "Pinned UNH-RVAT plans and processed files",
+          "derivation": "Pair all 31 run IDs. Independently sum the signed, absolute and squared coefficient differences in decimal arithmetic. Divide each sum by 31 and take the square root of the last quotient.",
+          "expected": {
+            "count": 31,
+            "bias": -0.006506045547975303,
+            "mae": 0.006506045547975303,
+            "rmse": 0.007755113507523769
+          }
+        },
+        {
+          "name": "Fixed coefficient",
+          "inputs": {
+            "predictor": "constant"
+          },
+          "source": "Pinned UNH-RVAT plans and processed files",
+          "derivation": "Pair all 31 run IDs. Independently sum the signed, absolute and squared coefficient differences in decimal arithmetic. Divide each sum by 31 and take the square root of the last quotient.",
+          "expected": {
+            "count": 31,
+            "bias": 0.2820393119245176,
+            "mae": 0.2820393119245176,
+            "rmse": 0.2969257767288241
+          }
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare two shaft coefficient predictors on separate tow runs with the same rotor geometry.",
+        "apparatus": "A lookup table indexed by planned tip speed ratio (TSR) links three sets of runs in the same facility.",
+        "vary": [
+          "speed",
+          "predictor"
+        ],
+        "control": "Hold geometry and planned ratio fixed. Vary the series and predictor separately.",
+        "steps": [
+          "Read the errors for the slower test series. Check run 0 and the four missing uncertainties.",
+          "Switch to constant 0.4, execute and compare MAE. Restore the curve and repeat both methods at 1.2 m/s.",
+          "Inspect signed residuals and nominal equivalent power alongside the measured tow speeds."
+        ],
+        "analysis": "The residual sign indicates the direction of transfer error. The test can reveal a speed effect without isolating its cause.",
+        "rule": "The sign of mean predicted minus observed Cₚ indicates overprediction or underprediction. Compare MAE only within a fixed target series.",
+        "reference": "At 0.8 m/s the calibrated curve overpredicts on average. MAE is 0.00898 versus 0.28204 for the fixed assumption. At 1.2 m/s the curve underpredicts on average. Lower errors support the scoped hypothesis, with residual speed dependence.",
+        "basis": "L3 applies to transfer between measured runs of the same rotor with matching dimensionless outputs. There is no independent replication.",
+        "next": "Repeat the speed sweeps in another facility with torque and synchronized electrical telemetry."
+      },
+      "sourceSha256": "d2345319c5435afbcc2d102caf72f6f41e51453021dc2988290c2434598f6e9c"
+    },
+    {
+      "id": "leo-rtt",
+      "labId": "aurora-leo",
+      "title": "Mobile Starlink latency",
+      "url": "experiments/leo-rtt/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "core/path-forecast.js",
+        "data/road.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Operational",
+      "validation": "Benchmark verified",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "3ae29fd104ed21e40276f485fd889671d4fe9a3a",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "ms"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "ms"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "ms"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Single-path temporal benchmark",
+      "question": "Can the last sampled date predict mean ping round-trip time more accurately than an early-campaign average?",
+      "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for mean ping round-trip time.",
+      "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
+      "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
+      "equations": [
+        "Use ping_avg in milliseconds, the mean RTT of received replies in each window. Equal weight per window differs from pooling all replies if loss varies.",
+        "Daily value = sum of retained window values / window count. The frozen forecast averages the first k daily values. The rolling forecast uses the previous observed daily value, including earlier test dates only after observation.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The sample represents a mobile Starlink campaign in and around Osnabrück, Germany. The measurements use one IPv4 endpoint. Sampled dates have unequal driving conditions, gaps and test durations.",
+        "The two rules predict the same target dates at fixed k. Changing k changes both the training and test dates. Inspecting multiple splits is sensitivity analysis, not a new independent test."
+      ],
+      "uncertainty": "Observed minima and maxima describe within-date variation. Instrument accuracy and independent replicate days are unavailable. Serial dependence, missing dates and unequal window counts preclude a confidence claim.",
+      "limitations": "Round-trip time includes both directions and endpoint processing. It cannot isolate satellite propagation or queue residence. There are no synchronized multi-link, gateway or recovery measurements.",
+      "references": [
+        "D. Laniewski, E. Lanfer, S. Beginn, J. Dunker, M. Dückers and N. Aschenbruck. Starlink on the Road, TMA 2024, arXiv 2403.13497.",
+        "AURORA-LEO §§7–9 define a separate bottleneck and outage scenario."
+      ],
+      "dataset": {
+        "title": "Laniewski et al. · Starlink on the Road",
+        "url": "https://arxiv.org/abs/2403.13497",
+        "use": "Conventional path observations",
+        "version": "TMA 2024 data, revision 6be9959c3e3ae9ee43483e8e4775fe3402771f9b",
+        "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "conditions": "January–March 2024. Retain all 1,190 IPv4 ping windows of 250 probes across 14 dates.",
+        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The README lists 1,191 samples. The CSV has 1,190 data rows and one header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "The counts here exclude headers. Daily means characterize sampled windows only."
+      },
+      "sources": [
+        {
+          "name": "ping.csv",
+          "url": "https://github.com/sys-uos/Starlink-on-the-Road/blob/6be9959c3e3ae9ee43483e8e4775fe3402771f9b/data/ping.csv",
+          "sha256": "caceb4f16e9f11a837cedbb152e32c8cc1387561ea767f432e4c976431990bb5"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "training",
+          "label": "Initial calibration",
+          "unit": "dates",
+          "integer": true,
+          "min": 3,
+          "max": 6,
+          "default": 4,
+          "note": "Whole sampled dates, earliest first."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "options": {
+            "frozen": "Frozen calibration mean",
+            "previous": "Previous observed date"
+          },
+          "default": "frozen",
+          "note": "Use the same split for both methods."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Fixed early mean",
+          "inputs": {},
+          "expected": {
+            "count": 10,
+            "bias": 1.04382784464909,
+            "mae": 2.6494160794652855,
+            "rmse": 3.329438366381484
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the mean of the first four daily means. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        },
+        {
+          "name": "Rolling one-step check",
+          "inputs": {
+            "method": "previous"
+          },
+          "expected": {
+            "count": 10,
+            "bias": 0.3672143722943723,
+            "mae": 3.6104577083017304,
+            "rmse": 4.733197984871129
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the previous sampled mean. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare chronological forecasts of mean ping round-trip time against the same later Starlink observations.",
+        "apparatus": "The browser reads daily sums, counts and extrema from the pinned campaign. A chronological split prevents using future values for each prediction.",
+        "vary": [
+          "method",
+          "training"
+        ],
+        "control": "Fix the measurement, endpoint and number of calibration dates for each pair of runs.",
+        "steps": [
+          "Record the frozen mean’s signed errors on the later dates. Inspect the number and range of windows per date.",
+          "Change only the forecast to the previous observed date, run again and compare MAE on the identical test dates.",
+          "Change calibration length and repeat both forecasts. Inspect the effect of gaps and unusually variable days."
+        ],
+        "analysis": "A positive bias indicates overprediction. MAE measures typical absolute misses and RMSE emphasizes large misses. Lower MAE identifies the better sample forecast only at a fixed split.",
+        "rule": "Use the sign of mean forecast minus daily observation. Compare the two MAEs from runs with matching calibration length.",
+        "reference": "The previous-date MAE of 3.61 ms exceeds the frozen mean’s 2.65 ms. Persistence performs worse for latency.",
+        "basis": "L3 applies to prediction of mean ping round-trip time on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
+        "next": "Replicate on a separate campaign and record synchronized path conditions."
+      },
+      "sourceSha256": "e84f8413b7dfc2d25ce407bd42fc40885687cafa129f2bbb29c6e1374224b8c7"
+    },
+    {
+      "id": "leo-loss",
+      "labId": "aurora-leo",
+      "title": "Mobile Starlink packet loss",
+      "url": "experiments/leo-loss/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "core/path-forecast.js",
+        "data/road.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Operational",
+      "validation": "Benchmark verified",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "3ae29fd104ed21e40276f485fd889671d4fe9a3a",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "percentage points"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "percentage points"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "percentage points"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Single-path temporal benchmark",
+      "question": "Can the last sampled date predict ping packet loss more accurately than an early-campaign average?",
+      "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for ping packet loss.",
+      "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
+      "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
+      "equations": [
+        "Each window reports loss as a percentage of 250 probes. Equal probe counts make an unweighted window mean equivalent to pooling packet counts. Errors are percentage-point differences.",
+        "Daily value = sum of retained window values / window count. The frozen forecast averages the first k daily values. The rolling forecast uses the previous observed daily value, including earlier test dates only after observation.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The sample represents a mobile Starlink campaign in and around Osnabrück, Germany. The measurements use one IPv4 endpoint. Sampled dates have unequal driving conditions, gaps and test durations.",
+        "The two rules predict the same target dates at fixed k. Changing k changes both the training and test dates. Inspecting multiple splits is sensitivity analysis, not a new independent test."
+      ],
+      "uncertainty": "Observed minima and maxima describe within-date variation. Instrument accuracy and independent replicate days are unavailable. Serial dependence, missing dates and unequal window counts preclude a confidence claim.",
+      "limitations": "High loss is retained. A ping-loss percentage is neither a documented service interruption nor a branch failure probability. There are no synchronized multi-link, gateway or recovery measurements.",
+      "references": [
+        "D. Laniewski, E. Lanfer, S. Beginn, J. Dunker, M. Dückers and N. Aschenbruck. Starlink on the Road, TMA 2024, arXiv 2403.13497.",
+        "AURORA-LEO §§7–9 define a separate bottleneck and outage scenario."
+      ],
+      "dataset": {
+        "title": "Laniewski et al. · Starlink on the Road",
+        "url": "https://arxiv.org/abs/2403.13497",
+        "use": "Conventional path observations",
+        "version": "TMA 2024 data, revision 6be9959c3e3ae9ee43483e8e4775fe3402771f9b",
+        "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "conditions": "January–March 2024. Retain all 1,190 IPv4 ping windows of 250 probes across 14 dates.",
+        "transformation": "All recorded windows have the required fields. Retain zero and extreme values. The README lists 1,191 samples. The CSV has 1,190 data rows and one header. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "The counts here exclude headers. Daily means characterize sampled windows only."
+      },
+      "sources": [
+        {
+          "name": "ping.csv",
+          "url": "https://github.com/sys-uos/Starlink-on-the-Road/blob/6be9959c3e3ae9ee43483e8e4775fe3402771f9b/data/ping.csv",
+          "sha256": "caceb4f16e9f11a837cedbb152e32c8cc1387561ea767f432e4c976431990bb5"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "training",
+          "label": "Initial calibration",
+          "unit": "dates",
+          "integer": true,
+          "min": 3,
+          "max": 6,
+          "default": 4,
+          "note": "Whole sampled dates, earliest first."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "options": {
+            "frozen": "Frozen calibration mean",
+            "previous": "Previous observed date"
+          },
+          "default": "frozen",
+          "note": "Use the same split for both methods."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Fixed early mean",
+          "inputs": {},
+          "expected": {
+            "count": 10,
+            "bias": -1.58165387428707,
+            "mae": 1.8339817382160313,
+            "rmse": 2.545405429541199
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the mean of the first four daily means. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        },
+        {
+          "name": "Rolling one-step check",
+          "inputs": {
+            "method": "previous"
+          },
+          "expected": {
+            "count": 10,
+            "bias": -0.10067532467532468,
+            "mae": 1.6785395780689898,
+            "rmse": 2.0971880549458297
+          },
+          "source": "Source ping.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the previous sampled mean. Average the signed, absolute and squared differences over the final 10 dates. Take the square root for RMSE."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare chronological forecasts of ping packet loss against the same later Starlink observations.",
+        "apparatus": "The browser reads daily sums, counts and extrema from the pinned campaign. A chronological split prevents using future values for each prediction.",
+        "vary": [
+          "method",
+          "training"
+        ],
+        "control": "Fix the measurement, endpoint and number of calibration dates for each pair of runs.",
+        "steps": [
+          "Record the frozen mean’s signed errors on the later dates. Inspect the number and range of windows per date.",
+          "Change only the forecast to the previous observed date, run again and compare MAE on the identical test dates.",
+          "Change calibration length and repeat both forecasts. Inspect the effect of gaps and unusually variable days."
+        ],
+        "analysis": "A positive bias indicates overprediction. MAE measures typical absolute misses and RMSE emphasizes large misses. Lower MAE identifies the better sample forecast only at a fixed split.",
+        "rule": "Use the sign of mean forecast minus daily observation. Compare the two MAEs from runs with matching calibration length.",
+        "reference": "The previous-date MAE is 1.68 percentage points versus 1.83 for the frozen mean. Persistence gives the smaller sample error. A window with 98% loss remains in the observations.",
+        "basis": "L3 applies to prediction of ping packet loss on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
+        "next": "Replicate on a separate campaign and record synchronized path conditions."
+      },
+      "sourceSha256": "450c1bffccbcdcca37cdef02a63f2220d4f647a3b94ea8cc8f0fed55c2a276f6"
+    },
+    {
+      "id": "leo-download",
+      "labId": "aurora-leo",
+      "title": "Mobile Starlink UDP download",
+      "url": "experiments/leo-download/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "core/path-forecast.js",
+        "data/road.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Operational",
+      "validation": "Benchmark verified",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "3ae29fd104ed21e40276f485fd889671d4fe9a3a",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "Mbps"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "Mbps"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "Mbps"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "Single-path temporal benchmark",
+      "question": "Can the last sampled date predict reported UDP download rate more accurately than an early-campaign average?",
+      "hypothesis": "Exploratory prediction check. The previous observed date has lower mean absolute error than a fixed calibration mean for reported UDP download rate.",
+      "trace": "This conventional path forecast provides context for the parent model’s assumed network conditions. It cannot test the selected route or its conditional payload rate.",
+      "procedure": "Use the source date labels in chronological order. Estimate the mean on the first k sampled dates. Score the remaining dates once each, without observation weights or filling gaps.",
+      "equations": [
+        "Use the recorded iperf3 download_mbps field for one-second UDP windows with source priority flag 0. No conversion from raw bit counts is needed.",
+        "Daily value = sum of retained window values / window count. The frozen forecast averages the first k daily values. The rolling forecast uses the previous observed daily value, including earlier test dates only after observation.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "The sample represents a mobile Starlink campaign in and around Osnabrück, Germany. The measurements use one IPv4 endpoint. Sampled dates have unequal driving conditions, gaps and test durations.",
+        "The two rules predict the same target dates at fixed k. Changing k changes both the training and test dates. Inspecting multiple splits is sensitivity analysis, not a new independent test."
+      ],
+      "uncertainty": "Observed minima and maxima describe within-date variation. Instrument accuracy and independent replicate days are unavailable. Serial dependence, missing dates and unequal window counts preclude a confidence claim.",
+      "limitations": "Reported UDP test throughput depends on offered load and the end-to-end path. It cannot identify link capacity or application goodput. There are no synchronized multi-link, gateway or recovery measurements.",
+      "references": [
+        "D. Laniewski, E. Lanfer, S. Beginn, J. Dunker, M. Dückers and N. Aschenbruck. Starlink on the Road, TMA 2024, arXiv 2403.13497.",
+        "AURORA-LEO §§7–9 define a separate bottleneck and outage scenario."
+      ],
+      "dataset": {
+        "title": "Laniewski et al. · Starlink on the Road",
+        "url": "https://arxiv.org/abs/2403.13497",
+        "use": "Conventional path observations",
+        "version": "TMA 2024 data, revision 6be9959c3e3ae9ee43483e8e4775fe3402771f9b",
+        "license": "The source measurements and adapted daily aggregates are CC BY-SA 4.0. Credit Laniewski et al. and preserve attribution and share-alike terms when redistributing adapted data.",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "conditions": "January–March 2024. Retain 11,754 one-second iperf3 download measurements across 12 dates.",
+        "transformation": "Of 17,478 data rows exclude, in order, 5,640 other-priority rows, seven durations other than one second and 77 missing download values. Retain 75 zeros. Group by the recorded start date. Store count, sum and extrema, with no interpolation or inferred time zone.",
+        "limits": "The counts here exclude headers. Daily means characterize sampled windows only."
+      },
+      "sources": [
+        {
+          "name": "iperf.csv",
+          "url": "https://github.com/sys-uos/Starlink-on-the-Road/blob/6be9959c3e3ae9ee43483e8e4775fe3402771f9b/data/iperf.csv",
+          "sha256": "0906c0dfcc3bc30fec0b9db05a1951404ce9c7cfbabb3a8f4108546e47026633"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "training",
+          "label": "Initial calibration",
+          "unit": "dates",
+          "integer": true,
+          "min": 3,
+          "max": 6,
+          "default": 4,
+          "note": "Whole sampled dates, earliest first."
+        },
+        {
+          "key": "method",
+          "label": "Forecast",
+          "options": {
+            "frozen": "Frozen calibration mean",
+            "previous": "Previous observed date"
+          },
+          "default": "frozen",
+          "note": "Use the same split for both methods."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Fixed early mean",
+          "inputs": {},
+          "expected": {
+            "count": 8,
+            "bias": 52.79587103258594,
+            "mae": 52.79587103258594,
+            "rmse": 67.44564618147491
+          },
+          "source": "Source iperf.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the mean of the first four daily means. Average the signed, absolute and squared differences over the final 8 dates. Take the square root for RMSE."
+        },
+        {
+          "name": "Rolling one-step check",
+          "inputs": {
+            "method": "previous"
+          },
+          "expected": {
+            "count": 8,
+            "bias": 2.085057622289529,
+            "mae": 52.16670730573986,
+            "rmse": 62.552892360562716
+          },
+          "source": "Source iperf.csv grouped by recorded date",
+          "derivation": "Separately aggregate the retained decimal observations. Subtract each target mean from the previous sampled mean. Average the signed, absolute and squared differences over the final 8 dates. Take the square root for RMSE."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare chronological forecasts of reported UDP download rate against the same later Starlink observations.",
+        "apparatus": "The browser reads daily sums, counts and extrema from the pinned campaign. A chronological split prevents using future values for each prediction.",
+        "vary": [
+          "method",
+          "training"
+        ],
+        "control": "Fix the measurement, endpoint and number of calibration dates for each pair of runs.",
+        "steps": [
+          "Record the frozen mean’s signed errors on the later dates. Inspect the number and range of windows per date.",
+          "Change only the forecast to the previous observed date, run again and compare MAE on the identical test dates.",
+          "Change calibration length and repeat both forecasts. Inspect the effect of gaps and unusually variable days."
+        ],
+        "analysis": "A positive bias indicates overprediction. MAE measures typical absolute misses and RMSE emphasizes large misses. Lower MAE identifies the better sample forecast only at a fixed split.",
+        "rule": "Use the sign of mean forecast minus daily observation. Compare the two MAEs from runs with matching calibration length.",
+        "reference": "The previous-date MAE of 52.17 Mbps is slightly below 52.80 Mbps for the frozen mean. Large misses and just eight target dates make any general advantage inconclusive.",
+        "basis": "L3 applies to prediction of reported UDP download rate on later dates of this campaign. No evidence grade transfers to the proposed multi-link system.",
+        "next": "Replicate on a separate campaign and record synchronized path conditions."
+      },
+      "sourceSha256": "aceac8c0ce9863cf269c1283964b3bf9fa300f485a46dd79ba25206d84a37a7d"
+    },
+    {
+      "id": "sofc-voltage",
+      "labId": "camel",
+      "title": "Conventional fuel-cell voltage",
+      "url": "experiments/sofc-voltage/",
+      "modelVersion": "1.0.0",
+      "modules": [
+        "core/comparison.js",
+        "data/sofc.js"
+      ],
+      "lastUpdated": "2026-12-31",
+      "maturity": "L3",
+      "availability": "Operational",
+      "validation": "Benchmark verified",
+      "verification": {
+        "date": "2026-12-31",
+        "version": "1.0.0",
+        "sourceRevision": "3ae29fd104ed21e40276f485fd889671d4fe9a3a",
+        "scientific": "passed",
+        "reproducibility": "passed",
+        "accessibility": "passed",
+        "responsive": "passed",
+        "regression": "passed",
+        "documentation": "passed",
+        "browsers": ["chromium", "firefox", "webkit"]
+      },
+      "tolerance": {
+        "absolute": 0.000000001,
+        "relative": 0.0000000001
+      },
+      "outputs": [
+        {
+          "key": "mae",
+          "label": "Mean absolute error",
+          "unit": "V"
+        },
+        {
+          "key": "rmse",
+          "label": "Root mean square error",
+          "unit": "V"
+        },
+        {
+          "key": "bias",
+          "label": "Signed bias",
+          "unit": "V"
+        },
+        {
+          "key": "count",
+          "label": "Matched pairs",
+          "unit": "count",
+          "exact": true
+        }
+      ],
+      "modelType": "SOFC polarization comparison",
+      "question": "How accurately can two straight-line models reconstruct a conventional fuel cell’s voltage at withheld currents?",
+      "hypothesis": "Local interpolation between adjacent calibration points has lower mean absolute voltage error than a single endpoint line on the same sweep.",
+      "trace": "The CAMEL supplement uses solid oxide fuel cells as technology context. This test concerns loaded cell voltage only. The parent model’s conversion assumption and conductor example are separate.",
+      "procedure": "Use the same standard gas flows and the 0–2.2 A current interval common to all three temperatures. Hold out odd tenths from 0.1 through 2.1 A. No measured voltage is synthesized.",
+      "equations": [
+        "In a polarization curve, terminal voltage V depends on current I. A chord from (I₁, V₁) to (I₂, V₂) predicts V₁ + (I − I₁) × (V₂ − V₁) / (I₂ − I₁). Current is in amperes and voltage in volts.",
+        "The local model uses the adjacent measured even tenths of an ampere. The global line uses 0 and 2.2 A only. Both score the same 11 withheld readings.",
+        "Residual = prediction − observation. Bias is the arithmetic mean residual. MAE averages absolute residuals and RMSE is the square root of mean squared residuals. Each observed point has equal weight."
+      ],
+      "assumptions": [
+        "Use reported V_corr values for the conventional SOFC. Take the recorded temperatures and flows as controlled test conditions.",
+        "The local method uses 12 calibration voltages. The endpoint method uses two. This compares sampling strategies with unequal calibration effort."
+      ],
+      "uncertainty": "The selected columns do not supply per-point measurement uncertainty or repeated sweeps. Adjacent samples share instrumentation and operating history. Residuals quantify reconstruction error only. Small differences may be below experimental resolution.",
+      "limitations": "Within-sweep holdout is weaker than a new cell or test campaign. The voltage slope includes polarization effects and cannot identify separate conductor resistance. No hydrogen energy balance, usable DC conversion efficiency, thermal dynamics or equal-work facility comparison is inferred.",
+      "references": [
+        "L. Del Zotto, A. Monforti Ferrario, A. Hatunoglu, A. Dell’Era, S. McPhail and E. Bocci, dataset v1, DOI 10.5281/zenodo.5763484.",
+        "Experimental Procedures & First Results of an Innovative Solid Oxide Fuel Cell Test Rig, Energies 14 (2021), 2038, DOI 10.3390/en14072038.",
+        "CAMEL integrated paper Table 5 and Distributed Reactive Mesh Power Chip §§5–6 describe the separate facility and conversion boundaries."
+      ],
+      "dataset": {
+        "use": "Measured SOFC polarization",
+        "title": "Del Zotto et al. · Resistance, utilization factor curve and polarization curve of test campaign",
+        "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/meta.json",
+        "doi": "10.5281/zenodo.5763484",
+        "license": "CC BY 4.0. Selected three standard-fuel curves and two columns from the original workbook.",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "version": "Zenodo v1, DATA 2 article Energies 14-02038.xlsx. The mirrored workbook matches archived MD5 631e6129755e706a2bbee8b6bd4b3760.",
+        "conditions": "Single SOFC. Nominal temperatures 700, 750 and 800 °C. Hydrogen and nitrogen at 75 mL/min each, air at 250 mL/min.",
+        "transformation": "Select B9:B31 (current) and D9:D31 (corrected voltage) on BC_SP_02_IV_H2_std_700C, 750C and 800C sheets. No missing pairs. Exclude other fuel mixtures, air settings and currents above 2.2 A (three extra readings at 750 °C and seven at 800 °C).",
+        "limits": "Only workbook measurements are used. The mirror’s simulated stack data and fitted results are excluded."
+      },
+      "sources": [
+        {
+          "name": "DATA2.xlsx",
+          "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/DATA2.xlsx",
+          "sha256": "aa291de8005063f93c36a39c9295683f2613cdb06f9b287f84f14e35b9d4b9a6"
+        },
+        {
+          "name": "meta.json",
+          "url": "https://github.com/yunhyuk-mun/sofc-stack-test-analytics/blob/ace5e937318dd69cf10d29df438760455cc390d8/data/zenodo_5763484/meta.json",
+          "sha256": "b4065e47c516dccfca39014f5e0045c58febe33369073110aeb7affe379705a2"
+        }
+      ],
+      "inputs": [
+        {
+          "key": "temperature",
+          "label": "Test temperature",
+          "options": {
+            "700": "700 °C",
+            "750": "750 °C",
+            "800": "800 °C"
+          },
+          "default": "700",
+          "note": "Each temperature uses its own calibration points."
+        },
+        {
+          "key": "method",
+          "label": "Voltage prediction",
+          "options": {
+            "local": "Adjacent calibration points",
+            "chord": "Single endpoint line"
+          },
+          "default": "local",
+          "note": "Test readings never enter either fit."
+        }
+      ],
+      "benchmarks": [
+        {
+          "name": "Local at 700 °C",
+          "inputs": {},
+          "expected": {
+            "count": 11,
+            "bias": 0.001,
+            "mae": 0.001,
+            "rmse": 0.002033805211017866
+          },
+          "source": "Del Zotto et al. DATA 2, standard fuel sweep",
+          "derivation": "Weight the two calibration voltages by their opposite distances from each test current. Subtract the measured test voltage. Independently accumulate the signed, absolute and squared differences over 11 odd tenths."
+        },
+        {
+          "name": "Endpoint line at 700 °C",
+          "inputs": {
+            "method": "chord"
+          },
+          "expected": {
+            "count": 11,
+            "bias": 0.03636363636363632,
+            "mae": 0.03636363636363632,
+            "rmse": 0.03985925652315293
+          },
+          "source": "Del Zotto et al. DATA 2, standard fuel sweep",
+          "derivation": "Weight the two calibration voltages by their opposite distances from each test current. Subtract the measured test voltage. Independently accumulate the signed, absolute and squared differences over 11 odd tenths."
+        },
+        {
+          "name": "Local at 750 °C",
+          "inputs": {
+            "temperature": "750"
+          },
+          "expected": {
+            "count": 11,
+            "bias": 0.0015454545454545137,
+            "mae": 0.0016363636363636227,
+            "rmse": 0.003437758254761564
+          },
+          "source": "Del Zotto et al. DATA 2, standard fuel sweep",
+          "derivation": "Weight the two calibration voltages by their opposite distances from each test current. Subtract the measured test voltage. Independently accumulate the signed, absolute and squared differences over 11 odd tenths."
+        }
+      ],
+      "protocol": {
+        "standard": "DSEP",
+        "version": "1.0",
+        "experimentVersion": "1.0.0",
+        "observe": [
+          "mae",
+          "rmse",
+          "bias",
+          "count"
+        ],
+        "aim": "Compare voltage predictions at 11 withheld loads on a conventional SOFC.",
+        "apparatus": "A current-indexed calculation reads corrected voltages from the published polarization sweeps.",
+        "vary": [
+          "method",
+          "temperature"
+        ],
+        "control": "Hold gas flows and current grid fixed. Compare both methods at a single temperature before changing temperature.",
+        "steps": [
+          "Record the local method’s error at 700 °C. Inspect the calibration and test currents.",
+          "Run the endpoint method at the same temperature. Check the residual shape near open circuit.",
+          "Repeat both predictions at 750 and 800 °C. Compare errors within each temperature."
+        ],
+        "analysis": "Curvature can make a single effective voltage slope inaccurate. The local model has more calibration data. Small residuals do not establish independent predictive validity.",
+        "rule": "Mean predicted minus measured voltage determines the direction of bias. Compare MAE on matching test points at fixed temperature.",
+        "reference": "At 700 °C the local MAE is 0.001 V versus 0.03636 V for the endpoint line. This supports the reconstruction hypothesis within this sweep. Net efficiency remains unknown.",
+        "basis": "L3 applies to corrected voltage at withheld measured currents on the tested cell. This is internal holdout evidence only.",
+        "next": "Repeat on other cells under recorded loads with synchronized gas consumption, auxiliaries and DC output."
+      },
+      "sourceSha256": "f2af9b677f437f40c26c2ef55002cb5e925948fe15bc5e93ea3058434e858990"
     }
   ]
 }

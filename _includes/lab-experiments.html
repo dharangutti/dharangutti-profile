@@ -1,0 +1,9 @@
+{% assign components = site.data.labs.comparisons | where: "labId", include.lab.id | where: "availability", "Operational" %}
+{% if components.size > 0 or include.current.labId %}
+<nav class="links experiments" aria-label="Experiments in {{ include.lab.name | escape }}">
+  <a href="{{ include.root }}{{ include.lab.url }}"{% if include.current.id == include.lab.id %} aria-current="page"{% endif %}>{{ include.lab.maturity }} · {{ include.lab.title | escape }}</a>
+  {% for item in components %}
+    <a href="{{ include.root }}{{ item.url }}"{% if include.current.id == item.id %} aria-current="page"{% endif %}>{{ item.maturity }} · {{ item.title | escape }}</a>
+  {% endfor %}
+</nav>
+{% endif %}

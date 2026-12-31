@@ -39,7 +39,10 @@ description: "Explore reproducible computational experiments alongside Anup Dhar
       <p class="topic">{{ item.discipline }}</p>
       <h3><a href="{{ item.url }}">{{ item.name }} <span>· {{ item.title }}</span></a></h3>
       <p>{{ item.question }}</p>
-      <div class="links">{% include lab-paper.html paper=item %}</div>
+      <div class="links">{% include lab-paper.html paper=item %}
+        {% for component in labs.comparisons %}{% if component.labId == item.id and component.availability == "Operational" %}
+          <a href="{{ page.root }}{{ component.url }}">{{ component.maturity }} · {{ component.title | escape }}</a>
+        {% endif %}{% endfor %}</div>
     </div>
     <div class="entry-action">
       <p>{{ item.maturity }} · {{ labs.maturity[item.maturity] }}</p>
