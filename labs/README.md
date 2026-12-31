@@ -152,3 +152,21 @@ node core/replay.mjs
 The archive includes the selected registry record, configuration, expected output, calculation and validation code, the offline runner, instructions and applicable data. The runner verifies the reference cases, recalculates the saved inputs and checks all result fields including tables and charts. A discrepancy exits with a failure. The digest guards against accidental source mixing. It cannot authenticate an archive obtained from another party.
 
 When reviewing a new version, compute each model's sourceSha256 with sourceDigest on the ordered path-to-UTF-8-text mapping returned by sourcePaths in [package.js](core/package.js). The Node test reports the recomputed digest on mismatch. Review the source changes and the release checks before updating the pin. The browser tests download, extract and execute every model package using the system tar utility and Node.
+
+## DSEP v1.0 implementation report
+
+### Inventory and applicability before implementation
+
+The catalogue and five experiment routes each resolve to one executable registry record per Lab. The other eight records are publication assessments. A benchmark, parameter sweep or subsystem table is part of its parent experiment and has no separate executable route. The review covered the seven source documents, model modules, reference cases and generated results listed above.
+
+The existing heading, hypothesis, procedure summary, theory, assumptions, references, limits, dataset review, benchmarks, charts and run history already cover much of a scientific record. The shared methodology explains the release gates. Missing elements are the distinction between Lab purpose and experiment aim, apparatus and controlled variables, a numbered procedure, a baseline conclusion, a traceable decision for the selected run and a dated experimental record.
+
+| Lab and experiment | Controlled comparison and observations to document | Evidence that remains outside this protocol |
+| --- | --- | --- |
+| AURORA-LEO · Satellite link selection | Compare link counts at fixed capacity, then perturb the bottleneck. Track queue loss separately from outage probability. | No orbital geometry, synchronized power or traffic measurements. |
+| Flux Logic · Threshold logic and fault propagation | Sweep common drift and inject the XOR fault independently. Inspect the gate and full adder tables. | F is abstract. No device calibration, physical error distribution or timing evidence. |
+| CAMEL · Energy and cooling balance | Hold useful work fixed, change reference PUE and audit the separate cooling, DC and conversion balances. | No paired service, temperature or prototype measurements. |
+| Ocean Energy · Ocean current energy limits | Vary speed across cut-out, compare restart policies and check the independent Cₚ assumption. | Only the other rotor supplies observations. No collector, controller or net electricity trials. |
+| MANTA · Marine recovery economics | Vary recovery and pressure. Separate pumping, daily cost and towing boundaries. | No field recovery, purity, debris yield, ecological safety or commercial evidence. |
+
+Physical apparatus descriptions apply only to the cited external measurements. Instrumented trials are future work. Statistical confidence intervals, independent reproduction and physical validation are omitted because the required observations or external reports are missing.
