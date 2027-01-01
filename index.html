@@ -204,10 +204,11 @@ layout: null
           </div>
           <ul class="latest-thoughts">
             {% for thought in timeline limit: 3 %}
+            {% assign preview = thought.text | strip | escape | newline_to_br | split: "<br />" | first | truncatewords: 36, "…" %}
             <li>
               <a href="/thoughts/#{{ thought.id | escape }}">
                 {% include thought-time.html thought=thought %}
-                <span>{% if thought.title %}<strong>{{ thought.title | escape }}</strong> — {% endif %}{{ thought.text | strip | truncatewords: 32 | escape }}</span>
+                <span>{% if thought.title %}<strong>{{ thought.title | escape }}</strong> — {% endif %}{{ preview }}</span>
                 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
               </a>
             </li>
