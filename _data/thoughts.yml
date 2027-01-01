@@ -1,8 +1,21 @@
-# One block per thought. Copy this sample, pick a new ID, and keep that ID
+# One block per thought. Copy the sample below, pick a new ID, and keep it
 # when editing. Enter India time in quotes, using the 24-hour clock.
 # Only published: true appears on the site. This GitHub file is public.
 
 - id: t001
+  date: "2027-01-01 22:59"
+  title: "We have made smartphones smarter. Can we now make them better for humans?"
+  text: |
+    Imagine a phone as easy on the eyes as a printed page. It generates less heat, warns you before a part fails, controls appliances securely offline and charges without a pad.
+
+    Could it hold a signal in elevators and remote areas? Could one secure identity work across mobile and satellite networks?
+
+    What everyday technology problem would you like manufacturers to solve next?
+  category: Technology
+  tags: [Smartphones, HumanCentricDesign]
+  published: true
+
+- id: sample-draft
   date: "2026-08-14 20:15"
   title: "Sample draft"          # Optional
   text: |
