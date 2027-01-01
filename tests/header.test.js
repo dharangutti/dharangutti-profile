@@ -31,7 +31,7 @@ test("section and important links resolve from a nested article without JavaScri
   assert.equal(nav.querySelector(".site-contact").pathname, "/contact.html");
   assert.deepEqual(
     [...nav.querySelectorAll(".site-sections > a")].map((a) => a.pathname + a.hash),
-    ["/#projects", "/#writing", "/#research", "/labs/"],
+    ["/#projects", "/#writing", "/thoughts/", "/#research", "/labs/"],
   );
   assert.deepEqual(
     [...nav.querySelectorAll(".shortcut-list a")].map((a) => a.pathname + a.hash),

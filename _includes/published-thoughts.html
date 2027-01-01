@@ -1,0 +1,7 @@
+{%- comment -%}
+  Sort matching timestamps by stable ID. Liquid's compact filter flattens
+  the groups back into one list for the timeline, homepage and feed.
+{%- endcomment -%}
+{%- assign empty_list = "" | split: "," -%}
+{%- assign published = site.data.thoughts | default: empty_list | where_exp: "thought", "thought.published == true" | sort: "id" -%}
+{%- assign timeline = published | group_by: "date" | sort: "name" | reverse | map: "items" | compact -%}

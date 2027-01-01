@@ -195,6 +195,29 @@ layout: null
           </div>
         </section>
 
+        {% include published-thoughts.html %}
+        {% if timeline.size > 0 %}
+        <section class="home-section" aria-labelledby="thoughts-title">
+          <div class="section-heading">
+            <h2 id="thoughts-title">Latest thoughts</h2>
+            <a class="text-link" href="/thoughts/">All thoughts <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <ul class="latest-thoughts">
+            {% for thought in timeline limit: 3 %}
+            {% assign preview = thought.text | strip | escape | newline_to_br | split: "<br />" | first | truncatewords: 36, "…" %}
+            <li>
+              <a href="/thoughts/#{{ thought.id | escape }}">
+                {% include thought-time.html thought=thought %}
+                <span>{% if thought.title %}<strong>{{ thought.title | escape }}</strong> — {% endif %}{{ preview }}</span>
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        <script src="/assets/js/thoughts.js" defer></script>
+        {% endif %}
+
         <section id="research" class="home-section research-section" aria-labelledby="research-title">
           <div class="section-heading">
             <h2 id="research-title">Independent research</h2>

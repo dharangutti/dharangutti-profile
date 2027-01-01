@@ -1,0 +1,25 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Thoughts — Anup Dharangutti</title>
+    <link>https://www.dharangutti.in/thoughts/</link>
+    <description>Ideas, observations and questions. Not every thought needs to become a paper.</description>
+    <language>en</language>
+    <atom:link href="https://www.dharangutti.in/thoughts/feed.xml" rel="self" type="application/rss+xml"/>
+    {% include published-thoughts.html %}
+    {% for thought in timeline %}
+    {% capture url %}https://www.dharangutti.in/thoughts/#{{ thought.id | xml_escape }}{% endcapture %}
+    <item>
+      {% if thought.title %}<title>{{ thought.title | xml_escape }}</title>{% endif %}
+      <link>{{ url }}</link>
+      <guid isPermaLink="true">{{ url }}</guid>
+      <pubDate>{{ thought.date | date: "%a, %d %b %Y %H:%M:00" | xml_escape }} +0530</pubDate>
+      {% if thought.category %}<category>{{ thought.category | xml_escape }}</category>{% endif %}
+      <description>{{ thought.text | strip | escape | newline_to_br | xml_escape }}</description>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>
