@@ -17,6 +17,7 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 - **[CV](https://www.dharangutti.in/cv.html)** - Professional curriculum vitae
 - **[Contact](https://www.dharangutti.in/contact.html)** - Contact information and social links
 - **[Engineering Notebook](https://www.dharangutti.in/engineering-notebook.html)** - Modular insights and weekly updates
+- **[Thoughts](https://www.dharangutti.in/thoughts/)** - Short personal observations and questions
 - **[Automation Tips](https://www.dharangutti.in/automation-tips.html)** - Weekly test automation best practices
 - **[White Papers](https://www.dharangutti.in/white-papers.html)** - Research papers on engineering topics
 - **[Dharangutti Labs](https://www.dharangutti.in/labs/)** - Reproducible computational studies and publication assessments. See the [implementation and verification guide](labs/README.md).
@@ -25,6 +26,36 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 ## Shared navigation
 
 GitHub Pages renders `_includes/header.html` into each page and the generated notebook articles. Edit the links there and the header styles in `styles.css`. New standalone HTML pages need Jekyll front matter with `layout: null`, a link to `/styles.css`, and `{% include header.html %}` before the main content. Use the built site to preview navigation.
+
+## Publishing a thought
+
+Edit [`_data/thoughts.yml`](_data/thoughts.yml) in GitHub. Copy this block, choose an unused ID and replace the date and text. Indent each line of text by four spaces.
+
+```yaml
+- id: t002
+  date: "2026-08-14 20:15"
+  text: |
+    Replace this line with your thought.
+  published: false
+```
+
+- Enter the time in India Standard Time using the quoted 24-hour format above. Readers see their local time when JavaScript is available. The original India time is available on hover and without JavaScript.
+- Add optional `title`, `category` and `tags` fields as in the sample. Write plain text and leave a blank line between paragraphs. HTML displays literally.
+- Set `published: true` to publish. Commit to a branch, open a pull request against `main`, check the results and merge when ready. One change can include several entries. The date controls ordering. Publishing takes effect on the next build regardless of the date. Matching dates and times sort by ID in ascending order.
+- Edit the same block to update it. Keep the ID unchanged so links like `/thoughts/#t002` continue to work. Use lowercase IDs like `t001` and avoid reusing deleted IDs.
+- Set `published: false` to unpublish or remove the block to delete it. Keep private drafts offline. The repository, pull requests and Git history are public, even for unpublished entries.
+
+Jekyll updates [Thoughts](https://www.dharangutti.in/thoughts/), its [RSS feed](https://www.dharangutti.in/thoughts/feed.xml) and the latest three homepage previews together. The homepage section stays hidden until the first published entry. The sitemap lists the timeline once because each thought is an anchor on that page.
+
+### Local preview and checks
+
+Use the [existing Pages build](labs/README.md#running-locally) and open `http://127.0.0.1:4173/thoughts/`. To preview a draft, set its flag to true in a local copy, rebuild and restore the flag before committing. Serve only `_site`. After the build, check the YAML and rendered entries using the same Pages image.
+
+```sh
+docker run --rm -v "$PWD:/site:ro" -w /site --entrypoint ruby \
+  ghcr.io/actions/jekyll-build-pages:v1.0.13 tests/check-thoughts.rb
+npm run test:labs -- thoughts.spec.js
+```
 
 ## Celestial calendar
 

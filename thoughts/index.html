@@ -1,0 +1,103 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thoughts — Anup Dharangutti</title>
+  <meta name="description" content="Personal reflections, observations and open questions from Anup Dharangutti.">
+  <meta name="author" content="Anup Dharangutti">
+  <link rel="canonical" href="https://www.dharangutti.in/thoughts/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dharangutti.in/thoughts/">
+  <meta property="og:title" content="Thoughts — Anup Dharangutti">
+  <meta property="og:description" content="Ideas, observations and questions. Not every thought needs to become a paper.">
+  <meta property="og:image" content="https://www.dharangutti.in/assets/images/anup-dharangutti-contact.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thoughts — Anup Dharangutti">
+  <meta name="twitter:description" content="Ideas, observations and questions. Not every thought needs to become a paper.">
+  <meta name="twitter:image" content="https://www.dharangutti.in/assets/images/anup-dharangutti-contact.webp">
+  <link rel="alternate" type="application/rss+xml" title="Thoughts — Anup Dharangutti" href="/thoughts/feed.xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/css/thoughts.css">
+  <script src="/assets/js/thoughts.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to thoughts</a>
+  {% include header.html %}
+  {% include published-thoughts.html %}
+  <main id="main" tabindex="-1">
+    <header class="intro">
+      <h1>Thoughts</h1>
+      <a class="rss" href="/thoughts/feed.xml" aria-label="Subscribe via RSS">
+        <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="5" cy="19" r="1.5" fill="currentColor"/>
+          <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>
+        </svg>
+        RSS
+      </a>
+      <p>Ideas, observations and questions.<br>Not every thought needs to become a paper.</p>
+    </header>
+
+    {% assign categories = timeline | map: "category" | compact | uniq | sort %}
+    {% if categories.size > 0 %}
+    <div class="filters" role="group" aria-label="Filter thoughts by category" hidden>
+      <button type="button" aria-pressed="true" data-filter="">All</button>
+      {% for category in categories %}
+      <button type="button" aria-pressed="false" data-filter="{{ category | escape }}">{{ category | escape }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if timeline.size > 0 %}
+    <div class="sr-only" role="status"></div>
+    <div class="timeline">
+      {% for thought in timeline %}
+      <article id="{{ thought.id | escape }}" data-category="{{ thought.category | escape }}">
+        <header>
+          <a class="permalink" href="#{{ thought.id | escape }}">
+            {% include thought-time.html thought=thought %}
+          </a>
+          {% if thought.category %}<span class="category">{{ thought.category | escape }}</span>{% endif %}
+        </header>
+        {% if thought.title %}<h2>{{ thought.title | escape }}</h2>{% endif %}
+        <p class="thought-text">{{ thought.text | strip | escape }}</p>
+        <footer>
+          {% if thought.tags.size > 0 %}
+          <ul aria-label="Tags">
+            {% for tag in thought.tags %}<li>#{{ tag | escape }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          <button class="copy" type="button" aria-describedby="when-{{ thought.id | escape }}" hidden>
+            <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+            </svg>
+            <span>Copy link</span>
+          </button>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <svg aria-hidden="true" viewBox="0 0 200 100" fill="none">
+        <path d="M12 77c28 13 70 6 69-17-.7-16-23-14-24 2-.9 16 26 30 57-3"
+              stroke="#6295cc" stroke-dasharray="4 5" stroke-linecap="round" stroke-width="2"/>
+        <g stroke="#1765b4" stroke-linejoin="round" stroke-width="2">
+          <path fill="#fff" d="m94 38 85-27-30 65-18-22-11 12-2-20Z"/>
+          <path fill="#c5e1ff" d="m118 46 61-35-48 43-11 12Z"/>
+          <path fill="#e6f2ff" d="m131 54 48-43-30 65Z"/>
+        </g>
+      </svg>
+      <h2>No thoughts yet</h2>
+      <p>New entries will appear here, newest first.</p>
+    </div>
+    {% endif %}
+    <footer class="disclaimer">
+      The views expressed here are personal reflections and exploratory ideas, not necessarily validated research findings or the views of my employer.
+    </footer>
+  </main>
+</body>
+</html>

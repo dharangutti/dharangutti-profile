@@ -1,0 +1,14 @@
+# One block per thought. Copy this sample, pick a new ID, and keep that ID
+# when editing. Enter India time in quotes, using the 24-hour clock.
+# Only published: true appears on the site. This GitHub file is public.
+
+- id: t001
+  date: "2026-08-14 20:15"
+  title: "Sample draft"          # Optional
+  text: |
+    Replace this sample with your own words.
+
+    Indent every paragraph by four spaces.
+  category: Life                 # Optional
+  tags: [reflection, ideas]      # Optional
+  published: false
