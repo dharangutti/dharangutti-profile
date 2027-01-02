@@ -25,3 +25,14 @@
   category: Life                 # Optional
   tags: [reflection, ideas]      # Optional
   published: false
+
+- id: t002
+  date: "2027-01-02 08:00"
+  title: "Recharged and ready"
+  text: |
+    A wonderful vacation, precious moments with family, and memories to cherish. As the break comes to an end, I look forward to returning to work this coming Monday with renewed energy, enthusiasm and fresh perspectives.
+
+    Happy New Year, everyone!
+  category: Life
+  tags: [Family, Vacation, NewBeginnings]
+  published: true
