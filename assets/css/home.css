@@ -180,10 +180,72 @@ img { display: block; }
 .practice h3 { font-size: 1.0625rem; }
 .practice p { color: var(--muted); font-size: .93rem; line-height: 1.55; margin-top: .4rem; }
 
-/* Projects and native disclosure controls */
+/* Homepage sections */
 .home-section { margin-top: clamp(3rem, 5vw, 4.25rem); }
 .section-heading { margin-bottom: 1.5rem; }
 .text-link { font-weight: 600; font-size: .95rem; flex-shrink: 0; }
+
+/* Sparks */
+.sparks .section-heading { flex-flow: row wrap; align-items: center; gap: .25rem 1rem; }
+.latest-thoughts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 1.7vw, 1.4rem);
+  list-style: none;
+  padding: 0;
+}
+.spark-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "date arrow" "title title" "preview preview";
+  align-content: start;
+  align-items: center;
+  gap: .75rem;
+  height: 100%;
+  padding: clamp(1.25rem, 2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(130deg, #f5f9ff, #fff 70%);
+  box-shadow: 0 4px 14px #193f6909;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.spark-card time {
+  grid-area: date;
+  color: var(--muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.spark-card .icon { grid-area: arrow; color: var(--blue); }
+.spark-card h3, .spark-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spark-card h3 {
+  grid-area: title;
+  -webkit-line-clamp: 4;
+  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.spark-card p { grid-area: preview; color: var(--muted); line-height: 1.55; -webkit-line-clamp: 3; }
+.spark-card:is(:hover, :focus-visible) {
+  color: var(--blue-dark);
+  border-color: #9bc1ea;
+  box-shadow: 0 6px 18px #193f6912;
+  text-decoration: none;
+}
+@media (min-width: 58rem) {
+  .latest-thoughts { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .latest-thoughts li:only-child .spark-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
+    grid-template-areas: "date preview arrow" "title preview arrow";
+    column-gap: clamp(1.5rem, 3.5vw, 3rem);
+  }
+}
+
+/* Projects and native disclosure controls */
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
 .project-card, .featured-note {
   border: 1px solid var(--line);
@@ -259,20 +321,6 @@ details li::marker { color: var(--accent); }
 .resource-list article + article { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.3rem; }
 .resource-list h3 a { display: flex; align-items: center; gap: .9rem; min-height: 44px; justify-content: space-between; }
 .resource-list .icon { color: var(--blue); }
-.latest-thoughts { padding: 0; list-style: none; border-block: 1px solid var(--line); }
-.latest-thoughts li + li { border-top: 1px solid var(--line); }
-.latest-thoughts a {
-  display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: .25rem 1rem;
-  color: var(--ink);
-  padding-block: 1rem;
-  overflow-wrap: anywhere;
-}
-.latest-thoughts time { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.latest-thoughts .icon { color: var(--blue); align-self: center; }
-.latest-thoughts a:hover { color: var(--blue); }
 .research-section .section-heading { margin-bottom: .75rem; }
 .research-intro { margin-bottom: 1.3rem; }
 .research-overview {
@@ -432,8 +480,6 @@ details li::marker { color: var(--accent); }
   .practice p { margin-top: .25rem; }
   .practice article + article { border-left: none; border-top: 1px solid #d2e1f3; }
   .section-heading { align-items: start; flex-direction: column; gap: .15rem; margin-bottom: .95rem; }
-  .latest-thoughts a { grid-template-columns: minmax(0, 1fr) auto; }
-  .latest-thoughts .icon { grid-area: 1 / 2 / 3 / 3; }
   .research-section .section-heading { margin-bottom: .4rem; }
   .research-overview { padding: 1rem .75rem; }
   .research-counts a { font-size: .8rem; text-align: center; }

@@ -6,31 +6,31 @@ layout: null
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thoughts — Anup Dharangutti</title>
+  <title>Sparks — Anup Dharangutti</title>
   <meta name="description" content="Personal reflections, observations and open questions from Anup Dharangutti.">
   <meta name="author" content="Anup Dharangutti">
   <link rel="canonical" href="https://www.dharangutti.in/thoughts/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.dharangutti.in/thoughts/">
-  <meta property="og:title" content="Thoughts — Anup Dharangutti">
-  <meta property="og:description" content="Ideas, observations and questions. Not every thought needs to become a paper.">
+  <meta property="og:title" content="Sparks — Anup Dharangutti">
+  <meta property="og:description" content="Ideas, observations and questions. Not every spark needs to become a paper.">
   <meta property="og:image" content="https://www.dharangutti.in/assets/images/anup-dharangutti-contact.webp">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Thoughts — Anup Dharangutti">
-  <meta name="twitter:description" content="Ideas, observations and questions. Not every thought needs to become a paper.">
+  <meta name="twitter:title" content="Sparks — Anup Dharangutti">
+  <meta name="twitter:description" content="Ideas, observations and questions. Not every spark needs to become a paper.">
   <meta name="twitter:image" content="https://www.dharangutti.in/assets/images/anup-dharangutti-contact.webp">
-  <link rel="alternate" type="application/rss+xml" title="Thoughts — Anup Dharangutti" href="/thoughts/feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Sparks — Anup Dharangutti" href="/thoughts/feed.xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/assets/css/thoughts.css">
   <script src="/assets/js/thoughts.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to thoughts</a>
+  <a class="skip-link" href="#main">Skip to Sparks</a>
   {% include header.html %}
   {% include published-thoughts.html %}
   <main id="main" tabindex="-1">
     <header class="intro">
-      <h1>Thoughts</h1>
+      <h1>{% include sparkles.html %}Sparks</h1>
       <a class="rss" href="/thoughts/feed.xml" aria-label="Subscribe via RSS">
         <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24">
           <circle cx="5" cy="19" r="1.5" fill="currentColor"/>
@@ -38,12 +38,12 @@ layout: null
         </svg>
         RSS
       </a>
-      <p>Ideas, observations and questions.<br>Not every thought needs to become a paper.</p>
+      <p>Ideas, observations and questions.<br>Not every spark needs to become a paper.</p>
     </header>
 
     {% assign categories = timeline | map: "category" | compact | uniq | sort %}
     {% if categories.size > 0 %}
-    <div class="filters" role="group" aria-label="Filter thoughts by category" hidden>
+    <div class="filters" role="group" aria-label="Filter Sparks by category" hidden>
       <button type="button" aria-pressed="true" data-filter="">All</button>
       {% for category in categories %}
       <button type="button" aria-pressed="false" data-filter="{{ category | escape }}">{{ category | escape }}</button>
@@ -91,7 +91,7 @@ layout: null
           <path fill="#e6f2ff" d="m131 54 48-43-30 65Z"/>
         </g>
       </svg>
-      <h2>No thoughts yet</h2>
+      <h2>No Sparks yet</h2>
       <p>New entries will appear here, newest first.</p>
     </div>
     {% endif %}

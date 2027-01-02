@@ -8,10 +8,10 @@ def check(condition, message)
 end
 
 entries = YAML.safe_load(File.read("_data/thoughts.yml")) || []
-check(entries.is_a?(Array), "Expected a YAML list of thoughts")
+check(entries.is_a?(Array), "Expected a YAML list of Sparks")
 ids = {}
 entries.each_with_index do |entry, index|
-  label = "Thought #{index + 1}"
+  label = "Spark #{index + 1}"
   check(entry.is_a?(Hash), "#{label} needs a YAML block")
   id = entry["id"]
   check(id.is_a?(String) && id.match?(/\A[a-z][a-z0-9-]*\z/) && id != "main" && !id.start_with?("when-"),
@@ -34,7 +34,15 @@ page = Nokogiri::HTML5(File.read("_site/thoughts/index.html"))
 home = Nokogiri::HTML5(File.read("_site/index.html"))
 feed = Nokogiri::XML(File.read("_site/thoughts/feed.xml")) { |config| config.strict.nonet }
 check(!File.exist?("_site/_data/thoughts.yml"), "The source YAML must stay out of the site")
-check(home.css(".latest-thoughts a").map { |a| a["href"] } == links.first(3), "Incorrect homepage previews")
+cards = home.css(".latest-thoughts a")
+check(cards.map { |a| a["href"] } == links.first(3), "Incorrect homepage previews")
+cards.each_with_index do |card, i|
+  entry = published[i]
+  check(card.at_css("h3").text == (entry["title"] || entry["category"] || "Spark"), "Incorrect card title")
+  check(card.at_css("time")["datetime"] == entry["date"].tr(" ", "T") + ":00+05:30", "Incorrect card date")
+  preview = card.at_css("p").text.delete_suffix("…").split.join(" ")
+  check(entry["text"].strip.lines.first.split.join(" ").start_with?(preview), "Incorrect card preview")
+end
 check(page.css(".timeline article").map { |a| a["id"] } == published.map { |e| e["id"] }, "Incorrect timeline")
 check(page.css(".empty").any? == published.empty?, "Incorrect empty state")
 check(page.css("button[data-filter]").drop(1).map(&:text).sort == published.filter_map { |e| e["category"] }.uniq.sort,
@@ -46,4 +54,4 @@ page.css(".timeline article").each_with_index do |article, i|
   check(article.at_css(".permalink")["href"] == "##{entry['id']}", "Unstable permalink")
   check(article.at_css(".thought-text").text == entry["text"].strip, "Text must render literally")
 end
-puts "Verified #{published.size} published thoughts and #{entries.size - published.size} drafts"
+puts "Verified Sparks (published: #{published.size}, drafts: #{entries.size - published.size})"

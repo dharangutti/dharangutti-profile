@@ -3,8 +3,11 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.use({ locale: "en-US", timezoneId: "America/Los_Angeles" });
 
-test("Thoughts navigation, layout, permanent links, RSS and latest three agree", async ({ page, request }) => {
+test("Sparks navigation, layout, permanent links, RSS and latest three agree", async ({ page, request }) => {
   await page.goto("/thoughts/");
+  await expect(page).toHaveTitle("Sparks — Anup Dharangutti");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Sparks");
+  await expect(page.locator('.site-nav [aria-current="page"]')).toHaveAccessibleName("Sparks");
   await expect(page.locator('.site-nav [aria-current="page"]')).toHaveAttribute("href", "/thoughts/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.dharangutti.in/thoughts/");
   await expect(page.locator('link[rel="alternate"]')).toHaveAttribute("href", "/thoughts/feed.xml");
@@ -17,11 +20,15 @@ test("Thoughts navigation, layout, permanent links, RSS and latest three agree",
   const links = ids.map((id) => "/thoughts/#" + id);
   const feed = await request.get("/thoughts/feed.xml");
   expect(feed.ok()).toBeTruthy();
-  const items = await page.evaluate((xml) => {
+  const { title, items } = await page.evaluate((xml) => {
     const doc = new DOMParser().parseFromString(xml, "application/xml");
     if (!doc.querySelector("rss channel")) throw new Error("Invalid RSS");
-    return [...doc.querySelectorAll("item guid")].map((node) => node.textContent);
+    return {
+      title: doc.querySelector("channel > title").textContent,
+      items: [...doc.querySelectorAll("item guid")].map((node) => node.textContent),
+    };
   }, await feed.text());
+  expect(title).toBe("Sparks — Anup Dharangutti");
   expect(items).toEqual(links.map((path) => "https://www.dharangutti.in" + path));
   expect((await request.get("/_data/thoughts.yml")).status()).toBe(404);
   expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>https://www.dharangutti.in/thoughts/</loc>");
@@ -43,10 +50,27 @@ test("Thoughts navigation, layout, permanent links, RSS and latest three agree",
 
   await page.route("https://zenodo.org/**", (route) => route.abort());
   await page.goto("/");
-  const previews = page.locator(".latest-thoughts a");
+  const previews = page.locator(".latest-thoughts .spark-card");
   expect(await previews.evaluateAll((nodes) => nodes.map((a) => a.getAttribute("href")))).toEqual(links.slice(0, 3));
+  await expect(page.locator(".sparks")).toHaveCount(ids.length ? 1 : 0);
   if (ids.length) {
-    await previews.first().press("Enter");
+    await expect(page.locator(".sparks + #projects")).toHaveCount(1);
+    const section = page.getByRole("region", { name: "Sparks" });
+    const all = section.getByRole("link", { name: "All Sparks" });
+    await expect(all).toHaveAttribute("href", "/thoughts/");
+    const first = previews.first();
+    await expect(first.locator("time")).toHaveAttribute("aria-label", /.+/);
+    await expect(first.locator("h3")).toHaveText(/\S/);
+    await expect(first.locator("p")).toHaveText(/\S/);
+    const cardsAudit = await new AxeBuilder({ page }).include(".sparks").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(cardsAudit.violations.map((v) => v.id)).toEqual([]);
+    await all.focus();
+    await page.keyboard.press("Tab");
+    await expect(first).toBeFocused();
+    await expect(first).toHaveCSS("outline-style", "solid");
+    await first.hover();
+    await expect(first).toHaveCSS("text-decoration-line", "none");
+    await page.keyboard.press("Enter");
     await expect(page.locator("article:target")).toHaveAttribute("id", ids[0]);
   }
 });
@@ -78,7 +102,7 @@ test("filters, local time and copy links are usable by keyboard", async ({ page 
   await life.press("Space");
   await expect(life).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#t1")).toBeHidden();
-  await expect(page.getByRole("status")).toHaveText("1 thought shown");
+  await expect(page.getByRole("status")).toHaveText("1 Spark shown");
   await page.keyboard.press("Tab");
   await expect(page.locator("#t0 .permalink")).toBeFocused();
   await expect(page.locator("#t0 time")).toContainText("Aug 14, 2026");
@@ -93,4 +117,5 @@ test("filters, local time and copy links are usable by keyboard", async ({ page 
   await page.evaluate(() => { location.hash = "t1"; });
   await expect(page.locator("article:target")).toBeVisible();
   await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("status")).toHaveText("2 Sparks shown");
 });

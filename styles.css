@@ -44,6 +44,9 @@
   white-space: nowrap;
 }
 .site-brand svg { color: #0b66c3; width: 2.5rem; height: auto; }
+.sparkles { flex: none; vertical-align: -.1em; color: #0b66c3; }
+.site-nav .sparks-link { gap: .3rem; }
+:is(h1, h2) .sparkles { margin-right: .1em; width: .86em; height: .86em; vertical-align: -.04em; }
 .site-sections { display: flex; align-items: center; gap: var(--nav-gap); }
 .site-sections > a:hover, .site-trail a:hover { color: #0b66c3; text-decoration: underline; }
 .site-sections a[aria-current] { color: #0b66c3; }

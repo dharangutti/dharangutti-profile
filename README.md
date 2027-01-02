@@ -17,7 +17,7 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 - **[CV](https://www.dharangutti.in/cv.html)** - Professional curriculum vitae
 - **[Contact](https://www.dharangutti.in/contact.html)** - Contact information and social links
 - **[Engineering Notebook](https://www.dharangutti.in/engineering-notebook.html)** - Modular insights and weekly updates
-- **[Thoughts](https://www.dharangutti.in/thoughts/)** - Short personal observations and questions
+- **[Sparks](https://www.dharangutti.in/thoughts/)** - Short personal observations and questions
 - **[Automation Tips](https://www.dharangutti.in/automation-tips.html)** - Weekly test automation best practices
 - **[White Papers](https://www.dharangutti.in/white-papers.html)** - Research papers on engineering topics
 - **[Dharangutti Labs](https://www.dharangutti.in/labs/)** - Reproducible computational studies and publication assessments. See the [implementation and verification guide](labs/README.md).
@@ -27,7 +27,7 @@ The site is hosted at: **https://www.dharangutti.in** (via GitHub Pages)
 
 GitHub Pages renders `_includes/header.html` into each page and the generated notebook articles. Edit the links there and the header styles in `styles.css`. New standalone HTML pages need Jekyll front matter with `layout: null`, a link to `/styles.css`, and `{% include header.html %}` before the main content. Use the built site to preview navigation.
 
-## Publishing a thought
+## Publishing a Spark
 
 Edit [`_data/thoughts.yml`](_data/thoughts.yml) in GitHub. Copy this block, choose an unused ID and replace the date and text. Indent each line of text by four spaces.
 
@@ -35,17 +35,17 @@ Edit [`_data/thoughts.yml`](_data/thoughts.yml) in GitHub. Copy this block, choo
 - id: t002
   date: "2026-08-14 20:15"
   text: |
-    Replace this line with your thought.
+    Replace this line with your Spark.
   published: false
 ```
 
 - Enter the time in India Standard Time using the quoted 24-hour format above. Readers see their local time when JavaScript is available. The original India time is available on hover and without JavaScript.
-- Add optional `title`, `category` and `tags` fields as in the sample. Write plain text and leave a blank line between paragraphs. HTML displays literally.
+- Add optional `title`, `category` and `tags` fields as in the sample. The homepage card uses the title, then falls back to the category or “Spark”. Write plain text and leave a blank line between paragraphs. The opening paragraph provides the preview. HTML displays literally.
 - Set `published: true` to publish. Commit to a branch, open a pull request against `main`, check the results and merge when ready. One change can include several entries. The date controls ordering. Publishing takes effect on the next build regardless of the date. Matching dates and times sort by ID in ascending order.
 - Edit the same block to update it. Keep the ID unchanged so links like `/thoughts/#t002` continue to work. Use lowercase IDs like `t001` and avoid reusing deleted IDs.
 - Set `published: false` to unpublish or remove the block to delete it. Keep private drafts offline. The repository, pull requests and Git history are public, even for unpublished entries.
 
-Jekyll updates [Thoughts](https://www.dharangutti.in/thoughts/), its [RSS feed](https://www.dharangutti.in/thoughts/feed.xml) and the latest three homepage previews together. The homepage section stays hidden until the first published entry. The sitemap lists the timeline once because each thought is an anchor on that page.
+Jekyll updates [Sparks](https://www.dharangutti.in/thoughts/), its [RSS feed](https://www.dharangutti.in/thoughts/feed.xml) and the three latest homepage cards together. The homepage section stays hidden until the first published entry. The sitemap lists the timeline once because each Spark is an anchor on that page.
 
 ### Local preview and checks
 
