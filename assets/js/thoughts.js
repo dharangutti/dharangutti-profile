@@ -30,7 +30,7 @@
         article.hidden = category !== "" && article.dataset.category !== category;
         if (!article.hidden) count++;
       }
-      status.textContent = count + (count === 1 ? " thought" : " thoughts") + " shown";
+      status.textContent = count + (count === 1 ? " Spark" : " Sparks") + " shown";
     }
     buttons.forEach((button, index) => {
       button.addEventListener("click", () => selectCategory(button.dataset.filter));
